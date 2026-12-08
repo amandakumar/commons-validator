@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CodeValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">CodeValidator.java</span></div><h1>CodeValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.io.Serializable;
+
+import org.apache.commons.validator.GenericValidator;
+import org.apache.commons.validator.routines.checkdigit.CheckDigit;
+
+/**
+ * Generic &lt;strong&gt;Code Validation&lt;/strong&gt; providing format, minimum/maximum
+ * length and {@link CheckDigit} validations.
+ * &lt;p&gt;
+ * Performs the following validations on a code:
+ * &lt;ul&gt;
+ *   &lt;li&gt;if the code is null, return null/false as appropriate&lt;/li&gt;
+ *   &lt;li&gt;trim the input. If the resulting code is empty, return null/false as appropriate&lt;/li&gt;
+ *   &lt;li&gt;Check the &lt;em&gt;format&lt;/em&gt; of the code using a &lt;em&gt;regular expression.&lt;/em&gt; (if specified)&lt;/li&gt;
+ *   &lt;li&gt;Check the &lt;em&gt;minimum&lt;/em&gt; and &lt;em&gt;maximum&lt;/em&gt; length  (if specified) of the &lt;em&gt;parsed&lt;/em&gt; code
+ *      (that is, parsed by the &lt;em&gt;regular expression&lt;/em&gt;).&lt;/li&gt;
+ *   &lt;li&gt;Performs {@link CheckDigit} validation on the parsed code (if specified).&lt;/li&gt;
+ *   &lt;li&gt;The {@link #validate(String)} method returns the trimmed, parsed input (or null if validation failed)&lt;/li&gt;
+ * &lt;/ul&gt;
+ * &lt;p&gt;
+ * &lt;strong&gt;Note&lt;/strong&gt;
+ * The {@link #isValid(String)} method will return true if the input passes validation.
+ * Since this includes trimming as well as potentially dropping parts of the input,
+ * it is possible for a String to pass validation
+ * but fail the checkdigit test if passed directly to it (the check digit routines generally don't trim input
+ * nor do they generally check the format/length).
+ * To be sure that you are passing valid input to a method use {@link #validate(String)} as follows:
+ * &lt;pre&gt;
+ * Object valid = validator.validate(input);
+ * if (valid != null) {
+ *    some_method(valid.toString());
+ * }
+ * &lt;/pre&gt;
+ * &lt;p&gt;
+ * Configure the validator with the appropriate regular expression, minimum/maximum length
+ * and {@link CheckDigit} validator and then call one of the two validation
+ * methods provided:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;{@code boolean isValid(code)}&lt;/li&gt;
+ *       &lt;li&gt;{@code String validate(code)}&lt;/li&gt;
+ *    &lt;/ul&gt;
+ * &lt;p&gt;
+ * Codes often include &lt;em&gt;format&lt;/em&gt; characters - such as hyphens - to make them
+ * more easily human-readable. These can be removed prior to length and check digit
+ * validation by specifying them as a &lt;em&gt;non-capturing&lt;/em&gt; group in the regular
+ * expression (that is, use the {@code (?:   )} notation).
+ * &lt;br&gt;
+ * Or just avoid using parentheses except for the parts you want to capture
+ *
+ * @since 1.4
+ */
+public final class CodeValidator implements Serializable {
+
+    private static final long serialVersionUID = 446960910870938233L;
+
+    /** The format regular expression validator. */
+    private final RegexValidator regexValidator;
+
+    /** The minimum length of the code. */
+    private final int minLength;
+
+    /** The maximum length of the code. */
+    private final int maxLength;
+
+    /** The check digit validation routine. */
+    private final CheckDigit checkdigit;
+
+    /**
+     * Constructs a code validator with a specified regular expression, validator and {@link CheckDigit} validation.
+     *
+     * @param regexValidator The format regular expression validator.
+     * @param checkdigit     The check digit validation routine.
+     */
+    public CodeValidator(final RegexValidator regexValidator, final CheckDigit checkdigit) {
+<span class="nc" id="L93">        this(regexValidator, -1, -1, checkdigit);</span>
+<span class="nc" id="L94">    }</span>
+
+    /**
+     * Constructs a code validator with a specified regular expression, validator, length and {@link CheckDigit} validation.
+     *
+     * @param regexValidator The format regular expression validator.
+     * @param length         The length of the code. (sets the minimum/maximum to the same value).
+     * @param checkdigit     The check digit validation routine.
+     */
+    public CodeValidator(final RegexValidator regexValidator, final int length, final CheckDigit checkdigit) {
+<span class="nc" id="L104">        this(regexValidator, length, length, checkdigit);</span>
+<span class="nc" id="L105">    }</span>
+
+    /**
+     * Constructs a code validator with a specified regular expression validator, minimum/maximum length and {@link CheckDigit} validation.
+     *
+     * @param regexValidator The format regular expression validator.
+     * @param minLength      The minimum length of the code.
+     * @param maxLength      The maximum length of the code.
+     * @param checkdigit     The check digit validation routine.
+     */
+<span class="nc" id="L115">    public CodeValidator(final RegexValidator regexValidator, final int minLength, final int maxLength, final CheckDigit checkdigit) {</span>
+<span class="nc" id="L116">        this.regexValidator = regexValidator;</span>
+<span class="nc" id="L117">        this.minLength = minLength;</span>
+<span class="nc" id="L118">        this.maxLength = maxLength;</span>
+<span class="nc" id="L119">        this.checkdigit = checkdigit;</span>
+<span class="nc" id="L120">    }</span>
+
+    /**
+     * Constructs a code validator with a specified regular expression and {@link CheckDigit}. The RegexValidator validator is created to be case-sensitive
+     *
+     * @param regex      The format regular expression.
+     * @param checkdigit The check digit validation routine.
+     */
+    public CodeValidator(final String regex, final CheckDigit checkdigit) {
+<span class="nc" id="L129">        this(regex, -1, -1, checkdigit);</span>
+<span class="nc" id="L130">    }</span>
+
+    /**
+     * Constructs a code validator with a specified regular expression, length and {@link CheckDigit}. The RegexValidator validator is created to be
+     * case-sensitive
+     *
+     * @param regex      The format regular expression.
+     * @param length     The length of the code (sets the minimum/maximum to the same).
+     * @param checkdigit The check digit validation routine.
+     */
+    public CodeValidator(final String regex, final int length, final CheckDigit checkdigit) {
+<span class="nc" id="L141">        this(regex, length, length, checkdigit);</span>
+<span class="nc" id="L142">    }</span>
+
+    /**
+     * Constructs a code validator with a specified regular expression, minimum/maximum length and {@link CheckDigit} validation. The RegexValidator validator
+     * is created to be case-sensitive
+     *
+     * @param regex      The regular expression.
+     * @param minLength  The minimum length of the code.
+     * @param maxLength  The maximum length of the code.
+     * @param checkdigit The check digit validation routine.
+     */
+<span class="nc" id="L153">    public CodeValidator(final String regex, final int minLength, final int maxLength, final CheckDigit checkdigit) {</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        this.regexValidator = GenericValidator.isBlankOrNull(regex) ? null : new RegexValidator(regex);</span>
+<span class="nc" id="L155">        this.minLength = minLength;</span>
+<span class="nc" id="L156">        this.maxLength = maxLength;</span>
+<span class="nc" id="L157">        this.checkdigit = checkdigit;</span>
+<span class="nc" id="L158">    }</span>
+
+    /**
+     * Gets the check digit validation routine.
+     * &lt;p&gt;
+     * &lt;strong&gt;N.B.&lt;/strong&gt; Optional, if not set no Check Digit validation will be performed on the code.
+     *
+     * @return The check digit validation routine
+     */
+    public CheckDigit getCheckDigit() {
+<span class="nc" id="L168">        return checkdigit;</span>
+    }
+
+    /**
+     * Gets the maximum length of the code.
+     * &lt;p&gt;
+     * &lt;strong&gt;N.B.&lt;/strong&gt; Optional, if less than zero the maximum length will not be checked.
+     * &lt;/p&gt;
+     *
+     * @return The maximum length of the code or {@code -1} if the code has no maximum length
+     */
+    public int getMaxLength() {
+<span class="nc" id="L180">        return maxLength;</span>
+    }
+
+    /**
+     * Gets the minimum length of the code.
+     * &lt;p&gt;
+     * &lt;strong&gt;N.B.&lt;/strong&gt; Optional, if less than zero the minimum length will not be checked.
+     * &lt;/p&gt;
+     *
+     * @return The minimum length of the code or {@code -1} if the code has no minimum length.
+     */
+    public int getMinLength() {
+<span class="nc" id="L192">        return minLength;</span>
+    }
+
+    /**
+     * Gets the &lt;em&gt;regular expression&lt;/em&gt; validator.
+     * &lt;p&gt;
+     * &lt;strong&gt;N.B.&lt;/strong&gt; Optional, if not set no regular expression validation will be performed on the code.
+     * &lt;/p&gt;
+     *
+     * @return The regular expression validator.
+     */
+    public RegexValidator getRegexValidator() {
+<span class="nc" id="L204">        return regexValidator;</span>
+    }
+
+    /**
+     * Validates the code returning either {@code true} or {@code false}.
+     * &lt;p&gt;
+     * This calls {@link #validate(String)} and returns false if the return value is null, true otherwise.
+     * &lt;/p&gt;
+     * &lt;p&gt;
+     * Note that {@link #validate(String)} trims the input and if there is a {@link RegexValidator} it may also change the input as part of the validation.
+     * &lt;/p&gt;
+     *
+     * @param input The code to validate.
+     * @return {@code true} if valid, otherwise {@code false}.
+     */
+    public boolean isValid(final String input) {
+<span class="nc bnc" id="L220" title="All 2 branches missed.">        return validate(input) != null;</span>
+    }
+
+    /**
+     * Validates the code returning either the valid code or {@code null} if invalid.
+     * &lt;p&gt;
+     * Note that this method trims the input and if there is a {@link RegexValidator} it may also change the input as part of the validation.
+     * &lt;/p&gt;
+     *
+     * @param input The code to validate.
+     * @return The code if valid, otherwise {@code null} if invalid.
+     */
+    public Object validate(final String input) {
+<span class="nc bnc" id="L233" title="All 2 branches missed.">        if (input == null) {</span>
+<span class="nc" id="L234">            return null;</span>
+        }
+<span class="nc" id="L236">        String code = input.trim();</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">        if (code.isEmpty()) {</span>
+<span class="nc" id="L238">            return null;</span>
+        }
+        // validate/reformat using regular expression
+<span class="nc bnc" id="L241" title="All 2 branches missed.">        if (regexValidator != null) {</span>
+<span class="nc" id="L242">            code = regexValidator.validate(code);</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">            if (code == null) {</span>
+<span class="nc" id="L244">                return null;</span>
+            }
+        }
+        // check the length (must be done after validate as that can change the code)
+<span class="nc bnc" id="L248" title="All 8 branches missed.">        if (minLength &gt;= 0 &amp;&amp; code.length() &lt; minLength || maxLength &gt;= 0 &amp;&amp; code.length() &gt; maxLength) {</span>
+<span class="nc" id="L249">            return null;</span>
+        }
+        // validate the check digit
+<span class="nc bnc" id="L252" title="All 4 branches missed.">        if (checkdigit != null &amp;&amp; !checkdigit.isValid(code)) {</span>
+<span class="nc" id="L253">            return null;</span>
+        }
+<span class="nc" id="L255">        return code;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

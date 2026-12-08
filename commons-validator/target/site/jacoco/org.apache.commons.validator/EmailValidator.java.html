@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmailValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">EmailValidator.java</span></div><h1>EmailValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.apache.commons.validator.routines.InetAddressValidator;
+
+/**
+ * Perform email validations.
+ * &lt;p&gt;
+ * This class is a Singleton; you can retrieve the instance via the getInstance() method.
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * Based on a script by &lt;a href=&quot;mailto:stamhankar@hotmail.com&quot;&gt;Sandeep V. Tamhankar&lt;/a&gt;
+ * https://javascript.internet.com
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * This implementation is not guaranteed to catch all possible errors in an email address.
+ * For example, an address like nobody@noplace.somedog will pass validator, even though there
+ * is no TLD &quot;somedog&quot;
+ * &lt;/p&gt;.
+ *
+ * @since 1.1
+ * @deprecated Use the new EmailValidator in the routines package. This class
+ * will be removed in a future release.
+ */
+@Deprecated
+public class EmailValidator {
+
+    private static final String SPECIAL_CHARS = &quot;\\p{Cc}\\(\\)&lt;&gt;@,;:'\\\\\\\&quot;\\.\\[\\]&quot;;
+    private static final String VALID_CHARS = &quot;[^\\s&quot; + SPECIAL_CHARS + &quot;]&quot;;
+    private static final String QUOTED_USER = &quot;(\&quot;[^\&quot;\\p{Cc}]*\&quot;)&quot;;
+    private static final String ATOM = VALID_CHARS + '+';
+    private static final String WORD = &quot;((&quot; + VALID_CHARS + &quot;|')+|&quot; + QUOTED_USER + &quot;)&quot;;
+
+// NOT USED   private static final Pattern LEGAL_ASCII_PATTERN = Pattern.compile(&quot;^\\p{ASCII}+$&quot;);
+// NOT USED   private static final Pattern EMAIL_PATTERN = Pattern.compile(&quot;^(.+)@(.+)$&quot;);
+<span class="nc" id="L54">    private static final Pattern IP_DOMAIN_PATTERN = Pattern.compile(&quot;^\\[(.*)\\]$&quot;);</span>
+<span class="nc" id="L55">    private static final Pattern TLD_PATTERN = Pattern.compile(&quot;^([a-zA-Z]+)$&quot;);</span>
+
+<span class="nc" id="L57">    private static final Pattern USER_PATTERN = Pattern.compile(&quot;^\\s*&quot; + WORD + &quot;(\\.&quot; + WORD + &quot;)*$&quot;);</span>
+<span class="nc" id="L58">    private static final Pattern DOMAIN_PATTERN = Pattern.compile(&quot;^&quot; + ATOM + &quot;(\\.&quot; + ATOM + &quot;)*\\s*$&quot;);</span>
+<span class="nc" id="L59">    private static final Pattern ATOM_PATTERN = Pattern.compile(&quot;(&quot; + ATOM + &quot;)&quot;);</span>
+
+    /**
+     * Singleton instance of this class.
+     */
+<span class="nc" id="L64">    private static final EmailValidator EMAIL_VALIDATOR = new EmailValidator();</span>
+
+    /**
+     * Returns the Singleton instance of this validator.
+     *
+     * @return singleton instance of this validator.
+     */
+    public static EmailValidator getInstance() {
+<span class="nc" id="L72">        return EMAIL_VALIDATOR;</span>
+    }
+
+    /**
+     * Protected constructor for subclasses to use.
+     */
+<span class="nc" id="L78">    protected EmailValidator() {</span>
+<span class="nc" id="L79">    }</span>
+
+    /**
+     * Checks if a field has a valid e-mail address.
+     *
+     * @param email The value validation is being performed on.  A {@code null}
+     * value is considered invalid.
+     * @return true if the email address is valid.
+     */
+    public boolean isValid(final String email) {
+<span class="nc" id="L89">        return org.apache.commons.validator.routines.EmailValidator.getInstance().isValid(email);</span>
+    }
+
+    /**
+     * Returns true if the domain component of an email address is valid.
+     *
+     * @param domain being validated.
+     * @return true if the email address's domain is valid.
+     */
+    protected boolean isValidDomain(final String domain) {
+<span class="nc" id="L99">        boolean symbolic = false;</span>
+
+        // see if domain is an IP address in brackets
+<span class="nc" id="L102">        final Matcher ipDomainMatcher = IP_DOMAIN_PATTERN.matcher(domain);</span>
+
+<span class="nc bnc" id="L104" title="All 2 branches missed.">        if (ipDomainMatcher.matches()) {</span>
+            final InetAddressValidator inetAddressValidator =
+<span class="nc" id="L106">                    InetAddressValidator.getInstance();</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">            if (inetAddressValidator.isValid(ipDomainMatcher.group(1))) {</span>
+<span class="nc" id="L108">                return true;</span>
+            }
+<span class="nc" id="L110">        } else {</span>
+            // Domain is symbolic name
+<span class="nc" id="L112">            symbolic = DOMAIN_PATTERN.matcher(domain).matches();</span>
+        }
+
+<span class="nc bnc" id="L115" title="All 4 branches missed.">        if (!symbolic || !isValidSymbolicDomain(domain)) {</span>
+<span class="nc" id="L116">            return false;</span>
+        }
+
+<span class="nc" id="L119">        return true;</span>
+    }
+
+    /**
+     * Validates an IP address. Returns true if valid.
+     *
+     * @param ipAddress IP address
+     * @return true if the ip address is valid.
+     */
+    protected boolean isValidIpAddress(final String ipAddress) {
+<span class="nc" id="L129">        final Matcher ipAddressMatcher = IP_DOMAIN_PATTERN.matcher(ipAddress);</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">        for (int i = 1; i &lt;= 4; i++) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L131">            final String ipSegment = ipAddressMatcher.group(i);</span>
+<span class="nc bnc" id="L132" title="All 4 branches missed.">            if (ipSegment == null || ipSegment.isEmpty()) {</span>
+<span class="nc" id="L133">                return false;</span>
+            }
+
+<span class="nc" id="L136">            int iIpSegment = 0;</span>
+
+            try {
+<span class="nc" id="L139">                iIpSegment = Integer.parseInt(ipSegment);</span>
+<span class="nc" id="L140">            } catch (final NumberFormatException e) {</span>
+<span class="nc" id="L141">                return false;</span>
+<span class="nc" id="L142">            }</span>
+
+<span class="nc bnc" id="L144" title="All 2 branches missed.">            if (iIpSegment &gt; 255) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L145">                return false;</span>
+            }
+
+        }
+<span class="nc" id="L149">        return true;</span>
+    }
+
+    /**
+     * Validates a symbolic domain name.  Returns true if it's valid.
+     *
+     * @param domain symbolic domain name
+     * @return true if the symbolic domain name is valid.
+     */
+    protected boolean isValidSymbolicDomain(String domain) {
+<span class="nc" id="L159">        final String[] domainSegment = new String[10]; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L160">        boolean match = true;</span>
+<span class="nc" id="L161">        int i = 0;</span>
+<span class="nc" id="L162">        final Matcher atomMatcher = ATOM_PATTERN.matcher(domain);</span>
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        while (match) {</span>
+<span class="nc" id="L164">            match = atomMatcher.matches();</span>
+<span class="nc bnc" id="L165" title="All 2 branches missed.">            if (match) {</span>
+<span class="nc" id="L166">                domainSegment[i] = atomMatcher.group(1);</span>
+<span class="nc" id="L167">                final int l = domainSegment[i].length() + 1;</span>
+                domain =
+<span class="nc bnc" id="L169" title="All 2 branches missed.">                        l &gt;= domain.length()</span>
+<span class="nc" id="L170">                        ? &quot;&quot;</span>
+<span class="nc" id="L171">                        : domain.substring(l);</span>
+
+<span class="nc" id="L173">                i++;</span>
+<span class="nc" id="L174">            }</span>
+        }
+
+<span class="nc" id="L177">        final int len = i;</span>
+
+        // Make sure there's a host name preceding the domain.
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if (len &lt; 2) {</span>
+<span class="nc" id="L181">            return false;</span>
+        }
+
+<span class="nc" id="L184">        final String tld = domainSegment[len - 1];</span>
+<span class="nc bnc" id="L185" title="All 4 branches missed.">        if (tld.length() &lt;= 1 || ! TLD_PATTERN.matcher(tld).matches()) {</span>
+<span class="nc" id="L186">            return false;</span>
+        }
+
+<span class="nc" id="L189">        return true;</span>
+    }
+
+    /**
+     * Returns true if the user component of an email address is valid.
+     *
+     * @param user being validated
+     * @return true if the username is valid.
+     */
+    protected boolean isValidUser(final String user) {
+<span class="nc" id="L199">        return USER_PATTERN.matcher(user).matches();</span>
+    }
+
+    /**
+     * Recursively remove comments, and replace with a single space. The simpler regexps in the Email Addressing FAQ are imperfect - they will miss escaped
+     * chars in atoms, for example. Derived From Mail::RFC822::Address
+     *
+     * @param emailStr The email address
+     * @return address with comments removed.
+     */
+    protected String stripComments(final String emailStr) {
+<span class="nc" id="L210">        String result = emailStr;</span>
+<span class="nc" id="L211">        final String commentPat = &quot;^((?:[^\&quot;\\\\]|\\\\.)*(?:\&quot;(?:[^\&quot;\\\\]|\\\\.)*\&quot;(?:[^\&quot;\\\\]|\111111\\\\.)*)*)\\((?:[^()\\\\]|\\\\.)*\\)/&quot;;</span>
+<span class="nc" id="L212">        final Pattern commentMatcher = Pattern.compile(commentPat);</span>
+
+<span class="nc bnc" id="L214" title="All 2 branches missed.">        while (commentMatcher.matcher(result).matches()) {</span>
+<span class="nc" id="L215">            result = result.replaceFirst(commentPat, &quot;\1 &quot;);</span>
+        }
+<span class="nc" id="L217">        return result;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

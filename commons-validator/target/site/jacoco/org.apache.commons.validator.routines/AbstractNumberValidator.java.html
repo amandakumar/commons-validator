@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AbstractNumberValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">AbstractNumberValidator.java</span></div><h1>AbstractNumberValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.Format;
+import java.text.NumberFormat;
+import java.util.Locale;
+
+import org.apache.commons.validator.GenericValidator;
+
+/**
+ * Abstract class for Number Validation.
+ * &lt;p&gt;
+ * This is a &lt;em&gt;base&lt;/em&gt; class for building Number Validators using format parsing.
+ * &lt;/p&gt;
+ *
+ * @since 1.3.0
+ */
+public abstract class AbstractNumberValidator extends AbstractFormatValidator {
+
+    private static final long serialVersionUID = -3088817875906765463L;
+
+    /**
+     * Standard {@code NumberFormat} type.
+     */
+    public static final int STANDARD_FORMAT = 0;
+
+    /**
+     * Currency {@code NumberFormat} type.
+     */
+    public static final int CURRENCY_FORMAT = 1;
+
+    /**
+     * Percent {@code NumberFormat} type.
+     */
+    public static final int PERCENT_FORMAT = 2;
+
+    /**
+     * Compares two values as BigDecimals.
+     *
+     * @param value1 {@code BigDecimal} to compare.
+     * @param value2 {@code BigDecimal} to which {@code value1} is to be compared.
+     * @return -1, 0, or 1 as this {@code BigDecimal} is numerically less than, equal to, or greater than {@code val}.
+     */
+    static int compareTo(final Number value1, final Number value2) {
+<span class="nc" id="L64">        return toBigDecimal(value1).compareTo(toBigDecimal(value2));</span>
+    }
+
+    /**
+     * Tests if the given value is finite.
+     *
+     * @param value The value to test.
+     * @return {@code true} if the value is finite, {@code false} otherwise.
+     */
+    static boolean isFinite(final Number value) {
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (value instanceof Double) {</span>
+<span class="nc" id="L75">            return Double.isFinite((Double) value);</span>
+        }
+<span class="nc bnc" id="L77" title="All 2 branches missed.">        if (value instanceof Float) {</span>
+<span class="nc" id="L78">            return Float.isFinite((Float) value);</span>
+        }
+<span class="nc" id="L80">        return true;</span>
+    }
+
+    static Format setParseBigDecimal(final Format format) {
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (format instanceof DecimalFormat) {</span>
+<span class="nc" id="L85">            ((DecimalFormat) format).setParseBigDecimal(true);</span>
+        }
+<span class="nc" id="L87">        return format;</span>
+    }
+
+    static BigDecimal toBigDecimal(final Object value) {
+<span class="nc bnc" id="L91" title="All 8 branches missed.">        if (value instanceof Long || value instanceof Integer || value instanceof Short || value instanceof Byte) {</span>
+<span class="nc" id="L92">            return BigDecimal.valueOf(((Number) value).longValue());</span>
+        }
+<span class="nc bnc" id="L94" title="All 4 branches missed.">        if (value instanceof Double || value instanceof Float) {</span>
+<span class="nc" id="L95">            return BigDecimal.valueOf(((Number) value).doubleValue());</span>
+        }
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        if (value instanceof BigDecimal) {</span>
+<span class="nc" id="L98">            return (BigDecimal) value;</span>
+        }
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (value instanceof BigInteger) {</span>
+<span class="nc" id="L101">            return new BigDecimal((BigInteger) value);</span>
+        }
+        // No more shortcuts, convert from a string.
+<span class="nc" id="L104">        return new BigDecimal(value.toString());</span>
+    }
+
+    static BigInteger toBigInteger(final Object value) {
+<span class="nc bnc" id="L108" title="All 8 branches missed.">        if (value instanceof Long || value instanceof Integer || value instanceof Short || value instanceof Byte) {</span>
+<span class="nc" id="L109">            return BigInteger.valueOf(((Number) value).longValue());</span>
+        }
+<span class="nc" id="L111">        return toBigDecimal(value).toBigInteger();</span>
+    }
+
+    /**
+     * {@code true} if fractions are allowed or {@code false} if integers only.
+     */
+    private final boolean allowFractions;
+
+    /**
+     * The {@code NumberFormat} type to create for validation, default is STANDARD_FORMAT.
+     */
+    private final int formatType;
+
+    /**
+     * Constructs an instance with specified &lt;em&gt;strict&lt;/em&gt; and &lt;em&gt;decimal&lt;/em&gt; parameters.
+     *
+     * @param strict         {@code true} if strict {@code Format} parsing should be used.
+     * @param formatType     The {@code NumberFormat} type to create for validation, default is STANDARD_FORMAT.
+     * @param allowFractions {@code true} if fractions are allowed or {@code false} if integers only.
+     */
+    public AbstractNumberValidator(final boolean strict, final int formatType, final boolean allowFractions) {
+<span class="nc" id="L132">        super(strict);</span>
+<span class="nc" id="L133">        this.allowFractions = allowFractions;</span>
+<span class="nc" id="L134">        this.formatType = formatType;</span>
+<span class="nc" id="L135">    }</span>
+
+    /**
+     * Returns the &lt;em&gt;multiplier&lt;/em&gt; of the {@code NumberFormat}.
+     *
+     * @param format The {@code NumberFormat} to determine the multiplier of.
+     * @return The multiplying factor for the format.
+     */
+    protected int determineScale(final NumberFormat format) {
+<span class="nc bnc" id="L144" title="All 2 branches missed.">        if (!isStrict()) {</span>
+<span class="nc" id="L145">            return -1;</span>
+        }
+<span class="nc bnc" id="L147" title="All 4 branches missed.">        if (!isAllowFractions() || format.isParseIntegerOnly()) {</span>
+<span class="nc" id="L148">            return 0;</span>
+        }
+<span class="nc" id="L150">        final int minimumFraction = format.getMinimumFractionDigits();</span>
+<span class="nc" id="L151">        final int maximumFraction = format.getMaximumFractionDigits();</span>
+<span class="nc bnc" id="L152" title="All 2 branches missed.">        if (minimumFraction != maximumFraction) {</span>
+<span class="nc" id="L153">            return -1;</span>
+        }
+<span class="nc" id="L155">        int scale = minimumFraction;</span>
+<span class="nc bnc" id="L156" title="All 2 branches missed.">        if (format instanceof DecimalFormat) {</span>
+<span class="nc" id="L157">            final int multiplier = ((DecimalFormat) format).getMultiplier();</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">            if (multiplier == 100) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L159">                scale += 2; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc bnc" id="L160" title="All 2 branches missed.">            } else if (multiplier == 1000) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L161">                scale += 3; // CHECKSTYLE IGNORE MagicNumber</span>
+            }
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        } else if (formatType == PERCENT_FORMAT) {</span>
+<span class="nc" id="L164">            scale += 2; // CHECKSTYLE IGNORE MagicNumber</span>
+        }
+<span class="nc" id="L166">        return scale;</span>
+    }
+
+    /**
+     * Gets the {@code NumberFormat} for the specified Locale.
+     *
+     * @param locale The locale a {@code NumberFormat} is required for, system default if null.
+     * @return The {@code NumberFormat} to created.
+     */
+    protected Format getFormat(final Locale locale) {
+        final NumberFormat formatter;
+<span class="nc bnc" id="L177" title="All 3 branches missed.">        switch (formatType) {</span>
+        case CURRENCY_FORMAT:
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            if (locale == null) {</span>
+<span class="nc" id="L180">                formatter = NumberFormat.getCurrencyInstance();</span>
+            } else {
+<span class="nc" id="L182">                formatter = NumberFormat.getCurrencyInstance(locale);</span>
+            }
+<span class="nc" id="L184">            break;</span>
+        case PERCENT_FORMAT:
+<span class="nc bnc" id="L186" title="All 2 branches missed.">            if (locale == null) {</span>
+<span class="nc" id="L187">                formatter = NumberFormat.getPercentInstance();</span>
+            } else {
+<span class="nc" id="L189">                formatter = NumberFormat.getPercentInstance(locale);</span>
+            }
+<span class="nc" id="L191">            break;</span>
+        default:
+<span class="nc bnc" id="L193" title="All 2 branches missed.">            if (locale == null) {</span>
+<span class="nc" id="L194">                formatter = NumberFormat.getInstance();</span>
+            } else {
+<span class="nc" id="L196">                formatter = NumberFormat.getInstance(locale);</span>
+            }
+<span class="nc bnc" id="L198" title="All 2 branches missed.">            if (!isAllowFractions()) {</span>
+<span class="nc" id="L199">                formatter.setParseIntegerOnly(true);</span>
+            }
+            break;
+        }
+<span class="nc" id="L203">        return formatter;</span>
+    }
+
+    /**
+     * Gets a {@code NumberFormat} for the specified &lt;em&gt;pattern&lt;/em&gt; and/or {@link Locale}.
+     *
+     * @param pattern The pattern used to validate the value against or {@code null} to use the default for the {@link Locale}.
+     * @param locale  The locale to use for the currency format, system default if null.
+     * @return The {@code NumberFormat} to created.
+     */
+    @Override
+    protected Format getFormat(final String pattern, final Locale locale) {
+        final NumberFormat formatter;
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(pattern)) {</span>
+<span class="nc" id="L217">            formatter = (NumberFormat) getFormat(locale);</span>
+<span class="nc bnc" id="L218" title="All 2 branches missed.">        } else if (locale == null) {</span>
+<span class="nc" id="L219">            formatter = new DecimalFormat(pattern);</span>
+        } else {
+<span class="nc" id="L221">            formatter = new DecimalFormat(pattern, new DecimalFormatSymbols(locale));</span>
+        }
+<span class="nc bnc" id="L223" title="All 2 branches missed.">        if (!isAllowFractions()) {</span>
+<span class="nc" id="L224">            formatter.setParseIntegerOnly(true);</span>
+        }
+<span class="nc" id="L226">        return formatter;</span>
+    }
+
+    /**
+     * Gets the type of {@code NumberFormat} created by this validator instance.
+     *
+     * @return The format type created.
+     */
+    public int getFormatType() {
+<span class="nc" id="L235">        return formatType;</span>
+    }
+
+    /**
+     * Tests whether the number being validated is a decimal or integer.
+     *
+     * @return {@code true} if decimals are allowed or {@code false} if the number is an integer.
+     */
+    public boolean isAllowFractions() {
+<span class="nc" id="L244">        return allowFractions;</span>
+    }
+
+    /**
+     * Tests if the value is within a specified range.
+     *
+     * @param value The value validation is being performed on.
+     * @param min   The minimum value of the range.
+     * @param max   The maximum value of the range.
+     * @return {@code true} if the value is within the specified range.
+     */
+    public boolean isInRange(final Number value, final Number min, final Number max) {
+<span class="nc bnc" id="L256" title="All 4 branches missed.">        return minValue(value, min) &amp;&amp; maxValue(value, max);</span>
+    }
+
+    /**
+     * Tests validity using the specified {@link Locale}.
+     *
+     * @param value   The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against, or the default for the {@link Locale} if {@code null}.
+     * @param locale  The locale to use for the date format, system default if null.
+     * @return {@code true} if the value is valid.
+     */
+    @Override
+    public boolean isValid(final String value, final String pattern, final Locale locale) {
+<span class="nc bnc" id="L269" title="All 2 branches missed.">        return parse(value, pattern, locale) != null;</span>
+    }
+
+    /**
+     * Tests if the value is less than or equal to a maximum.
+     *
+     * &lt;p&gt;
+     * For an integer validator the bound is compared exactly rather than narrowed to a {@code long}, so a {@code BigInteger} or {@code BigDecimal} bound outside
+     * the long range keeps its magnitude and a fractional bound keeps its fractional part. A non-finite {@link Double} or {@link Float} operand keeps the
+     * {@code doubleValue()} comparison, since {@code BigDecimal} cannot represent {@code NaN} or an infinity.
+     * &lt;/p&gt;
+     *
+     * @param value The value validation is being performed on.
+     * @param max   The maximum value.
+     * @return {@code true} if the value is less than or equal to the maximum.
+     */
+    public boolean maxValue(final Number value, final Number max) {
+<span class="nc bnc" id="L286" title="All 2 branches missed.">        if (isAllowFractions()) {</span>
+<span class="nc bnc" id="L287" title="All 2 branches missed.">            return value.doubleValue() &lt;= max.doubleValue();</span>
+        }
+<span class="nc bnc" id="L289" title="All 8 branches missed.">        return isFinite(value) &amp;&amp; isFinite(max) ? compareTo(value, max) &lt;= 0 : value.doubleValue() &lt;= max.doubleValue();</span>
+    }
+
+    /**
+     * Tests if the value is greater than or equal to a minimum.
+     *
+     * &lt;p&gt;
+     * For an integer validator the bound is compared exactly rather than narrowed to a {@code long}, so a {@code BigInteger} or {@code BigDecimal} bound outside
+     * the long range keeps its magnitude and a fractional bound keeps its fractional part. A non-finite {@link Double} or {@link Float} operand keeps the
+     * {@code doubleValue()} comparison, since {@code BigDecimal} cannot represent {@code NaN} or an infinity.
+     * &lt;/p&gt;
+     *
+     * @param value The value validation is being performed on.
+     * @param min   The minimum value.
+     * @return {@code true} if the value is greater than or equal to the minimum.
+     */
+    public boolean minValue(final Number value, final Number min) {
+<span class="nc bnc" id="L306" title="All 2 branches missed.">        if (isAllowFractions()) {</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">            return value.doubleValue() &gt;= min.doubleValue();</span>
+        }
+<span class="nc bnc" id="L309" title="All 8 branches missed.">        return isFinite(value) &amp;&amp; isFinite(min) ? compareTo(value, min) &gt;= 0 : value.doubleValue() &gt;= min.doubleValue();</span>
+    }
+
+    /**
+     * Parses the value using the specified pattern.
+     *
+     * @param value   The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against, or the default for the {@link Locale} if {@code null}.
+     * @param locale  The locale to use for the date format, system default if null.
+     * @return The parsed value if valid or {@code null} if invalid.
+     */
+    protected Object parse(String value, final String pattern, final Locale locale) {
+<span class="nc bnc" id="L321" title="All 2 branches missed.">        value = value == null ? null : value.trim();</span>
+<span class="nc" id="L322">        final String value1 = value;</span>
+<span class="nc bnc" id="L323" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(value1)) {</span>
+<span class="nc" id="L324">            return null;</span>
+        }
+<span class="nc" id="L326">        return parse(value, getFormat(pattern, locale));</span>
+    }
+
+    /**
+     * Processes the parsed value, performing any further validation and type conversion required.
+     *
+     * @param value     The parsed object created.
+     * @param formatter The Format used to parse the value with.
+     * @return The parsed value converted to the appropriate type if valid or {@code null} if invalid.
+     */
+    @Override
+    protected abstract Object processParsedValue(Object value, Format formatter);
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

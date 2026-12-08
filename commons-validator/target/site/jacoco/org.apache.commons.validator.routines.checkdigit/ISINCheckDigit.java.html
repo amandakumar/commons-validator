@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ISINCheckDigit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines.checkdigit</a> &gt; <span class="el_source">ISINCheckDigit.java</span></div><h1>ISINCheckDigit.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines.checkdigit;
+
+/**
+ * Modulus 10 &lt;strong&gt;ISIN&lt;/strong&gt; (International Securities Identifying Number) Check Digit calculation/validation.
+ *
+ * &lt;p&gt;
+ * ISIN Numbers are 12 character alphanumeric codes used
+ * to identify Securities.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * Check digit calculation uses the &lt;em&gt;Modulus 10 Double Add Double&lt;/em&gt; technique
+ * with every second digit being weighted by 2. Alphabetic characters are
+ * converted to numbers by their position in the alphabet starting with A being 10.
+ * Weighted numbers greater than ten are treated as two separate numbers.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * See &lt;a href=&quot;https://en.wikipedia.org/wiki/ISIN&quot;&gt;Wikipedia - ISIN&lt;/a&gt;
+ * for more details.
+ * &lt;/p&gt;
+ *
+ * @since 1.4
+ */
+public final class ISINCheckDigit extends ModulusCheckDigit {
+
+    private static final long serialVersionUID = -1239211208101323599L;
+
+    /**
+     * Singleton ISIN Check Digit instance.
+     */
+<span class="nc" id="L48">    public static final CheckDigit ISIN_CHECK_DIGIT = new ISINCheckDigit();</span>
+
+    /** Weighting given to digits depending on their right position */
+<span class="nc" id="L51">    private static final int[] POSITION_WEIGHT = {2, 1};</span>
+
+    /**
+     * Constructs an ISIN Identifier Check Digit routine.
+     */
+<span class="nc" id="L56">    public ISINCheckDigit() {</span>
+<span class="nc" id="L57">    }</span>
+
+    /**
+     * Calculate the modulus for an ISIN code.
+     *
+     * @param code               The code to calculate the modulus for.
+     * @param includesCheckDigit Whether the code includes the Check Digit or not.
+     * @return The modulus value.
+     * @throws CheckDigitException if an error occurs calculating the modulus for the specified code.
+     */
+    @Override
+    protected int calculateModulus(final String code, final boolean includesCheckDigit) throws CheckDigitException {
+<span class="nc" id="L69">        final StringBuilder transformed = new StringBuilder(code.length() * 2); // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (includesCheckDigit) {</span>
+<span class="nc" id="L71">            final char checkDigit = code.charAt(code.length() - 1); // fetch the last character</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">            if (!isAsciiDigit(checkDigit)) {</span>
+<span class="nc" id="L73">                throw new CheckDigitException(&quot;Invalid checkdigit[%c] in %s&quot;, checkDigit, code);</span>
+            }
+        }
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        for (int i = 0; i &lt; code.length(); i++) {</span>
+<span class="nc" id="L77">            final char character = code.charAt(i);</span>
+<span class="nc bnc" id="L78" title="All 2 branches missed.">            if (!isAsciiAlphaNum(character)) {</span>
+<span class="nc" id="L79">                throw new CheckDigitException(&quot;Invalid Character[%d] = '%c'&quot;, i + 1, character);</span>
+            }
+            // this converts alphanumerics to two digits
+            // so there is no need to overload toInt()
+<span class="nc" id="L83">            transformed.append(Character.getNumericValue(character));</span>
+        }
+<span class="nc" id="L85">        return super.calculateModulus(transformed.toString(), includesCheckDigit);</span>
+    }
+
+    /**
+     * Calculates the &lt;em&gt;weighted&lt;/em&gt; value of a character in the code at a specified position.
+     *
+     * &lt;p&gt;
+     * For ISIN (from right to left) &lt;strong&gt;odd&lt;/strong&gt; digits are weighted with a factor of &lt;strong&gt;one&lt;/strong&gt; and &lt;strong&gt;even&lt;/strong&gt; digits with a
+     * factor of &lt;strong&gt;two&lt;/strong&gt;. Weighted values are reduced to their digital root
+     * &lt;/p&gt;
+     *
+     * @param charValue The numeric value of the character.
+     * @param leftPos   The position of the character in the code, counting from left to right.
+     * @param rightPos  The position of the character in the code, counting from right to left.
+     * @return The weighted value of the character.
+     */
+    @Override
+    protected int weightedValue(final int charValue, final int leftPos, final int rightPos) {
+<span class="nc" id="L103">        final int weight = POSITION_WEIGHT[rightPos % 2]; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L104">        final int weightedValue = charValue * weight;</span>
+<span class="nc" id="L105">        return sumDigits(weightedValue);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

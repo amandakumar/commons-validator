@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TimeValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">TimeValidator.java</span></div><h1>TimeValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.text.DateFormat;
+import java.text.Format;
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.TimeZone;
+
+/**
+ * &lt;strong&gt;Time Validation&lt;/strong&gt; and Conversion routines ({@code java.util.Calendar}).
+ *
+ * &lt;p&gt;This validator provides a number of methods for validating/converting
+ *    a {@link String} time value to a {@code java.util.Calendar} using
+ *    {@link DateFormat} to parse either:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;using the default format for the default {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using a specified pattern with the default {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using the default format for a specified {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using a specified pattern with a specified {@link Locale}&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * &lt;p&gt;For each of the above mechanisms, conversion method (that is, the
+ *    {@code validate} methods) implementations are provided which
+ *    either use the default {@code TimeZone} or allow the
+ *    {@code TimeZone} to be specified.&lt;/p&gt;
+ *
+ * &lt;p&gt;Use one of the {@code isValid()} methods to just validate or
+ *    one of the {@code validate()} methods to validate and receive a
+ *    &lt;em&gt;converted&lt;/em&gt; {@link Calendar} value for the time.&lt;/p&gt;
+ *
+ * &lt;p&gt;Implementations of the {@code validate()} method are provided
+ *    to create {@link Calendar} objects for different &lt;em&gt;time zones&lt;/em&gt;
+ *    if the system default is not appropriate.&lt;/p&gt;
+ *
+ * &lt;p&gt;Alternatively the CalendarValidator's {@code adjustToTimeZone()} method
+ *    can be used to adjust the {@code TimeZone} of the {@link Calendar}
+ *    object afterwards.&lt;/p&gt;
+ *
+ * &lt;p&gt;Once a value has been successfully converted the following
+ *    methods can be used to perform various time comparison checks:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;{@code compareTime()} compares the hours, minutes, seconds
+ *           and milliseconds of two calendars, returning 0, -1 or +1 indicating
+ *           whether the first time is equal, before or after the second.&lt;/li&gt;
+ *       &lt;li&gt;{@code compareSeconds()} compares the hours, minutes and
+ *           seconds of two times, returning 0, -1 or +1 indicating
+ *           whether the first is equal to, before or after the second.&lt;/li&gt;
+ *       &lt;li&gt;{@code compareMinutes()} compares the hours and minutes
+ *           two times, returning 0, -1 or +1 indicating
+ *           whether the first is equal to, before or after the second.&lt;/li&gt;
+ *       &lt;li&gt;{@code compareHours()} compares the hours
+ *           of two times, returning 0, -1 or +1 indicating
+ *           whether the first is equal to, before or after the second.&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * &lt;p&gt;So that the same mechanism used for parsing an &lt;em&gt;input&lt;/em&gt; value
+ *    for validation can be used to format &lt;em&gt;output&lt;/em&gt;, corresponding
+ *    {@code format()} methods are also provided. That is you can
+ *    format either:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;using a specified pattern&lt;/li&gt;
+ *       &lt;li&gt;using the format for a specified {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using the format for the &lt;em&gt;default&lt;/em&gt; {@link Locale}&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * @since 1.3.0
+ */
+public class TimeValidator extends AbstractCalendarValidator {
+
+    private static final long serialVersionUID = 3494007492269691581L;
+
+<span class="nc" id="L88">    private static final TimeValidator VALIDATOR = new TimeValidator();</span>
+
+    /**
+     * Gets the singleton instance of this validator.
+     *
+     * @return A singleton instance of the TimeValidator.
+     */
+    public static TimeValidator getInstance() {
+<span class="nc" id="L96">        return VALIDATOR;</span>
+    }
+
+    /**
+     * Constructs a &lt;em&gt;strict&lt;/em&gt; instance with &lt;em&gt;short&lt;/em&gt;
+     * time style.
+     */
+    public TimeValidator() {
+<span class="nc" id="L104">        this(true, DateFormat.SHORT);</span>
+<span class="nc" id="L105">    }</span>
+
+    /**
+     * Constructs an instance with the specified &lt;em&gt;strict&lt;/em&gt;
+     * and &lt;em&gt;time style&lt;/em&gt; parameters.
+     *
+     * @param strict {@code true} if strict
+     *        {@code Format} parsing should be used.
+     * @param timeStyle The time style to use for Locale validation.
+     */
+    public TimeValidator(final boolean strict, final int timeStyle) {
+<span class="nc" id="L116">        super(strict, -1, timeStyle);</span>
+<span class="nc" id="L117">    }</span>
+
+    /**
+     * Compare Hours.
+     *
+     * @param value The {@link Calendar} value to check.
+     * @param compare The {@link Calendar} to compare the value to.
+     * @return Zero if the hours are equal, -1 if first
+     * parameter's hour is less than the seconds and +1 if the first
+     * parameter's hour is greater than.
+     */
+    public int compareHours(final Calendar value, final Calendar compare) {
+<span class="nc" id="L129">        return compareTime(value, compare, Calendar.HOUR_OF_DAY);</span>
+    }
+
+    /**
+     * Compare Minutes (hours and minutes).
+     *
+     * @param value The {@link Calendar} value to check.
+     * @param compare The {@link Calendar} to compare the value to.
+     * @return Zero if the hours are equal, -1 if first
+     * parameter's minutes are less than the seconds and +1 if the first
+     * parameter's minutes are greater than.
+     */
+    public int compareMinutes(final Calendar value, final Calendar compare) {
+<span class="nc" id="L142">        return compareTime(value, compare, Calendar.MINUTE);</span>
+    }
+
+    /**
+     * Compare Seconds (hours, minutes and seconds).
+     *
+     * @param value The {@link Calendar} value to check.
+     * @param compare The {@link Calendar} to compare the value to.
+     * @return Zero if the hours are equal, -1 if first
+     * parameter's seconds are less than the seconds and +1 if the first
+     * parameter's seconds are greater than.
+     */
+    public int compareSeconds(final Calendar value, final Calendar compare) {
+<span class="nc" id="L155">        return compareTime(value, compare, Calendar.SECOND);</span>
+    }
+
+    /**
+     * Compare Times (hour, minute, second and millisecond - not date).
+     *
+     * @param value The {@link Calendar} value to check.
+     * @param compare The {@link Calendar} to compare the value to.
+     * @return Zero if the hours are equal, -1 if first
+     * time is less than the seconds and +1 if the first
+     * time is greater than.
+     */
+    public int compareTime(final Calendar value, final Calendar compare) {
+<span class="nc" id="L168">        return compareTime(value, compare, Calendar.MILLISECOND);</span>
+    }
+
+    /**
+     * Convert the parsed {@code Date} to a {@link Calendar}.
+     *
+     * @param value The parsed {@code Date} object created.
+     * @param formatter The Format used to parse the value with.
+     * @return The parsed value converted to a {@link Calendar}.
+     */
+    @Override
+    protected Object processParsedValue(final Object value, final Format formatter) {
+<span class="nc" id="L180">        return ((DateFormat) formatter).getCalendar();</span>
+    }
+
+    /**
+     * Validate/convert a time using the default {@link Locale}
+     *    and {@code TimeZone}.
+     *
+     * @param value The value validation is being performed on.
+     * @return The parsed {@link Calendar} if valid or {@code null}
+     *  if invalid.
+     */
+    public Calendar validate(final String value) {
+<span class="nc" id="L192">        return (Calendar) parse(value, (String) null, (Locale) null, (TimeZone) null);</span>
+    }
+
+    /**
+     * Validate/convert a time using the specified {@link Locale}
+     *    default {@code TimeZone}.
+     *
+     * @param value The value validation is being performed on.
+     * @param locale The locale to use for the time format, system default if null.
+     * @return The parsed {@link Calendar} if valid or {@code null} if invalid.
+     */
+    public Calendar validate(final String value, final Locale locale) {
+<span class="nc" id="L204">        return (Calendar) parse(value, (String) null, locale, (TimeZone) null);</span>
+    }
+
+    /**
+     * Validate/convert a time using the specified {@link Locale}
+     *    and {@code TimeZone}.
+     *
+     * @param value The value validation is being performed on.
+     * @param locale The locale to use for the time format, system default if null.
+     * @param timeZone The Time Zone used to parse the time, system default if null.
+     * @return The parsed {@link Calendar} if valid or {@code null} if invalid.
+     */
+    public Calendar validate(final String value, final Locale locale, final TimeZone timeZone) {
+<span class="nc" id="L217">        return (Calendar) parse(value, (String) null, locale, timeZone);</span>
+    }
+
+    /**
+     * Validate/convert a time using the specified &lt;em&gt;pattern&lt;/em&gt; and
+     *    default {@code TimeZone}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against.
+     * @return The parsed {@link Calendar} if valid or {@code null} if invalid.
+     */
+    public Calendar validate(final String value, final String pattern) {
+<span class="nc" id="L229">        return (Calendar) parse(value, pattern, (Locale) null, (TimeZone) null);</span>
+    }
+
+    /**
+     * Validate/convert a time using the specified pattern and {@link Locale}
+     *    and the default {@code TimeZone}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against, or the
+     *        default for the {@link Locale} if {@code null}.
+     * @param locale The locale to use for the date format, system default if null.
+     * @return The parsed {@link Calendar} if valid or {@code null} if invalid.
+     */
+    public Calendar validate(final String value, final String pattern, final Locale locale) {
+<span class="nc" id="L243">        return (Calendar) parse(value, pattern, locale, (TimeZone) null);</span>
+    }
+
+    /**
+     * Validate/convert a time using the specified pattern, {@link Locale}
+     *    and {@code TimeZone}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against, or the
+     *        default for the {@link Locale} if {@code null}.
+     * @param locale The locale to use for the date format, system default if null.
+     * @param timeZone The Time Zone used to parse the date, system default if null.
+     * @return The parsed {@link Calendar} if valid or {@code null} if invalid.
+     */
+    public Calendar validate(final String value, final String pattern, final Locale locale, final TimeZone timeZone) {
+<span class="nc" id="L258">        return (Calendar) parse(value, pattern, locale, timeZone);</span>
+    }
+
+    /**
+     * Validate/convert a time using the specified &lt;em&gt;pattern&lt;/em&gt;
+     *    and {@code TimeZone}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against.
+     * @param timeZone The Time Zone used to parse the time, system default if null.
+     * @return The parsed {@link Calendar} if valid or {@code null} if invalid.
+     */
+    public Calendar validate(final String value, final String pattern, final TimeZone timeZone) {
+<span class="nc" id="L271">        return (Calendar) parse(value, pattern, (Locale) null, timeZone);</span>
+    }
+
+    /**
+     * Validate/convert a time using the specified {@code TimeZone}
+     *    and default {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @param timeZone The Time Zone used to parse the time, system default if null.
+     * @return The parsed {@link Calendar} if valid or {@code null} if invalid.
+     */
+    public Calendar validate(final String value, final TimeZone timeZone) {
+<span class="nc" id="L283">        return (Calendar) parse(value, (String) null, (Locale) null, timeZone);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

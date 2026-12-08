@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DoubleValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">DoubleValidator.java</span></div><h1>DoubleValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.text.Format;
+import java.text.NumberFormat;
+import java.util.Locale;
+
+/**
+ * &lt;strong&gt;Double Validation&lt;/strong&gt; and Conversion routines ({@link Double}).
+ *
+ * &lt;p&gt;This validator provides a number of methods for
+ *    validating/converting a {@link String} value to
+ *    a {@code Double} using {@link NumberFormat}
+ *    to parse either:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;using the default format for the default {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using a specified pattern with the default {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using the default format for a specified {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using a specified pattern with a specified {@link Locale}&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * &lt;p&gt;Use one of the {@code isValid()} methods to just validate or
+ *    one of the {@code validate()} methods to validate and receive a
+ *    &lt;em&gt;converted&lt;/em&gt; {@code Double} value.&lt;/p&gt;
+ *
+ * &lt;p&gt;Once a value has been successfully converted the following
+ *    methods can be used to perform minimum, maximum and range checks:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;{@code minValue()} checks whether the value is greater
+ *           than or equal to a specified minimum.&lt;/li&gt;
+ *       &lt;li&gt;{@code maxValue()} checks whether the value is less
+ *           than or equal to a specified maximum.&lt;/li&gt;
+ *       &lt;li&gt;{@code isInRange()} checks whether the value is within
+ *           a specified range of values.&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * &lt;p&gt;So that the same mechanism used for parsing an &lt;em&gt;input&lt;/em&gt; value
+ *    for validation can be used to format &lt;em&gt;output&lt;/em&gt;, corresponding
+ *    {@code format()} methods are also provided. That is you can
+ *    format either:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;using the default format for the default {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using a specified pattern with the default {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using the default format for a specified {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using a specified pattern with a specified {@link Locale}&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * @since 1.3.0
+ */
+public class DoubleValidator extends AbstractNumberValidator {
+
+    private static final long serialVersionUID = 5867946581318211330L;
+
+<span class="nc" id="L69">    private static final DoubleValidator VALIDATOR = new DoubleValidator();</span>
+
+    /**
+     * Gets the singleton instance of this validator.
+     *
+     * @return A singleton instance of the DoubleValidator.
+     */
+    public static DoubleValidator getInstance() {
+<span class="nc" id="L77">        return VALIDATOR;</span>
+    }
+
+    /**
+     * Constructs a &lt;em&gt;strict&lt;/em&gt; instance.
+     */
+    public DoubleValidator() {
+<span class="nc" id="L84">        this(true, STANDARD_FORMAT);</span>
+<span class="nc" id="L85">    }</span>
+
+    /**
+     * Construct an instance with the specified strict setting
+     *    and format type.
+     *
+     * &lt;p&gt;The {@code formatType} specified what type of
+     *    {@code NumberFormat} is created - valid types
+     *    are:&lt;/p&gt;
+     *    &lt;ul&gt;
+     *       &lt;li&gt;AbstractNumberValidator.STANDARD_FORMAT -to create
+     *           &lt;em&gt;standard&lt;/em&gt; number formats (the default).&lt;/li&gt;
+     *       &lt;li&gt;AbstractNumberValidator.CURRENCY_FORMAT -to create
+     *           &lt;em&gt;currency&lt;/em&gt; number formats.&lt;/li&gt;
+     *       &lt;li&gt;AbstractNumberValidator.PERCENT_FORMAT -to create
+     *           &lt;em&gt;percent&lt;/em&gt; number formats (the default).&lt;/li&gt;
+     *    &lt;/ul&gt;
+     *
+     * @param strict {@code true} if strict
+     *        {@code Format} parsing should be used.
+     * @param formatType The {@code NumberFormat} type to
+     *        create for validation, default is STANDARD_FORMAT.
+     */
+    public DoubleValidator(final boolean strict, final int formatType) {
+<span class="nc" id="L109">        super(strict, formatType, true);</span>
+<span class="nc" id="L110">    }</span>
+
+    /**
+     * Check if the value is within a specified range.
+     *
+     * @param value The {@code Number} value to check.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return {@code true} if the value is within the
+     *         specified range.
+     */
+    public boolean isInRange(final double value, final double min, final double max) {
+<span class="nc bnc" id="L122" title="All 4 branches missed.">        return value &gt;= min &amp;&amp; value &lt;= max;</span>
+    }
+
+    /**
+     * Check if the value is within a specified range.
+     *
+     * @param value The {@code Number} value to check.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return {@code true} if the value is within the
+     *         specified range.
+     */
+    public boolean isInRange(final Double value, final double min, final double max) {
+<span class="nc" id="L135">        return isInRange(value.doubleValue(), min, max);</span>
+    }
+
+    /**
+     * Check if the value is less than or equal to a maximum.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum value.
+     * @return {@code true} if the value is less than
+     *         or equal to the maximum.
+     */
+    public boolean maxValue(final double value, final double max) {
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        return value &lt;= max;</span>
+    }
+
+    /**
+     * Check if the value is less than or equal to a maximum.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum value.
+     * @return {@code true} if the value is less than
+     *         or equal to the maximum.
+     */
+    public boolean maxValue(final Double value, final double max) {
+<span class="nc" id="L159">        return maxValue(value.doubleValue(), max);</span>
+    }
+
+    /**
+     * Tests if the value is less than or equal to a maximum, comparing the exact values.
+     *
+     * &lt;p&gt;
+     * This overrides the {@link Number} overload inherited from the superclass, which narrows the bound to a {@code double} before comparing and so loses
+     * precision for a {@code BigDecimal} or {@code BigInteger} bound that carries more significant digits than a {@code double} can hold. A non-finite
+     * {@link Double} or {@link Float} operand keeps the {@code doubleValue()} comparison so the documented infinity behavior is unchanged.
+     * &lt;/p&gt;
+     *
+     * @param value The value validation is being performed on.
+     * @param max   The maximum value.
+     * @return {@code true} if the value is less than or equal to the maximum.
+     */
+    @Override
+    public boolean maxValue(final Number value, final Number max) {
+<span class="nc bnc" id="L177" title="All 8 branches missed.">        return isFinite(value) &amp;&amp; isFinite(max) ? compareTo(value, max) &lt;= 0 : value.doubleValue() &lt;= max.doubleValue();</span>
+    }
+
+    /**
+     * Check if the value is greater than or equal to a minimum.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value.
+     * @return {@code true} if the value is greater than
+     *         or equal to the minimum.
+     */
+    public boolean minValue(final double value, final double min) {
+<span class="nc bnc" id="L189" title="All 2 branches missed.">        return value &gt;= min;</span>
+    }
+
+    /**
+     * Check if the value is greater than or equal to a minimum.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value.
+     * @return {@code true} if the value is greater than
+     *         or equal to the minimum.
+     */
+    public boolean minValue(final Double value, final double min) {
+<span class="nc" id="L201">        return minValue(value.doubleValue(), min);</span>
+    }
+
+    /**
+     * Tests if the value is greater than or equal to a minimum, comparing the exact values.
+     *
+     * &lt;p&gt;
+     * This overrides the {@link Number} overload inherited from the superclass, which narrows the bound to a {@code double} before comparing and so loses
+     * precision for a {@code BigDecimal} or {@code BigInteger} bound that carries more significant digits than a {@code double} can hold. A non-finite
+     * {@link Double} or {@link Float} operand keeps the {@code doubleValue()} comparison so the documented infinity behavior is unchanged.
+     * &lt;/p&gt;
+     *
+     * @param value The value validation is being performed on.
+     * @param min   The minimum value.
+     * @return {@code true} if the value is greater than or equal to the minimum.
+     */
+    @Override
+    public boolean minValue(final Number value, final Number min) {
+<span class="nc bnc" id="L219" title="All 8 branches missed.">        return isFinite(value) &amp;&amp; isFinite(min) ? compareTo(value, min) &gt;= 0 : value.doubleValue() &gt;= min.doubleValue();</span>
+    }
+
+    /**
+     * Convert the parsed value to a {@code Double}.
+     *
+     * @param value The parsed {@code Number} object created.
+     * @param formatter The Format used to parse the value with.
+     * @return The validated/converted {@code Double} value if valid
+     * or {@code null} if invalid.
+     */
+    @Override
+    protected Object processParsedValue(final Object value, final Format formatter) {
+<span class="nc bnc" id="L232" title="All 2 branches missed.">        if (value instanceof Double) {</span>
+<span class="nc" id="L233">            return value;</span>
+        }
+<span class="nc" id="L235">        return Double.valueOf(((Number) value).doubleValue());</span>
+    }
+
+    /**
+     * Validate/convert a {@code Double} using the default
+     *    {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @return The parsed {@code Double} if valid or {@code null}
+     *  if invalid.
+     */
+    public Double validate(final String value) {
+<span class="nc" id="L247">        return (Double) parse(value, (String) null, (Locale) null);</span>
+    }
+
+    /**
+     * Validate/convert a {@code Double} using the
+     *    specified {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @param locale The locale to use for the number format, system default if null.
+     * @return The parsed {@code Double} if valid or {@code null} if invalid.
+     */
+    public Double validate(final String value, final Locale locale) {
+<span class="nc" id="L259">        return (Double) parse(value, (String) null, locale);</span>
+    }
+
+    /**
+     * Validate/convert a {@code Double} using the
+     *    specified &lt;em&gt;pattern&lt;/em&gt;.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against.
+     * @return The parsed {@code BigDecimal} if valid or {@code null} if invalid.
+     */
+    public Double validate(final String value, final String pattern) {
+<span class="nc" id="L271">        return (Double) parse(value, pattern, (Locale) null);</span>
+    }
+
+    /**
+     * Validate/convert a {@code Double} using the
+     *    specified pattern and/ or {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against, or the
+     *        default for the {@link Locale} if {@code null}.
+     * @param locale The locale to use for the date format, system default if null.
+     * @return The parsed {@code Double} if valid or {@code null} if invalid.
+     */
+    public Double validate(final String value, final String pattern, final Locale locale) {
+<span class="nc" id="L285">        return (Double) parse(value, pattern, locale);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

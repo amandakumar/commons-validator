@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ValidatorUtils.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.util</a> &gt; <span class="el_source">ValidatorUtils.java</span></div><h1>ValidatorUtils.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.util;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Map.Entry;
+
+import org.apache.commons.beanutils.PropertyUtils;
+import org.apache.commons.collections.FastHashMap; // DEPRECATED
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.apache.commons.validator.Arg;
+import org.apache.commons.validator.Msg;
+import org.apache.commons.validator.Var;
+
+/**
+ * Basic utility methods.
+ * &lt;p&gt;
+ * The use of FastHashMap is deprecated and will be replaced in a future
+ * release.
+ * &lt;/p&gt;
+ */
+public class ValidatorUtils {
+
+<span class="nc" id="L42">    private static final Log LOG = LogFactory.getLog(ValidatorUtils.class);</span>
+
+    /**
+     * Makes a deep copy of a {@code FastHashMap} if the values
+     * are {@code Msg}, {@code Arg},
+     * or {@code Var}. Otherwise, it is a shallow copy.
+     *
+     * @param fastHashMap {@code FastHashMap} to copy.
+     * @return FastHashMap A copy of the {@code FastHashMap} that was
+     * passed in.
+     * @deprecated This method is not part of Validator's public API.  Validator
+     * will use it internally until FastHashMap references are removed.  Use
+     * copyMap() instead.
+     */
+    @Deprecated
+    public static FastHashMap copyFastHashMap(final FastHashMap fastHashMap) {
+<span class="nc" id="L58">        final FastHashMap results = new FastHashMap();</span>
+        @SuppressWarnings(&quot;unchecked&quot;) // FastHashMap is not generic
+<span class="nc" id="L60">        final Iterator&lt;Entry&lt;String, ?&gt;&gt; iterator = fastHashMap.entrySet().iterator();</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        while (iterator.hasNext()) {</span>
+<span class="nc" id="L62">            final Entry&lt;String, ?&gt; entry = iterator.next();</span>
+<span class="nc" id="L63">            final String key = entry.getKey();</span>
+<span class="nc" id="L64">            final Object value = entry.getValue();</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">            if (value instanceof Msg) {</span>
+<span class="nc" id="L66">                results.put(key, ((Msg) value).clone());</span>
+<span class="nc bnc" id="L67" title="All 2 branches missed.">            } else if (value instanceof Arg) {</span>
+<span class="nc" id="L68">                results.put(key, ((Arg) value).clone());</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">            } else if (value instanceof Var) {</span>
+<span class="nc" id="L70">                results.put(key, ((Var) value).clone());</span>
+            } else {
+<span class="nc" id="L72">                results.put(key, value);</span>
+            }
+<span class="nc" id="L74">        }</span>
+<span class="nc" id="L75">        results.setFast(true);</span>
+<span class="nc" id="L76">        return results;</span>
+    }
+
+    /**
+     * Makes a deep copy of a {@link Map} if the values are
+     * {@code Msg}, {@code Arg}, or {@code Var}.  Otherwise,
+     * it is a shallow copy.
+     *
+     * @param map The source Map to copy.
+     * @return A copy of the {@link Map} that was passed in.
+     */
+    public static Map&lt;String, Object&gt; copyMap(final Map&lt;String, Object&gt; map) {
+<span class="nc" id="L88">        final Map&lt;String, Object&gt; results = new HashMap&lt;&gt;(map.size());</span>
+<span class="nc" id="L89">        map.forEach((key, value) -&gt; {</span>
+<span class="nc bnc" id="L90" title="All 2 branches missed.">            if (value instanceof Msg) {</span>
+<span class="nc" id="L91">                results.put(key, ((Msg) value).clone());</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">            } else if (value instanceof Arg) {</span>
+<span class="nc" id="L93">                results.put(key, ((Arg) value).clone());</span>
+<span class="nc bnc" id="L94" title="All 2 branches missed.">            } else if (value instanceof Var) {</span>
+<span class="nc" id="L95">                results.put(key, ((Var) value).clone());</span>
+            } else {
+<span class="nc" id="L97">                results.put(key, value);</span>
+            }
+<span class="nc" id="L99">        });</span>
+<span class="nc" id="L100">        return results;</span>
+    }
+
+    /**
+     * Convenience method for getting a value from a bean property as a
+     * {@link String}.  If the property is a {@code String[]} or
+     * {@link Collection} and it is empty, an empty {@link String}
+     * &quot;&quot; is returned.  Otherwise, property.toString() is returned.  This method
+     * may return {@code null} if there was an error retrieving the
+     * property.
+     *
+     * @param bean The bean object.
+     * @param property The name of the property to access.
+     * @return The value of the property.
+     */
+    public static String getValueAsString(final Object bean, final String property) {
+<span class="nc" id="L116">        Object value = null;</span>
+
+        try {
+<span class="nc" id="L119">            value = PropertyUtils.getProperty(bean, property);</span>
+
+<span class="nc" id="L121">        } catch (final ReflectiveOperationException e) {</span>
+<span class="nc" id="L122">            LOG.error(e.getMessage(), e);</span>
+<span class="nc" id="L123">        }</span>
+
+<span class="nc bnc" id="L125" title="All 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L126">            return null;</span>
+        }
+
+<span class="nc bnc" id="L129" title="All 2 branches missed.">        if (value instanceof String[]) {</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">            return ((String[]) value).length &gt; 0 ? value.toString() : &quot;&quot;;</span>
+
+        }
+<span class="nc bnc" id="L133" title="All 2 branches missed.">        if (value instanceof Collection) {</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">            return ((Collection&lt;?&gt;) value).isEmpty() ? &quot;&quot; : value.toString();</span>
+
+        }
+<span class="nc" id="L137">        return value.toString();</span>
+
+    }
+
+    /**
+     * Replace part of a {@link String} with another value.
+     *
+     * @param value {@link String} to perform the replacement on.
+     * @param key The name of the constant.
+     * @param replaceValue The value of the constant.
+     * @return The modified value.
+     */
+    public static String replace(final String value, final String key, final String replaceValue) {
+<span class="nc bnc" id="L150" title="All 6 branches missed.">        if (value == null || key == null || replaceValue == null) {</span>
+<span class="nc" id="L151">            return value;</span>
+        }
+<span class="nc" id="L153">        return value.replace(key, replaceValue);</span>
+    }
+
+    /**
+     * Constructs a new instance.
+     *
+     * @deprecated Will be private in the next major version.
+     */
+    @Deprecated
+<span class="nc" id="L162">    public ValidatorUtils() {</span>
+        // empty
+<span class="nc" id="L164">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

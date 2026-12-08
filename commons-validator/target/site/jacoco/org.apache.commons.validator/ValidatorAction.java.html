@@ -1,0 +1,748 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ValidatorAction.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">ValidatorAction.java</span></div><h1>ValidatorAction.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Serializable;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.StringTokenizer;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.apache.commons.validator.util.ValidatorUtils;
+
+/**
+ * Contains the information to dynamically create and run a validation method. This is the class representation of a pluggable validator that can be defined in
+ * an xml file with the &amp;lt;validator&amp;gt; element.
+ * &lt;p&gt;
+ * &lt;strong&gt;Note&lt;/strong&gt;: The validation method is assumed to be thread safe.
+ * &lt;/p&gt;
+ */
+public class ValidatorAction implements Serializable {
+
+    private static final long serialVersionUID = 1339713700053204597L;
+
+    /**
+     * Logger.
+     */
+<span class="nc" id="L52">    private transient Log log = LogFactory.getLog(ValidatorAction.class);</span>
+
+    /**
+     * The name of the validation.
+     */
+    private String name;
+
+    /**
+     * The full class name of the class containing the validation method associated with this action.
+     */
+    private String className;
+
+    /**
+     * The Class object loaded from the class name.
+     */
+    private Class&lt;?&gt; validationClass;
+
+    /**
+     * The full method name of the validation to be performed. The method must be thread safe.
+     */
+    private String method;
+
+    /**
+     * The Method object loaded from the method name.
+     */
+    private transient Method validationMethod;
+
+    /**
+     * The method signature of the validation method. This should be a comma-delimited list of the full class names of each parameter in the correct order that
+     * the method takes.
+     * &lt;p&gt;
+     * Note: {@link Object} is reserved for the JavaBean that is being validated. The {@code ValidatorAction} and {@code Field} that
+     * are associated with a field's validation will automatically be populated if they are specified in the method signature.
+     * &lt;/p&gt;
+     */
+<span class="nc" id="L87">    private String methodParams = Validator.BEAN_PARAM + &quot;,&quot; + Validator.VALIDATOR_ACTION_PARAM + &quot;,&quot; + Validator.FIELD_PARAM;</span>
+
+    /**
+     * The Class objects for each entry in methodParameterList.
+     */
+    private Class&lt;?&gt;[] parameterClasses;
+
+    /**
+     * The other {@code ValidatorAction}s that this one depends on. If any errors occur in an action that this one depends on, this action will not be
+     * processed.
+     */
+    private String depends;
+
+    /**
+     * The default error message associated with this action.
+     */
+    private String msg;
+
+    /**
+     * An optional field to contain the name to be used if JavaScript is generated.
+     */
+    private String jsFunctionName;
+
+    /**
+     * An optional field to contain the class path to be used to retrieve the JavaScript function.
+     */
+    private String jsFunction;
+
+    /**
+     * An optional field to containing a JavaScript representation of the Java method associated with this action.
+     */
+    private String javascript;
+
+    /**
+     * If the Java method matching the correct signature isn't static, the instance is stored in the action. This assumes the method is thread safe.
+     */
+    private Object instance;
+
+    /**
+     * An internal List representation of the other {@code ValidatorAction}s this one depends on (if any). This List gets updated whenever setDepends()
+     * gets called. This is synchronized so a call to setDepends() (which clears the List) won't interfere with a call to isDependency().
+     */
+<span class="nc" id="L129">    private final List&lt;String&gt; dependencyList = Collections.synchronizedList(new ArrayList&lt;&gt;());</span>
+
+    /**
+     * An internal List representation of all the validation method's parameters defined in the methodParams String.
+     */
+<span class="nc" id="L134">    private final List&lt;String&gt; methodParameterList = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L139">    public ValidatorAction() {</span>
+        // empty
+<span class="nc" id="L141">    }</span>
+
+    /**
+     * Dynamically runs the validation method for this validator and returns true if the data is valid.
+     *
+     * @param field
+     * @param params  A Map of class names to parameter values.
+     * @param results
+     * @param pos     The index of the list property to validate if it's indexed.
+     * @throws ValidatorException
+     */
+    boolean executeValidationMethod(final Field field,
+            // TODO What is this the correct value type?
+            // both ValidatorAction and Validator are added as parameters
+            final Map&lt;String, Object&gt; params, final ValidatorResults results, final int pos) throws ValidatorException {
+<span class="nc" id="L156">        params.put(Validator.VALIDATOR_ACTION_PARAM, this);</span>
+        try {
+<span class="nc bnc" id="L158" title="All 2 branches missed.">            if (validationMethod == null) {</span>
+<span class="nc" id="L159">                synchronized (this) {</span>
+<span class="nc" id="L160">                    final ClassLoader loader = getClassLoader(params);</span>
+<span class="nc" id="L161">                    loadValidationClass(loader);</span>
+<span class="nc" id="L162">                    loadParameterClasses(loader);</span>
+<span class="nc" id="L163">                    loadValidationMethod();</span>
+<span class="nc" id="L164">                }</span>
+            }
+<span class="nc" id="L166">            final Object[] paramValues = getParameterValues(params);</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">            if (field.isIndexed()) {</span>
+<span class="nc" id="L168">                handleIndexedField(field, pos, paramValues);</span>
+            }
+<span class="nc" id="L170">            Object result = null;</span>
+            try {
+<span class="nc" id="L172">                result = validationMethod.invoke(getValidationClassInstance(), paramValues);</span>
+<span class="nc" id="L173">            } catch (IllegalArgumentException | IllegalAccessException e) {</span>
+<span class="nc" id="L174">                throw new ValidatorException(e);</span>
+<span class="nc" id="L175">            } catch (final InvocationTargetException e) {</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">                if (e.getTargetException() instanceof Exception) {</span>
+<span class="nc" id="L177">                    throw (Exception) e.getTargetException();</span>
+                }
+<span class="nc bnc" id="L179" title="All 2 branches missed.">                if (e.getTargetException() instanceof Error) {</span>
+<span class="nc" id="L180">                    throw (Error) e.getTargetException();</span>
+                }
+<span class="nc" id="L182">            }</span>
+<span class="nc" id="L183">            final boolean valid = isValid(result);</span>
+<span class="nc bnc" id="L184" title="All 6 branches missed.">            if (!valid || valid &amp;&amp; !onlyReturnErrors(params)) {</span>
+<span class="nc" id="L185">                results.add(field, name, valid, result);</span>
+            }
+<span class="nc bnc" id="L187" title="All 2 branches missed.">            if (!valid) {</span>
+<span class="nc" id="L188">                return false;</span>
+            }
+            // TODO This catch block remains for backward compatibility. Remove
+            // this for Validator 2.0 when exception scheme changes.
+<span class="nc" id="L192">        } catch (final Exception e) {</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">            if (e instanceof ValidatorException) {</span>
+<span class="nc" id="L194">                throw (ValidatorException) e;</span>
+            }
+<span class="nc" id="L196">            getLog().error(&quot;Unhandled exception thrown during validation: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L197">            results.add(field, name, false);</span>
+<span class="nc" id="L198">            return false;</span>
+<span class="nc" id="L199">        }</span>
+<span class="nc" id="L200">        return true;</span>
+    }
+
+    /**
+     * @return A file name suitable for passing to a {@link ClassLoader#getResourceAsStream(String)} method.
+     */
+    private String formatJavaScriptFileName() {
+<span class="nc" id="L207">        String fname = jsFunction.substring(1);</span>
+
+<span class="nc bnc" id="L209" title="All 2 branches missed.">        if (!jsFunction.startsWith(&quot;/&quot;)) {</span>
+<span class="nc" id="L210">            fname = jsFunction.replace('.', '/') + &quot;.js&quot;;</span>
+        }
+
+<span class="nc" id="L213">        return fname;</span>
+    }
+
+    /**
+     * Used to generate the JavaScript name when it is not specified.
+     */
+    private String generateJsFunction() {
+<span class="nc" id="L220">        final StringBuilder jsName = new StringBuilder(&quot;org.apache.commons.validator.javascript&quot;);</span>
+
+<span class="nc" id="L222">        jsName.append(&quot;.validate&quot;);</span>
+<span class="nc" id="L223">        jsName.append(name.substring(0, 1).toUpperCase());</span>
+<span class="nc" id="L224">        jsName.append(name.substring(1));</span>
+
+<span class="nc" id="L226">        return jsName.toString();</span>
+    }
+
+    /**
+     * Returns the ClassLoader set in the Validator contained in the parameter Map.
+     */
+    private ClassLoader getClassLoader(final Map&lt;String, Object&gt; params) {
+<span class="nc" id="L233">        final Validator v = getValidator(params);</span>
+<span class="nc" id="L234">        return v.getClassLoader();</span>
+    }
+
+    /**
+     * Gets the class of the validator action.
+     *
+     * @return Class name of the validator Action.
+     */
+    public String getClassname() {
+<span class="nc" id="L243">        return className;</span>
+    }
+
+    /**
+     * Returns the dependent validator names as an unmodifiable {@code List}.
+     *
+     * @return List of the validator action's dependents.
+     */
+    public List&lt;String&gt; getDependencyList() {
+<span class="nc" id="L252">        return Collections.unmodifiableList(dependencyList);</span>
+    }
+
+    /**
+     * Gets the dependencies of the validator action as a comma separated list of validator names.
+     *
+     * @return The validator action's dependencies.
+     */
+    public String getDepends() {
+<span class="nc" id="L261">        return depends;</span>
+    }
+
+    /**
+     * Gets the JavaScript equivalent of the Java class and method associated with this action.
+     *
+     * @return The JavaScript validation.
+     */
+    public synchronized String getJavascript() {
+<span class="nc" id="L270">        return javascript;</span>
+    }
+
+    /**
+     * Gets the JavaScript function name. This is optional and can be used instead of validator action name for the name of the JavaScript function/object.
+     *
+     * @return The JavaScript function name.
+     */
+    public String getJsFunctionName() {
+<span class="nc" id="L279">        return jsFunctionName;</span>
+    }
+
+    /**
+     * Accessor method for Log instance.
+     *
+     * The Log instance variable is transient and accessing it through this method ensures it is re-initialized when this instance is de-serialized.
+     *
+     * @return The Log instance.
+     */
+    private Log getLog() {
+<span class="nc bnc" id="L290" title="All 2 branches missed.">        if (log == null) {</span>
+<span class="nc" id="L291">            log = LogFactory.getLog(ValidatorAction.class);</span>
+        }
+<span class="nc" id="L293">        return log;</span>
+    }
+
+    /**
+     * Gets the name of method being called for the validator action.
+     *
+     * @return The method name.
+     */
+    public String getMethod() {
+<span class="nc" id="L302">        return method;</span>
+    }
+
+    /**
+     * Gets the method parameters for the method.
+     *
+     * @return Method's parameters.
+     */
+    public String getMethodParams() {
+<span class="nc" id="L311">        return methodParams;</span>
+    }
+
+    /**
+     * Gets the message associated with the validator action.
+     *
+     * @return The message for the validator action.
+     */
+    public String getMsg() {
+<span class="nc" id="L320">        return msg;</span>
+    }
+
+    /**
+     * Gets the name of the validator action.
+     *
+     * @return Validator Action name.
+     */
+    public String getName() {
+<span class="nc" id="L329">        return name;</span>
+    }
+
+    /**
+     * Converts a List of parameter class names into their values contained in the parameters Map.
+     *
+     * @param params A Map of class names to parameter values.
+     * @return An array containing the value object for each parameter. This array is in the same order as the given List and is suitable for passing to the
+     *         validation method.
+     */
+    private Object[] getParameterValues(final Map&lt;String, ? super Object&gt; params) {
+
+<span class="nc" id="L341">        final Object[] paramValue = new Object[methodParameterList.size()];</span>
+
+<span class="nc bnc" id="L343" title="All 2 branches missed.">        for (int i = 0; i &lt; methodParameterList.size(); i++) {</span>
+<span class="nc" id="L344">            final String paramClassName = methodParameterList.get(i);</span>
+<span class="nc" id="L345">            paramValue[i] = params.get(paramClassName);</span>
+        }
+
+<span class="nc" id="L348">        return paramValue;</span>
+    }
+
+    /**
+     * Gets an instance of the validation class or null if the validation method is static so does not require an instance to be executed.
+     */
+    private Object getValidationClassInstance() throws ValidatorException {
+<span class="nc bnc" id="L355" title="All 2 branches missed.">        if (Modifier.isStatic(validationMethod.getModifiers())) {</span>
+<span class="nc" id="L356">            instance = null;</span>
+<span class="nc bnc" id="L357" title="All 2 branches missed.">        } else if (instance == null) {</span>
+            try {
+<span class="nc" id="L359">                instance = validationClass.getConstructor().newInstance();</span>
+<span class="nc" id="L360">            } catch (final ReflectiveOperationException e) {</span>
+<span class="nc" id="L361">                throw new ValidatorException(&quot;Couldn't create instance of &quot; + className + &quot;:  &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L362">            }</span>
+        }
+<span class="nc" id="L364">        return instance;</span>
+    }
+
+    private Validator getValidator(final Map&lt;String, Object&gt; params) {
+<span class="nc" id="L368">        return (Validator) params.get(Validator.VALIDATOR_PARAM);</span>
+    }
+
+    /**
+     * Modifies the paramValue array with indexed fields.
+     *
+     * @param field
+     * @param pos
+     * @param paramValues
+     */
+    private void handleIndexedField(final Field field, final int pos, final Object[] paramValues) throws ValidatorException {
+
+<span class="nc" id="L380">        final int beanIndex = methodParameterList.indexOf(Validator.BEAN_PARAM);</span>
+<span class="nc" id="L381">        final int fieldIndex = methodParameterList.indexOf(Validator.FIELD_PARAM);</span>
+
+<span class="nc" id="L383">        final Object[] indexedList = field.getIndexedProperty(paramValues[beanIndex]);</span>
+
+        // Set current iteration object to the parameter array
+<span class="nc" id="L386">        paramValues[beanIndex] = indexedList[pos];</span>
+
+        // Set field clone with the key modified to represent
+        // the current field
+<span class="nc" id="L390">        final Field indexedField = (Field) field.clone();</span>
+<span class="nc" id="L391">        indexedField.setKey(ValidatorUtils.replace(indexedField.getKey(), Field.TOKEN_INDEXED, &quot;[&quot; + pos + &quot;]&quot;));</span>
+
+<span class="nc" id="L393">        paramValues[fieldIndex] = indexedField;</span>
+<span class="nc" id="L394">    }</span>
+
+    /**
+     * Initialize based on set.
+     */
+    protected void init() {
+<span class="nc" id="L400">        loadJavascriptFunction();</span>
+<span class="nc" id="L401">    }</span>
+
+    /**
+     * Checks whether or not the value passed in is in the depends field.
+     *
+     * @param validatorName Name of the dependency to check.
+     * @return Whether the named validator is a dependant.
+     */
+    public boolean isDependency(final String validatorName) {
+<span class="nc" id="L410">        return dependencyList.contains(validatorName);</span>
+    }
+
+    /**
+     * If the result object is a {@code Boolean}, it will return its value. If not it will return {@code false} if the object is {@code null} and
+     * {@code true} if it isn't.
+     */
+    private boolean isValid(final Object result) {
+<span class="nc bnc" id="L418" title="All 2 branches missed.">        if (result instanceof Boolean) {</span>
+<span class="nc" id="L419">            final Boolean valid = (Boolean) result;</span>
+<span class="nc" id="L420">            return valid.booleanValue();</span>
+        }
+<span class="nc bnc" id="L422" title="All 2 branches missed.">        return result != null;</span>
+    }
+
+    /**
+     * @return true if the JavaScript for this action has already been loaded.
+     */
+    private boolean javaScriptAlreadyLoaded() {
+<span class="nc bnc" id="L429" title="All 2 branches missed.">        return javascript != null;</span>
+    }
+
+    /**
+     * Load the JavaScript function specified by the given path. For this implementation, the {@code jsFunction} property should contain a fully qualified
+     * package and script name, separated by periods, to be loaded from the class loader that created this instance.
+     *
+     * TODO if the path begins with a '/' the path will be interpreted as absolute, and remain unchanged. If this fails then it will attempt to treat the path as
+     * a file path. It is assumed the script ends with a '.js'.
+     */
+    protected synchronized void loadJavascriptFunction() {
+
+<span class="nc bnc" id="L441" title="All 2 branches missed.">        if (javaScriptAlreadyLoaded()) {</span>
+<span class="nc" id="L442">            return;</span>
+        }
+
+<span class="nc bnc" id="L445" title="All 2 branches missed.">        if (getLog().isTraceEnabled()) {</span>
+<span class="nc" id="L446">            getLog().trace(&quot;  Loading function begun&quot;);</span>
+        }
+
+<span class="nc bnc" id="L449" title="All 2 branches missed.">        if (jsFunction == null) {</span>
+<span class="nc" id="L450">            jsFunction = generateJsFunction();</span>
+        }
+
+<span class="nc" id="L453">        final String javaScriptFileName = formatJavaScriptFileName();</span>
+
+<span class="nc bnc" id="L455" title="All 2 branches missed.">        if (getLog().isTraceEnabled()) {</span>
+<span class="nc" id="L456">            getLog().trace(&quot;  Loading js function '&quot; + javaScriptFileName + &quot;'&quot;);</span>
+        }
+
+<span class="nc" id="L459">        javascript = readJavaScriptFile(javaScriptFileName);</span>
+
+<span class="nc bnc" id="L461" title="All 2 branches missed.">        if (getLog().isTraceEnabled()) {</span>
+<span class="nc" id="L462">            getLog().trace(&quot;  Loading JavaScript function completed&quot;);</span>
+        }
+
+<span class="nc" id="L465">    }</span>
+
+    /**
+     * Converts a List of parameter class names into their Class objects. Stores the output in {@link #parameterClasses}. This array is in the same order as the
+     * given List and is suitable for passing to the validation method.
+     *
+     * @throws ValidatorException if a class cannot be loaded.
+     */
+    private void loadParameterClasses(final ClassLoader loader) throws ValidatorException {
+
+<span class="nc bnc" id="L475" title="All 2 branches missed.">        if (parameterClasses != null) {</span>
+<span class="nc" id="L476">            return;</span>
+        }
+
+<span class="nc" id="L479">        final Class&lt;?&gt;[] parameterClasses = new Class[methodParameterList.size()];</span>
+
+<span class="nc bnc" id="L481" title="All 2 branches missed.">        for (int i = 0; i &lt; methodParameterList.size(); i++) {</span>
+<span class="nc" id="L482">            final String paramClassName = methodParameterList.get(i);</span>
+
+            try {
+<span class="nc" id="L485">                parameterClasses[i] = loader.loadClass(paramClassName);</span>
+
+<span class="nc" id="L487">            } catch (final ClassNotFoundException e) {</span>
+<span class="nc" id="L488">                throw new ValidatorException(e);</span>
+<span class="nc" id="L489">            }</span>
+        }
+
+<span class="nc" id="L492">        this.parameterClasses = parameterClasses;</span>
+<span class="nc" id="L493">    }</span>
+
+    /**
+     * Load the Class object for the configured validation class name.
+     *
+     * @param loader The ClassLoader used to load the Class object.
+     * @throws ValidatorException
+     */
+    private void loadValidationClass(final ClassLoader loader) throws ValidatorException {
+
+<span class="nc bnc" id="L503" title="All 2 branches missed.">        if (validationClass != null) {</span>
+<span class="nc" id="L504">            return;</span>
+        }
+
+        try {
+<span class="nc" id="L508">            validationClass = loader.loadClass(className);</span>
+<span class="nc" id="L509">        } catch (final ClassNotFoundException e) {</span>
+<span class="nc" id="L510">            throw new ValidatorException(e);</span>
+<span class="nc" id="L511">        }</span>
+<span class="nc" id="L512">    }</span>
+
+    /**
+     * Load the Method object for the configured validation method name.
+     *
+     * @throws ValidatorException
+     */
+    private void loadValidationMethod() throws ValidatorException {
+<span class="nc bnc" id="L520" title="All 2 branches missed.">        if (validationMethod != null) {</span>
+<span class="nc" id="L521">            return;</span>
+        }
+        try {
+<span class="nc" id="L524">            validationMethod = validationClass.getMethod(method, parameterClasses);</span>
+<span class="nc" id="L525">        } catch (final NoSuchMethodException e) {</span>
+<span class="nc" id="L526">            throw new ValidatorException(&quot;No such validation method: &quot; + e.getMessage(), e);</span>
+<span class="nc" id="L527">        }</span>
+<span class="nc" id="L528">    }</span>
+
+    /**
+     * Returns the onlyReturnErrors setting in the Validator contained in the parameter Map.
+     */
+    private boolean onlyReturnErrors(final Map&lt;String, Object&gt; params) {
+<span class="nc" id="L534">        final Validator v = getValidator(params);</span>
+<span class="nc" id="L535">        return v.getOnlyReturnErrors();</span>
+    }
+
+    /**
+     * Opens an input stream for reading the specified resource.
+     * &lt;p&gt;
+     * The search order is described in the documentation for {@link ClassLoader#getResource(String)}.
+     * &lt;/p&gt;
+     *
+     * @param javaScriptFileName The resource name
+     * @return An input stream for reading the resource, or {@code null} if the resource could not be found
+     */
+    private InputStream openInputStream(final String javaScriptFileName, final ClassLoader classLoader) {
+<span class="nc" id="L548">        InputStream is = null;</span>
+<span class="nc bnc" id="L549" title="All 2 branches missed.">        if (classLoader != null) {</span>
+<span class="nc" id="L550">            is = classLoader.getResourceAsStream(javaScriptFileName);</span>
+        }
+<span class="nc bnc" id="L552" title="All 2 branches missed.">        if (is == null) {</span>
+<span class="nc" id="L553">            return getClass().getResourceAsStream(javaScriptFileName);</span>
+        }
+<span class="nc" id="L555">        return is;</span>
+    }
+
+    /**
+     * Reads a JavaScript function from a file.
+     *
+     * @param javaScriptFileName The file containing the JavaScript.
+     * @return The JavaScript function or null if it could not be loaded.
+     */
+    private String readJavaScriptFile(final String javaScriptFileName) {
+<span class="nc" id="L565">        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();</span>
+<span class="nc bnc" id="L566" title="All 2 branches missed.">        if (classLoader == null) {</span>
+<span class="nc" id="L567">            classLoader = getClass().getClassLoader();</span>
+        }
+        // BufferedReader closes InputStreamReader closes InputStream
+<span class="nc" id="L570">        final InputStream is = openInputStream(javaScriptFileName, classLoader);</span>
+<span class="nc bnc" id="L571" title="All 2 branches missed.">        if (is == null) {</span>
+<span class="nc" id="L572">            getLog().debug(&quot;  Unable to read javascript name &quot; + javaScriptFileName);</span>
+<span class="nc" id="L573">            return null;</span>
+        }
+<span class="nc" id="L575">        final StringBuilder buffer = new StringBuilder();</span>
+        // TODO encoding
+<span class="nc" id="L577">        try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {</span>
+<span class="nc" id="L578">            String line = null;</span>
+<span class="nc bnc" id="L579" title="All 2 branches missed.">            while ((line = reader.readLine()) != null) {</span>
+<span class="nc" id="L580">                buffer.append(line).append(&quot;\n&quot;);</span>
+            }
+<span class="nc" id="L582">        } catch (final IOException e) {</span>
+<span class="nc" id="L583">            getLog().error(&quot;Error reading JavaScript file.&quot;, e);</span>
+
+<span class="nc" id="L585">        }</span>
+<span class="nc" id="L586">        final String function = buffer.toString();</span>
+<span class="nc bnc" id="L587" title="All 2 branches missed.">        return function.isEmpty() ? null : function;</span>
+    }
+
+    /**
+     * Sets the class of the validator action.
+     *
+     * @param className Class name of the validator Action.
+     * @deprecated Use {@link #setClassName(String)}.
+     */
+    @Deprecated
+    public void setClassname(final String className) {
+<span class="nc" id="L598">        this.className = className;</span>
+<span class="nc" id="L599">    }</span>
+
+    /**
+     * Sets the class of the validator action.
+     *
+     * @param className Class name of the validator Action.
+     */
+    public void setClassName(final String className) {
+<span class="nc" id="L607">        this.className = className;</span>
+<span class="nc" id="L608">    }</span>
+
+    /**
+     * Sets the dependencies of the validator action.
+     *
+     * @param depends A comma separated list of validator names.
+     */
+    public void setDepends(final String depends) {
+<span class="nc" id="L616">        this.depends = depends;</span>
+
+<span class="nc" id="L618">        dependencyList.clear();</span>
+
+<span class="nc" id="L620">        final StringTokenizer st = new StringTokenizer(depends, &quot;,&quot;);</span>
+<span class="nc bnc" id="L621" title="All 2 branches missed.">        while (st.hasMoreTokens()) {</span>
+<span class="nc" id="L622">            final String depend = st.nextToken().trim();</span>
+
+<span class="nc bnc" id="L624" title="All 4 branches missed.">            if (depend != null &amp;&amp; !depend.isEmpty()) {</span>
+<span class="nc" id="L625">                dependencyList.add(depend);</span>
+            }
+<span class="nc" id="L627">        }</span>
+<span class="nc" id="L628">    }</span>
+
+    /**
+     * Sets the JavaScript equivalent of the Java class and method associated with this action.
+     *
+     * @param javaScript The JavaScript validation.
+     */
+    public synchronized void setJavascript(final String javaScript) {
+<span class="nc bnc" id="L636" title="All 2 branches missed.">        if (jsFunction != null) {</span>
+<span class="nc" id="L637">            throw new IllegalStateException(&quot;Cannot call setJavascript() after calling setJsFunction()&quot;);</span>
+        }
+
+<span class="nc" id="L640">        this.javascript = javaScript;</span>
+<span class="nc" id="L641">    }</span>
+
+    /**
+     * Sets the fully qualified class path of the JavaScript function.
+     * &lt;p&gt;
+     * This is optional and can be used &lt;strong&gt;instead&lt;/strong&gt; of the setJavascript(). Attempting to call both {@code setJsFunction} and
+     * {@code setJavascript} will result in an {@code IllegalStateException} being thrown.
+     * &lt;/p&gt;
+     * &lt;p&gt;
+     * If &lt;strong&gt;neither&lt;/strong&gt; setJsFunction nor setJavascript is set then validator will attempt to load the default JavaScript definition.
+     * &lt;/p&gt;
+     *
+     * &lt;pre&gt;
+     * &lt;strong&gt;Examples&lt;/strong&gt;
+     *   If in the validator.xml :
+     * #1:
+     *      &amp;lt;validator name=&quot;tire&quot;
+     *            jsFunction=&quot;com.yourcompany.project.tireFuncion&quot;&amp;gt;
+     *     Validator will attempt to load com.yourcompany.project.validateTireFunction.js from
+     *     its class path.
+     * #2:
+     *    &amp;lt;validator name=&quot;tire&quot;&amp;gt;
+     *      Validator will use the name attribute to try and load
+     *         org.apache.commons.validator.javascript.validateTire.js
+     *      which is the default JavaScript definition.
+     * &lt;/pre&gt;
+     *
+     * @param jsFunction The JavaScript function's fully qualified class path.
+     */
+    public synchronized void setJsFunction(final String jsFunction) {
+<span class="nc bnc" id="L671" title="All 2 branches missed.">        if (javascript != null) {</span>
+<span class="nc" id="L672">            throw new IllegalStateException(&quot;Cannot call setJsFunction() after calling setJavascript()&quot;);</span>
+        }
+
+<span class="nc" id="L675">        this.jsFunction = jsFunction;</span>
+<span class="nc" id="L676">    }</span>
+
+    /**
+     * Sets the JavaScript function name. This is optional and can be used instead of validator action name for the name of the JavaScript function/object.
+     *
+     * @param jsFunctionName The JavaScript function name.
+     */
+    public void setJsFunctionName(final String jsFunctionName) {
+<span class="nc" id="L684">        this.jsFunctionName = jsFunctionName;</span>
+<span class="nc" id="L685">    }</span>
+
+    /**
+     * Sets the name of method being called for the validator action.
+     *
+     * @param method The method name.
+     */
+    public void setMethod(final String method) {
+<span class="nc" id="L693">        this.method = method;</span>
+<span class="nc" id="L694">    }</span>
+
+    /**
+     * Sets the method parameters for the method.
+     *
+     * @param methodParams A comma separated list of parameters.
+     */
+    public void setMethodParams(final String methodParams) {
+<span class="nc" id="L702">        this.methodParams = methodParams;</span>
+
+<span class="nc" id="L704">        methodParameterList.clear();</span>
+
+<span class="nc" id="L706">        final StringTokenizer st = new StringTokenizer(methodParams, &quot;,&quot;);</span>
+<span class="nc bnc" id="L707" title="All 2 branches missed.">        while (st.hasMoreTokens()) {</span>
+<span class="nc" id="L708">            final String value = st.nextToken().trim();</span>
+
+<span class="nc bnc" id="L710" title="All 4 branches missed.">            if (value != null &amp;&amp; !value.isEmpty()) {</span>
+<span class="nc" id="L711">                methodParameterList.add(value);</span>
+            }
+<span class="nc" id="L713">        }</span>
+<span class="nc" id="L714">    }</span>
+
+    /**
+     * Sets the message associated with the validator action.
+     *
+     * @param msg The message for the validator action.
+     */
+    public void setMsg(final String msg) {
+<span class="nc" id="L722">        this.msg = msg;</span>
+<span class="nc" id="L723">    }</span>
+
+    /**
+     * Sets the name of the validator action.
+     *
+     * @param name Validator Action name.
+     */
+    public void setName(final String name) {
+<span class="nc" id="L731">        this.name = name;</span>
+<span class="nc" id="L732">    }</span>
+
+    /**
+     * Returns a string representation of the object.
+     *
+     * @return A string representation.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L741">        final StringBuilder results = new StringBuilder(&quot;ValidatorAction: &quot;);</span>
+<span class="nc" id="L742">        results.append(name);</span>
+<span class="nc" id="L743">        results.append(&quot;\n&quot;);</span>
+
+<span class="nc" id="L745">        return results.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

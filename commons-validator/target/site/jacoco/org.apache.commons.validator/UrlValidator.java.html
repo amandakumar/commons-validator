@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UrlValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">UrlValidator.java</span></div><h1>UrlValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.apache.commons.validator.routines.InetAddressValidator;
+import org.apache.commons.validator.util.Flags;
+
+/**
+ * Validates URLs.
+ * Behaviour of validation is modified by passing in options:
+ * &lt;ul&gt;
+ * &lt;li&gt;ALLOW_2_SLASHES - [FALSE]  Allows double '/' characters in the path
+ * component.&lt;/li&gt;
+ * &lt;li&gt;NO_FRAGMENT- [FALSE]  By default fragments are allowed, if this option is
+ * included then fragments are flagged as illegal.&lt;/li&gt;
+ * &lt;li&gt;ALLOW_ALL_SCHEMES - [FALSE] By default only http, https, and ftp are
+ * considered valid schemes.  Enabling this option will let any scheme pass validation.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;Originally based in on php script by Debbie Dyer, validation.php v1.2b, Date: 03/07/02,
+ * https://javascript.internet.com. However, this validation now bears little resemblance
+ * to the php original.&lt;/p&gt;
+ * &lt;pre&gt;
+ *   Example of usage:
+ *   Construct a UrlValidator with valid schemes of &quot;http&quot;, and &quot;https&quot;.
+ *
+ *    String[] schemes = {&quot;http&quot;,&quot;https&quot;}.
+ *    UrlValidator urlValidator = new UrlValidator(schemes);
+ *    if (urlValidator.isValid(&quot;ftp://foo.bar.com/&quot;)) {
+ *       System.out.println(&quot;URL is valid&quot;);
+ *    } else {
+ *       System.out.println(&quot;URL is invalid&quot;);
+ *    }
+ *
+ *    prints &quot;URL is invalid&quot;
+ *   If instead the default constructor is used.
+ *
+ *    UrlValidator urlValidator = new UrlValidator();
+ *    if (urlValidator.isValid(&quot;ftp://foo.bar.com/&quot;)) {
+ *       System.out.println(&quot;URL is valid&quot;);
+ *    } else {
+ *       System.out.println(&quot;URL is invalid&quot;);
+ *    }
+ *
+ *   prints out &quot;URL is valid&quot;
+ *  &lt;/pre&gt;
+ *
+ * @see
+ * &lt;a href=&quot;https://www.ietf.org/rfc/rfc2396.txt&quot;&gt;
+ *  Uniform Resource Identifiers (URI): Generic Syntax
+ * &lt;/a&gt;
+ *
+ * @since 1.1
+ * @deprecated Use the new UrlValidator in the routines package. This class
+ * will be removed in a future release.
+ */
+@Deprecated
+public class UrlValidator implements Serializable {
+
+    private static final int TOP_LEVEL_MAX_LEN = 4;
+
+    private static final int TOP_LEVEL_MIN_LEN = 2;
+
+    private static final long serialVersionUID = 24137157400029593L;
+
+    /**
+     * Allows all validly formatted schemes to pass validation instead of
+     * supplying a set of valid schemes.
+     */
+    public static final int ALLOW_ALL_SCHEMES = 1 &lt;&lt; 0;
+
+    /**
+     * Allow two slashes in the path component of the URL.
+     */
+    public static final int ALLOW_2_SLASHES = 1 &lt;&lt; 1;
+
+    /**
+     * Enabling this options disallows any URL fragments.
+     */
+    public static final int NO_FRAGMENTS = 1 &lt;&lt; 2;
+
+    private static final String ALPHA_CHARS = &quot;a-zA-Z&quot;;
+
+// NOT USED   private static final String ALPHA_NUMERIC_CHARS = ALPHA_CHARS + &quot;\\d&quot;;
+
+    private static final String SPECIAL_CHARS = &quot;;/@&amp;=,.?:+$&quot;;
+
+    private static final String VALID_CHARS = &quot;[^\\s&quot; + SPECIAL_CHARS + &quot;]&quot;;
+
+    // Drop numeric, and  &quot;+-.&quot; for now
+    private static final String AUTHORITY_CHARS_REGEX = &quot;\\p{Alnum}\\-\\.&quot;;
+
+    private static final String ATOM = VALID_CHARS + '+';
+
+    /**
+     * This expression derived/taken from the BNF for URI (RFC2396).
+     */
+    private static final String URL_REGEX =
+            &quot;^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\\?([^#]*))?(#(.*))?&quot;;
+    //                                                                      12            3  4          5       6   7        8 9
+<span class="nc" id="L122">    private static final Pattern URL_PATTERN = Pattern.compile(URL_REGEX);</span>
+
+    /**
+     * Schema/Protocol (ie. http:, ftp:, file:, etc).
+     */
+    private static final int PARSE_URL_SCHEME = 2;
+
+    /**
+     * Includes hostname/ip and port number.
+     */
+    private static final int PARSE_URL_AUTHORITY = 4;
+
+    private static final int PARSE_URL_PATH = 5;
+
+    private static final int PARSE_URL_QUERY = 7;
+
+    private static final int PARSE_URL_FRAGMENT = 9;
+
+    /**
+     * Protocol (for example, http:, ftp:, https:).
+     */
+<span class="nc" id="L143">    private static final Pattern SCHEME_PATTERN = Pattern.compile(&quot;^\\p{Alpha}[\\p{Alnum}\\+\\-\\.]*&quot;);</span>
+
+    private static final String AUTHORITY_REGEX =
+       &quot;^([&quot; + AUTHORITY_CHARS_REGEX + &quot;]*)(:\\d*)?(.*)?&quot;;
+    //                                                                            1                          2  3       4
+<span class="nc" id="L148">    private static final Pattern AUTHORITY_PATTERN = Pattern.compile(AUTHORITY_REGEX);</span>
+
+    private static final int PARSE_AUTHORITY_HOST_IP = 1;
+
+    private static final int PARSE_AUTHORITY_PORT = 2;
+
+    /**
+     * Should always be empty.
+     */
+    private static final int PARSE_AUTHORITY_EXTRA = 3;
+
+<span class="nc" id="L159">    private static final Pattern PATH_PATTERN = Pattern.compile(&quot;^(/[-\\w:@&amp;?=+,.!/~*'%$_;]*)?$&quot;);</span>
+
+<span class="nc" id="L161">    private static final Pattern QUERY_PATTERN = Pattern.compile(&quot;^(.*)$&quot;);</span>
+
+<span class="nc" id="L163">    private static final Pattern LEGAL_ASCII_PATTERN = Pattern.compile(&quot;^\\p{ASCII}+$&quot;);</span>
+
+<span class="nc" id="L165">    private static final Pattern DOMAIN_PATTERN =</span>
+<span class="nc" id="L166">            Pattern.compile(&quot;^&quot; + ATOM + &quot;(\\.&quot; + ATOM + &quot;)*$&quot;);</span>
+
+<span class="nc" id="L168">    private static final Pattern PORT_PATTERN = Pattern.compile(&quot;^:(\\d{1,5})$&quot;);</span>
+
+<span class="nc" id="L170">    private static final Pattern ATOM_PATTERN = Pattern.compile(&quot;^(&quot; + ATOM + &quot;).*?$&quot;);</span>
+
+<span class="nc" id="L172">    private static final Pattern ALPHA_PATTERN = Pattern.compile(&quot;^[&quot; + ALPHA_CHARS + &quot;]&quot;);</span>
+
+    /**
+     * Holds the set of current validation options.
+     */
+    private final Flags options;
+
+    /**
+     * The set of schemes that are allowed to be in a URL.
+     */
+<span class="nc" id="L182">    private final Set&lt;String&gt; allowedSchemes = new HashSet&lt;&gt;();</span>
+
+    /**
+     * If no schemes are provided, default to this set.
+     */
+<span class="nc" id="L187">    protected String[] defaultSchemes = {&quot;http&quot;, &quot;https&quot;, &quot;ftp&quot;};</span>
+
+    /**
+     * Create a UrlValidator with default properties.
+     */
+    public UrlValidator() {
+<span class="nc" id="L193">        this(null);</span>
+<span class="nc" id="L194">    }</span>
+
+    /**
+     * Initialize a UrlValidator with the given validation options.
+     *
+     * @param options The options should be set using the public constants declared in
+     * this class.  To set multiple options you simply add them together.  For example,
+     * ALLOW_2_SLASHES + NO_FRAGMENTS enables both of those options.
+     */
+    public UrlValidator(final int options) {
+<span class="nc" id="L204">        this(null, options);</span>
+<span class="nc" id="L205">    }</span>
+
+    /**
+     * Behavior of validation is modified by passing in several strings options:
+     *
+     * @param schemes Pass in one or more URL schemes to consider valid, passing in
+     *        a null will default to &quot;http,https,ftp&quot; being valid.
+     *        If a non-null schemes is specified then all valid schemes must
+     *        be specified. Setting the ALLOW_ALL_SCHEMES option will
+     *        ignore the contents of schemes.
+     */
+    public UrlValidator(final String[] schemes) {
+<span class="nc" id="L217">        this(schemes, 0);</span>
+<span class="nc" id="L218">    }</span>
+
+    /**
+     * Behaviour of validation is modified by passing in options:
+     *
+     * @param schemes The set of valid schemes.
+     * @param options The options should be set using the public constants declared in
+     * this class.  To set multiple options you simply add them together.  For example,
+     * ALLOW_2_SLASHES + NO_FRAGMENTS enables both of those options.
+     */
+<span class="nc" id="L228">    public UrlValidator(String[] schemes, final int options) {</span>
+<span class="nc" id="L229">        this.options = new Flags(options);</span>
+
+<span class="nc bnc" id="L231" title="All 2 branches missed.">        if (this.options.isOn(ALLOW_ALL_SCHEMES)) {</span>
+<span class="nc" id="L232">            return;</span>
+        }
+
+<span class="nc bnc" id="L235" title="All 2 branches missed.">        if (schemes == null) {</span>
+<span class="nc" id="L236">            schemes = defaultSchemes;</span>
+        }
+
+<span class="nc" id="L239">        allowedSchemes.addAll(Arrays.asList(schemes));</span>
+<span class="nc" id="L240">    }</span>
+
+    /**
+     * Returns the number of times the token appears in the target.
+     *
+     * @param token Token value to be counted.
+     * @param target Target value to count tokens in.
+     * @return The number of tokens.
+     */
+    protected int countToken(final String token, final String target) {
+<span class="nc" id="L250">        int tokenIndex = 0;</span>
+<span class="nc" id="L251">        int count = 0;</span>
+<span class="nc bnc" id="L252" title="All 2 branches missed.">        while (tokenIndex != -1) {</span>
+<span class="nc" id="L253">            tokenIndex = target.indexOf(token, tokenIndex);</span>
+<span class="nc bnc" id="L254" title="All 2 branches missed.">            if (tokenIndex &gt; -1) {</span>
+<span class="nc" id="L255">                tokenIndex++;</span>
+<span class="nc" id="L256">                count++;</span>
+            }
+        }
+<span class="nc" id="L259">        return count;</span>
+    }
+
+    /**
+     * Checks if a field has a valid URL address.
+     *
+     * @param value The value validation is being performed on.  A {@code null}
+     * value is considered invalid.
+     * @return true if the URL is valid.
+     */
+    public boolean isValid(final String value) {
+<span class="nc bnc" id="L270" title="All 4 branches missed.">        if (value == null || !LEGAL_ASCII_PATTERN.matcher(value).matches()) {</span>
+<span class="nc" id="L271">            return false;</span>
+        }
+        // Check the whole url address structure
+<span class="nc" id="L274">        final Matcher urlMatcher = URL_PATTERN.matcher(value);</span>
+<span class="nc bnc" id="L275" title="All 6 branches missed.">        if (!urlMatcher.matches() || !isValidScheme(urlMatcher.group(PARSE_URL_SCHEME)) || !isValidAuthority(urlMatcher.group(PARSE_URL_AUTHORITY))</span>
+<span class="nc bnc" id="L276" title="All 2 branches missed.">                || !isValidPath(urlMatcher.group(PARSE_URL_PATH))) {</span>
+<span class="nc" id="L277">            return false;</span>
+        }
+<span class="nc bnc" id="L279" title="All 4 branches missed.">        if (!isValidQuery(urlMatcher.group(PARSE_URL_QUERY)) || !isValidFragment(urlMatcher.group(PARSE_URL_FRAGMENT))) {</span>
+<span class="nc" id="L280">            return false;</span>
+        }
+<span class="nc" id="L282">        return true;</span>
+    }
+
+    /**
+     * Returns true if the authority is properly formatted.  An authority is the combination
+     * of hostname and port.  A {@code null} authority value is considered invalid.
+     *
+     * @param authority Authority value to validate.
+     * @return true if authority (hostname and port) is valid.
+     */
+    protected boolean isValidAuthority(final String authority) {
+<span class="nc bnc" id="L293" title="All 2 branches missed.">        if (authority == null) {</span>
+<span class="nc" id="L294">            return false;</span>
+        }
+
+        final InetAddressValidator inetAddressValidator =
+<span class="nc" id="L298">                InetAddressValidator.getInstance();</span>
+
+<span class="nc" id="L300">        final Matcher authorityMatcher = AUTHORITY_PATTERN.matcher(authority);</span>
+<span class="nc bnc" id="L301" title="All 2 branches missed.">        if (!authorityMatcher.matches()) {</span>
+<span class="nc" id="L302">            return false;</span>
+        }
+
+<span class="nc" id="L305">        boolean hostname = false;</span>
+        // check if authority is IP address or hostname
+<span class="nc" id="L307">        String hostIP = authorityMatcher.group(PARSE_AUTHORITY_HOST_IP);</span>
+<span class="nc" id="L308">        final boolean ipV4Address = inetAddressValidator.isValid(hostIP);</span>
+
+<span class="nc bnc" id="L310" title="All 2 branches missed.">        if (!ipV4Address) {</span>
+            // Domain is hostname name
+<span class="nc" id="L312">            hostname = DOMAIN_PATTERN.matcher(hostIP).matches();</span>
+        }
+
+        //rightmost hostname will never start with a digit.
+<span class="nc bnc" id="L316" title="All 2 branches missed.">        if (hostname) {</span>
+            // LOW-TECH FIX FOR VALIDATOR-202
+            // TODO: Rewrite to use ArrayList and .add semantics: see VALIDATOR-203
+<span class="nc" id="L319">            final char[] chars = hostIP.toCharArray();</span>
+<span class="nc" id="L320">            int size = 1;</span>
+<span class="nc bnc" id="L321" title="All 2 branches missed.">            for (final char element : chars) {</span>
+<span class="nc bnc" id="L322" title="All 2 branches missed.">                if (element == '.') {</span>
+<span class="nc" id="L323">                    size++;</span>
+                }
+            }
+<span class="nc" id="L326">            final String[] domainSegment = new String[size];</span>
+<span class="nc" id="L327">            boolean match = true;</span>
+<span class="nc" id="L328">            int segmentCount = 0;</span>
+<span class="nc" id="L329">            int segmentLength = 0;</span>
+
+<span class="nc bnc" id="L331" title="All 2 branches missed.">            while (match) {</span>
+<span class="nc" id="L332">                final Matcher atomMatcher = ATOM_PATTERN.matcher(hostIP);</span>
+<span class="nc" id="L333">                match = atomMatcher.matches();</span>
+<span class="nc bnc" id="L334" title="All 2 branches missed.">                if (match) {</span>
+<span class="nc" id="L335">                    domainSegment[segmentCount] = atomMatcher.group(1);</span>
+<span class="nc" id="L336">                    segmentLength = domainSegment[segmentCount].length() + 1;</span>
+                    hostIP =
+<span class="nc bnc" id="L338" title="All 2 branches missed.">                            segmentLength &gt;= hostIP.length()</span>
+<span class="nc" id="L339">                            ? &quot;&quot;</span>
+<span class="nc" id="L340">                            : hostIP.substring(segmentLength);</span>
+
+<span class="nc" id="L342">                    segmentCount++;</span>
+                }
+<span class="nc" id="L344">            }</span>
+<span class="nc" id="L345">            final String topLevel = domainSegment[segmentCount - 1];</span>
+
+
+            // First letter of top level must be an alpha
+            // Make sure there's a host name preceding the authority.
+<span class="nc bnc" id="L350" title="All 8 branches missed.">            if (topLevel.length() &lt; TOP_LEVEL_MIN_LEN || topLevel.length() &gt; TOP_LEVEL_MAX_LEN || !ALPHA_PATTERN.matcher(topLevel.substring(0, 1)).matches()</span>
+                    || segmentCount &lt; 2) {
+<span class="nc" id="L352">                return false;</span>
+            }
+        }
+
+<span class="nc bnc" id="L356" title="All 4 branches missed.">        if (!hostname &amp;&amp; !ipV4Address) {</span>
+<span class="nc" id="L357">            return false;</span>
+        }
+
+<span class="nc" id="L360">        final String port = authorityMatcher.group(PARSE_AUTHORITY_PORT);</span>
+<span class="nc bnc" id="L361" title="All 4 branches missed.">        if (port != null &amp;&amp; !PORT_PATTERN.matcher(port).matches()) {</span>
+<span class="nc" id="L362">            return false;</span>
+        }
+
+<span class="nc" id="L365">        final String extra = authorityMatcher.group(PARSE_AUTHORITY_EXTRA);</span>
+<span class="nc bnc" id="L366" title="All 2 branches missed.">        if (!GenericValidator.isBlankOrNull(extra)) {</span>
+<span class="nc" id="L367">            return false;</span>
+        }
+
+<span class="nc" id="L370">        return true;</span>
+    }
+
+    /**
+     * Returns true if the given fragment is null or fragments are allowed.
+     *
+     * @param fragment Fragment value to validate.
+     * @return true if fragment is valid.
+     */
+    protected boolean isValidFragment(final String fragment) {
+<span class="nc bnc" id="L380" title="All 2 branches missed.">        if (fragment == null) {</span>
+<span class="nc" id="L381">            return true;</span>
+        }
+
+<span class="nc" id="L384">        return options.isOff(NO_FRAGMENTS);</span>
+    }
+
+    /**
+     * Returns true if the path is valid.  A {@code null} value is considered invalid.
+     *
+     * @param path Path value to validate.
+     * @return true if path is valid.
+     */
+    protected boolean isValidPath(final String path) {
+<span class="nc bnc" id="L394" title="All 4 branches missed.">        if (path == null || !PATH_PATTERN.matcher(path).matches()) {</span>
+<span class="nc" id="L395">            return false;</span>
+        }
+
+<span class="nc" id="L398">        final int slash2Count = countToken(&quot;//&quot;, path);</span>
+<span class="nc bnc" id="L399" title="All 4 branches missed.">        if (options.isOff(ALLOW_2_SLASHES) &amp;&amp; slash2Count &gt; 0) {</span>
+<span class="nc" id="L400">            return false;</span>
+        }
+
+<span class="nc" id="L403">        final int slashCount = countToken(&quot;/&quot;, path);</span>
+<span class="nc" id="L404">        final int dot2Count = countToken(&quot;..&quot;, path);</span>
+<span class="nc bnc" id="L405" title="All 4 branches missed.">        if (dot2Count &gt; 0 &amp;&amp; slashCount - slash2Count - 1 &lt;= dot2Count) {</span>
+<span class="nc" id="L406">            return false;</span>
+        }
+
+<span class="nc" id="L409">        return true;</span>
+    }
+
+    /**
+     * Returns true if the query is null, or it's a properly formatted query string.
+     *
+     * @param query Query value to validate.
+     * @return true if query is valid.
+     */
+    protected boolean isValidQuery(final String query) {
+<span class="nc bnc" id="L419" title="All 2 branches missed.">        if (query == null) {</span>
+<span class="nc" id="L420">            return true;</span>
+        }
+
+<span class="nc" id="L423">        return QUERY_PATTERN.matcher(query).matches();</span>
+    }
+
+    /**
+     * Validate scheme. If schemes[] was initialized to a non-null,
+     * then only those schemes are allowed.  Note this is slightly different
+     * than for the constructor.
+     *
+     * @param scheme The scheme to validate.  A {@code null} value is considered
+     * invalid.
+     * @return true if valid.
+     */
+    protected boolean isValidScheme(final String scheme) {
+<span class="nc bnc" id="L436" title="All 8 branches missed.">        if (scheme == null || !SCHEME_PATTERN.matcher(scheme).matches() || options.isOff(ALLOW_ALL_SCHEMES) &amp;&amp; !allowedSchemes.contains(scheme)) {</span>
+<span class="nc" id="L437">            return false;</span>
+        }
+
+<span class="nc" id="L440">        return true;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

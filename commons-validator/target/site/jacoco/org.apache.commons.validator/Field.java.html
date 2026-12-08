@@ -1,0 +1,962 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Field.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">Field.java</span></div><h1>Field.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.StringTokenizer;
+
+import org.apache.commons.beanutils.PropertyUtils;
+import org.apache.commons.collections.FastHashMap; // DEPRECATED
+import org.apache.commons.validator.util.ValidatorUtils;
+
+/**
+ * This contains the list of pluggable validators to run on a field and any
+ * message information and variables to perform the validations and generate
+ * error messages.  Instances of this class are configured with a
+ * &amp;lt;field&amp;gt; xml element.
+ * &lt;p&gt;
+ * The use of FastHashMap is deprecated and will be replaced in a future
+ * release.
+ * &lt;/p&gt;
+ *
+ * @see org.apache.commons.validator.Form
+ */
+// TODO mutable non-private fields
+public class Field implements Cloneable, Serializable {
+
+    private static final long serialVersionUID = -8502647722530192185L;
+
+    /**
+     * This is the value that will be used as a key if the {@code Arg}
+     * name field has no value.
+     */
+    private static final String DEFAULT_ARG =
+            &quot;org.apache.commons.validator.Field.DEFAULT&quot;;
+
+    /**
+     * This indicates an indexed property is being referenced.
+     */
+    public static final String TOKEN_INDEXED = &quot;[]&quot;;
+
+    /**
+     * The start of a token.
+     */
+    protected static final String TOKEN_START = &quot;${&quot;;
+
+    /**
+     * The end of a token.
+     */
+    protected static final String TOKEN_END = &quot;}&quot;;
+
+    /**
+     * A Variable token.
+     */
+    protected static final String TOKEN_VAR = &quot;var:&quot;;
+
+    /**
+     * The Field's property name.
+     */
+    protected String property;
+
+    /**
+     * The Field's indexed property name.
+     */
+    protected String indexedProperty;
+
+    /**
+     * The Field's indexed list property name.
+     */
+    protected String indexedListProperty;
+
+    /**
+     * The Field's unique key.
+     */
+    protected String key;
+
+    /**
+     * A comma separated list of validator's this field depends on.
+     */
+    protected String depends;
+
+    /**
+     * The Page Number
+     */
+    protected volatile int page;
+
+    /**
+     * The flag that indicates whether scripting should be generated
+     * by the client for client-side validation.
+     *
+     * @since 1.4
+     */
+<span class="nc" id="L114">    protected volatile boolean clientValidation = true;</span>
+
+    /**
+     * The order of the Field in the Form.
+     */
+    protected volatile int fieldOrder;
+
+    /**
+     * Internal representation of this.depends String as a List.  This List
+     * gets updated whenever setDepends() gets called.  This List is
+     * synchronized so a call to setDepends() (which clears the List) won't
+     * interfere with a call to isDependency().
+     */
+<span class="nc" id="L127">    private final List&lt;String&gt; dependencyList = Collections.synchronizedList(new ArrayList&lt;&gt;());</span>
+
+    /**
+     * @deprecated Subclasses should use getVarMap() instead.
+     */
+<span class="nc" id="L132">    @Deprecated</span>
+    protected FastHashMap hVars = new FastHashMap(); // &lt;String, Var&gt;
+
+    /**
+     * @deprecated Subclasses should use getMsgMap() instead.
+     */
+<span class="nc" id="L138">    @Deprecated</span>
+    protected FastHashMap hMsgs = new FastHashMap(); // &lt;String, Msg&gt;
+
+    /**
+     * Holds Maps of arguments.  args[0] returns the Map for the first
+     * replacement argument.  Start with a 0 length array so that it will
+     * only grow to the size of the highest argument position.
+     *
+     * @since 1.1
+     */
+<span class="nc" id="L148">    @SuppressWarnings(&quot;unchecked&quot;) // cannot instantiate generic array, so have to assume this is OK</span>
+    protected Map&lt;String, Arg&gt;[] args = new Map[0];
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L154">    public Field() {</span>
+        // empty
+<span class="nc" id="L156">    }</span>
+
+    /**
+     * Add an {@code Arg} to the replacement argument list.
+     *
+     * @param arg Validation message's argument.
+     * @since 1.1
+     */
+    public void addArg(final Arg arg) {
+        // TODO this first if check can go away after arg0, etc. are removed from dtd
+<span class="nc bnc" id="L166" title="All 6 branches missed.">        if (arg == null || arg.getKey() == null || arg.getKey().isEmpty()) {</span>
+<span class="nc" id="L167">            return;</span>
+        }
+
+<span class="nc" id="L170">        determineArgPosition(arg);</span>
+<span class="nc" id="L171">        ensureArgsCapacity(arg);</span>
+
+<span class="nc" id="L173">        Map&lt;String, Arg&gt; argMap = args[arg.getPosition()];</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">        if (argMap == null) {</span>
+<span class="nc" id="L175">            argMap = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L176">            args[arg.getPosition()] = argMap;</span>
+        }
+
+<span class="nc" id="L179">        final String name = arg.getName();</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        argMap.put(name != null ? name : DEFAULT_ARG, arg);</span>
+<span class="nc" id="L181">    }</span>
+
+    /**
+     * Add a {@code Msg} to the {@code Field}.
+     *
+     * @param msg A validation message.
+     */
+    public void addMsg(final Msg msg) {
+<span class="nc" id="L189">        getMsgMap().put(msg.getName(), msg);</span>
+<span class="nc" id="L190">    }</span>
+
+    /**
+     * Add a {@code Var}, based on the values passed in, to the
+     * {@code Field}.
+     *
+     * @param name Name of the validation.
+     * @param value The Argument's value.
+     * @param jsType The JavaScript type.
+     */
+    public void addVar(final String name, final String value, final String jsType) {
+<span class="nc" id="L201">        this.addVar(new Var(name, value, jsType));</span>
+<span class="nc" id="L202">    }</span>
+
+    /**
+     * Add a {@code Var} to the {@code Field}.
+     *
+     * @param v The Validator Argument.
+     */
+    public void addVar(final Var v) {
+<span class="nc" id="L210">        getVarMap().put(v.getName(), v);</span>
+<span class="nc" id="L211">    }</span>
+
+    /**
+     * Creates and returns a copy of this object.
+     *
+     * @return A copy of the Field.
+     */
+    @Override
+    public Object clone() {
+<span class="nc" id="L220">        Field field = null;</span>
+        try {
+<span class="nc" id="L222">            field = (Field) super.clone();</span>
+<span class="nc" id="L223">        } catch (final CloneNotSupportedException e) {</span>
+<span class="nc" id="L224">            throw new UnsupportedOperationException(e.toString(), e);</span>
+<span class="nc" id="L225">        }</span>
+
+        @SuppressWarnings(&quot;unchecked&quot;) // empty array always OK; cannot check this at compile time
+<span class="nc" id="L228">        final Map&lt;String, Arg&gt;[] tempMap = new Map[args.length];</span>
+<span class="nc" id="L229">        field.args = tempMap;</span>
+<span class="nc bnc" id="L230" title="All 2 branches missed.">        for (int i = 0; i &lt; args.length; i++) {</span>
+<span class="nc bnc" id="L231" title="All 2 branches missed.">            if (args[i] == null) {</span>
+<span class="nc" id="L232">                continue;</span>
+            }
+
+<span class="nc" id="L235">            final Map&lt;String, Arg&gt; argMap = new HashMap&lt;&gt;(args[i]);</span>
+<span class="nc" id="L236">            argMap.forEach((validatorName, arg) -&gt; argMap.put(validatorName, (Arg) arg.clone()));</span>
+<span class="nc" id="L237">            field.args[i] = argMap;</span>
+        }
+
+<span class="nc" id="L240">        field.hVars = ValidatorUtils.copyFastHashMap(hVars);</span>
+<span class="nc" id="L241">        field.hMsgs = ValidatorUtils.copyFastHashMap(hMsgs);</span>
+
+<span class="nc" id="L243">        return field;</span>
+    }
+
+    /**
+     * Calculate the position of the Arg
+     */
+    private void determineArgPosition(final Arg arg) {
+
+<span class="nc" id="L251">        final int position = arg.getPosition();</span>
+
+        // position has been explicitly set
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        if (position &gt;= 0) {</span>
+<span class="nc" id="L255">            return;</span>
+        }
+
+        // first arg to be added
+<span class="nc bnc" id="L259" title="All 4 branches missed.">        if (args == null || args.length == 0) {</span>
+<span class="nc" id="L260">            arg.setPosition(0);</span>
+<span class="nc" id="L261">            return;</span>
+        }
+
+        // determine the position of the last argument with
+        // the same name or the last default argument
+<span class="nc bnc" id="L266" title="All 2 branches missed.">        final String keyName = arg.getName() == null ? DEFAULT_ARG : arg.getName();</span>
+<span class="nc" id="L267">        int lastPosition = -1;</span>
+<span class="nc" id="L268">        int lastDefault = -1;</span>
+<span class="nc bnc" id="L269" title="All 2 branches missed.">        for (int i = 0; i &lt; args.length; i++) {</span>
+<span class="nc bnc" id="L270" title="All 4 branches missed.">            if (args[i] != null &amp;&amp; args[i].containsKey(keyName)) {</span>
+<span class="nc" id="L271">                lastPosition = i;</span>
+            }
+<span class="nc bnc" id="L273" title="All 4 branches missed.">            if (args[i] != null &amp;&amp; args[i].containsKey(DEFAULT_ARG)) {</span>
+<span class="nc" id="L274">                lastDefault = i;</span>
+            }
+        }
+
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        if (lastPosition &lt; 0) {</span>
+<span class="nc" id="L279">            lastPosition = lastDefault;</span>
+        }
+
+        // allocate the next position
+<span class="nc" id="L283">        arg.setPosition(++lastPosition);</span>
+
+<span class="nc" id="L285">    }</span>
+
+    /**
+     * Ensures that the args array can hold the given arg.  Resizes the array as
+     * necessary.
+     *
+     * @param arg Determine if the args array is long enough to store this arg's
+     * position.
+     */
+    private void ensureArgsCapacity(final Arg arg) {
+<span class="nc bnc" id="L295" title="All 2 branches missed.">        if (arg.getPosition() &gt;= args.length) {</span>
+            @SuppressWarnings(&quot;unchecked&quot;) // cannot check this at compile time, but it is OK
+            final
+<span class="nc" id="L298">            Map&lt;String, Arg&gt;[] newArgs = new Map[arg.getPosition() + 1];</span>
+<span class="nc" id="L299">            System.arraycopy(args, 0, newArgs, 0, args.length);</span>
+<span class="nc" id="L300">            args = newArgs;</span>
+        }
+<span class="nc" id="L302">    }</span>
+
+    /**
+     * Generate correct {@code key} value.
+     */
+    public void generateKey() {
+<span class="nc bnc" id="L308" title="All 2 branches missed.">        if (isIndexed()) {</span>
+<span class="nc" id="L309">            key = indexedListProperty + TOKEN_INDEXED + &quot;.&quot; + property;</span>
+        } else {
+<span class="nc" id="L311">            key = property;</span>
+        }
+<span class="nc" id="L313">    }</span>
+
+    /**
+     * Gets the default {@code Arg} object at the given position.
+     *
+     * @param position Validation message argument's position.
+     * @return The default Arg or null if not found.
+     * @since 1.1
+     */
+    public Arg getArg(final int position) {
+<span class="nc" id="L323">        return this.getArg(DEFAULT_ARG, position);</span>
+    }
+
+    /**
+     * Gets the {@code Arg} object at the given position.  If the key
+     * finds a {@code null} value then the default value will be
+     * retrieved.
+     *
+     * @param key The name the Arg is stored under.  If not found, the default
+     * Arg for the given position (if any) will be retrieved.
+     * @param position The Arg number to find.
+     * @return The Arg with the given name and position or null if not found.
+     * @since 1.1
+     */
+    public Arg getArg(final String key, final int position) {
+<span class="nc bnc" id="L338" title="All 4 branches missed.">        if (position &gt;= args.length || args[position] == null) {</span>
+<span class="nc" id="L339">            return null;</span>
+        }
+
+<span class="nc" id="L342">        final Arg arg = args[position].get(key);</span>
+
+        // Didn't find default arg so exit, otherwise we would get into
+        // infinite recursion
+<span class="nc bnc" id="L346" title="All 4 branches missed.">        if (arg == null &amp;&amp; key.equals(DEFAULT_ARG)) {</span>
+<span class="nc" id="L347">            return null;</span>
+        }
+
+<span class="nc bnc" id="L350" title="All 2 branches missed.">        return arg == null ? this.getArg(position) : arg;</span>
+    }
+
+    /**
+     * Gets the Args for the given validator name.
+     *
+     * @param key The validator's args to retrieve.
+     * @return An Arg[] sorted by the Args' positions (for example, the Arg at index 0
+     * has a position of 0).
+     * @since 1.1.1
+     */
+    public Arg[] getArgs(final String key) {
+<span class="nc" id="L362">        final Arg[] argList = new Arg[args.length];</span>
+
+<span class="nc bnc" id="L364" title="All 2 branches missed.">        for (int i = 0; i &lt; args.length; i++) {</span>
+<span class="nc" id="L365">            argList[i] = this.getArg(key, i);</span>
+        }
+
+<span class="nc" id="L368">        return argList;</span>
+    }
+
+    /**
+     * Gets an unmodifiable {@code List} of the dependencies in the same
+     * order they were defined in parameter passed to the setDepends() method.
+     *
+     * @return A list of the Field's dependencies.
+     */
+    public List&lt;String&gt; getDependencyList() {
+<span class="nc" id="L378">        return Collections.unmodifiableList(dependencyList);</span>
+    }
+
+    /**
+     * Gets the validation rules for this field as a comma separated list.
+     *
+     * @return A comma separated list of validator names.
+     */
+    public String getDepends() {
+<span class="nc" id="L387">        return depends;</span>
+    }
+
+    /**
+     * Gets the position of the {@code Field} in the validation list.
+     *
+     * @return The field position.
+     */
+    public int getFieldOrder() {
+<span class="nc" id="L396">        return fieldOrder;</span>
+    }
+
+    /**
+     * Gets the indexed property name of the field.  This
+     * is the method name that will return an array or a
+     * {@link Collection} used to retrieve the
+     * list and then loop through the list performing the specified
+     * validations.
+     *
+     * @return The field's indexed List property name.
+     */
+    public String getIndexedListProperty() {
+<span class="nc" id="L409">        return indexedListProperty;</span>
+    }
+
+    /**
+     * Gets the indexed property name of the field.  This
+     * is the method name that can take an {@code int} as
+     * a parameter for indexed property value retrieval.
+     *
+     * @return The field's indexed property name.
+     */
+    public String getIndexedProperty() {
+<span class="nc" id="L420">        return indexedProperty;</span>
+    }
+
+    /**
+     * Returns an indexed property from the object we're validating.
+     *
+     * @param bean The bean to extract the indexed values from.
+     * @throws ValidatorException If there's an error looking up the property or, the property found is not indexed.
+     */
+    Object[] getIndexedProperty(final Object bean) throws ValidatorException {
+<span class="nc" id="L430">        Object indexProp = null;</span>
+        try {
+<span class="nc" id="L432">            indexProp = PropertyUtils.getProperty(bean, getIndexedListProperty());</span>
+<span class="nc" id="L433">        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {</span>
+<span class="nc" id="L434">            throw new ValidatorException(e);</span>
+<span class="nc" id="L435">        }</span>
+<span class="nc bnc" id="L436" title="All 2 branches missed.">        if (indexProp instanceof Collection) {</span>
+<span class="nc" id="L437">            return ((Collection&lt;?&gt;) indexProp).toArray();</span>
+        }
+<span class="nc bnc" id="L439" title="All 2 branches missed.">        if (indexProp.getClass().isArray()) {</span>
+<span class="nc" id="L440">            return (Object[]) indexProp;</span>
+        }
+<span class="nc" id="L442">        throw new ValidatorException(getKey() + &quot; is not indexed&quot;);</span>
+    }
+
+    /**
+     * Returns the size of an indexed property from the object we're validating.
+     *
+     * @param bean The bean to extract the indexed values from.
+     * @throws ValidatorException If there's an error looking up the property or, the property found is not indexed.
+     */
+    private int getIndexedPropertySize(final Object bean) throws ValidatorException {
+<span class="nc" id="L452">        Object indexProp = null;</span>
+        try {
+<span class="nc" id="L454">            indexProp = PropertyUtils.getProperty(bean, getIndexedListProperty());</span>
+<span class="nc" id="L455">        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {</span>
+<span class="nc" id="L456">            throw new ValidatorException(e);</span>
+<span class="nc" id="L457">        }</span>
+<span class="nc bnc" id="L458" title="All 2 branches missed.">        if (indexProp == null) {</span>
+<span class="nc" id="L459">            return 0;</span>
+        }
+<span class="nc bnc" id="L461" title="All 2 branches missed.">        if (indexProp instanceof Collection) {</span>
+<span class="nc" id="L462">            return ((Collection&lt;?&gt;) indexProp).size();</span>
+        }
+<span class="nc bnc" id="L464" title="All 2 branches missed.">        if (indexProp.getClass().isArray()) {</span>
+<span class="nc" id="L465">            return ((Object[]) indexProp).length;</span>
+        }
+<span class="nc" id="L467">        throw new ValidatorException(getKey() + &quot; is not indexed&quot;);</span>
+    }
+
+    /**
+     * Gets a unique key based on the property and indexedProperty fields.
+     *
+     * @return A unique key for the field.
+     */
+    public String getKey() {
+<span class="nc bnc" id="L476" title="All 2 branches missed.">        if (key == null) {</span>
+<span class="nc" id="L477">            generateKey();</span>
+        }
+
+<span class="nc" id="L480">        return key;</span>
+    }
+
+    /**
+     * Retrieve a message object.
+     *
+     * @param key Validation key.
+     * @return A validation message for a specified validator.
+     * @since 1.1.4
+     */
+    public Msg getMessage(final String key) {
+<span class="nc" id="L491">        return getMsgMap().get(key);</span>
+    }
+
+    /**
+     * The {@code Field}'s messages are returned as an
+     * unmodifiable {@link Map}.
+     *
+     * @return Map of validation messages for the field.
+     * @since 1.1.4
+     */
+    public Map&lt;String, Msg&gt; getMessages() {
+<span class="nc" id="L502">        return Collections.unmodifiableMap(getMsgMap());</span>
+    }
+
+    /**
+     * Retrieve a message value.
+     *
+     * @param key Validation key.
+     * @return A validation message for a specified validator.
+     */
+    public String getMsg(final String key) {
+<span class="nc" id="L512">        final Msg msg = getMessage(key);</span>
+<span class="nc bnc" id="L513" title="All 2 branches missed.">        return msg == null ? null : msg.getKey();</span>
+    }
+
+    /**
+     * Returns a Map of String Msg names to Msg objects.
+     *
+     * @return A Map of the Field's messages.
+     * @since 1.2.0
+     */
+    @SuppressWarnings(&quot;unchecked&quot;) // FastHashMap does not support generics
+    protected Map&lt;String, Msg&gt; getMsgMap() {
+<span class="nc" id="L524">        return hMsgs;</span>
+    }
+
+    /**
+     * Gets the page value that the Field is associated with for
+     * validation.
+     *
+     * @return The page number.
+     */
+    public int getPage() {
+<span class="nc" id="L534">        return page;</span>
+    }
+
+    /**
+     * Gets the property name of the field.
+     *
+     * @return The field's property name.
+     */
+    public String getProperty() {
+<span class="nc" id="L543">        return property;</span>
+    }
+
+    /**
+     * Retrieve a variable.
+     *
+     * @param mainKey The Variable's key
+     * @return The Variable
+     */
+    public Var getVar(final String mainKey) {
+<span class="nc" id="L553">        return getVarMap().get(mainKey);</span>
+    }
+
+    /**
+     * Returns a Map of String Var names to Var objects.
+     *
+     * @return A Map of the Field's variables.
+     * @since 1.2.0
+     */
+    @SuppressWarnings(&quot;unchecked&quot;) // FastHashMap does not support generics
+    protected Map&lt;String, Var&gt; getVarMap() {
+<span class="nc" id="L564">        return hVars;</span>
+    }
+
+    /**
+     * The {@code Field}'s variables are returned as an
+     * unmodifiable {@link Map}.
+     *
+     * @return The Map of Variable's for a Field.
+     */
+    public Map&lt;String, Var&gt; getVars() {
+<span class="nc" id="L574">        return Collections.unmodifiableMap(getVarMap());</span>
+    }
+
+    /**
+     * Retrieve a variable's value.
+     *
+     * @param mainKey The Variable's key
+     * @return The Variable's value
+     */
+    public String getVarValue(final String mainKey) {
+<span class="nc" id="L584">        String value = null;</span>
+
+<span class="nc" id="L586">        final Var v = getVarMap().get(mainKey);</span>
+<span class="nc bnc" id="L587" title="All 2 branches missed.">        if (v != null) {</span>
+<span class="nc" id="L588">            value = v.getValue();</span>
+        }
+
+<span class="nc" id="L591">        return value;</span>
+    }
+
+    /**
+     * Called when a validator name is used in a depends clause but there is no know ValidatorAction configured for that name.
+     *
+     * @param name The name of the validator in the depends list.
+     * @throws ValidatorException
+     */
+    private void handleMissingAction(final String name) throws ValidatorException {
+<span class="nc" id="L601">        throw new ValidatorException(&quot;No ValidatorAction named %s found for field %s&quot;, name, getProperty());</span>
+    }
+
+    /**
+     * Determines whether client-side scripting should be generated
+     * for this field. The default is {@code true}
+     *
+     * @return {@code true} for scripting; otherwise false
+     * @see #setClientValidation(boolean)
+     * @since 1.4
+     */
+    public boolean isClientValidation() {
+<span class="nc" id="L613">        return clientValidation;</span>
+    }
+
+    /**
+     * Checks if the validator is listed as a dependency.
+     *
+     * @param validatorName Name of the validator to check.
+     * @return Whether the field is dependant on a validator.
+     */
+    public boolean isDependency(final String validatorName) {
+<span class="nc" id="L623">        return dependencyList.contains(validatorName);</span>
+    }
+
+    /**
+     * If there is a value specified for the indexedProperty field then
+     * {@code true} will be returned.  Otherwise, it will be
+     * {@code false}.
+     *
+     * @return Whether the Field is indexed.
+     */
+    public boolean isIndexed() {
+<span class="nc bnc" id="L634" title="All 4 branches missed.">        return indexedListProperty != null &amp;&amp; !indexedListProperty.isEmpty();</span>
+    }
+
+    /**
+     * Replace constants with values in fields and process the depends field
+     * to create the dependency {@link Map}.
+     */
+    void process(final Map&lt;String, String&gt; globalConstants, final Map&lt;String, String&gt; constants) {
+<span class="nc" id="L642">        hMsgs.setFast(false);</span>
+<span class="nc" id="L643">        hVars.setFast(true);</span>
+
+<span class="nc" id="L645">        generateKey();</span>
+
+        // Process FormSet Constants
+<span class="nc bnc" id="L648" title="All 2 branches missed.">        for (final Entry&lt;String, String&gt; entry : constants.entrySet()) {</span>
+<span class="nc" id="L649">            final String key1 = entry.getKey();</span>
+<span class="nc" id="L650">            final String key2 = TOKEN_START + key1 + TOKEN_END;</span>
+<span class="nc" id="L651">            final String replaceValue = entry.getValue();</span>
+
+<span class="nc" id="L653">            property = ValidatorUtils.replace(property, key2, replaceValue);</span>
+
+<span class="nc" id="L655">            processVars(key2, replaceValue);</span>
+
+<span class="nc" id="L657">            processMessageComponents(key2, replaceValue);</span>
+<span class="nc" id="L658">        }</span>
+
+        // Process Global Constants
+<span class="nc bnc" id="L661" title="All 2 branches missed.">        for (final Entry&lt;String, String&gt; entry : globalConstants.entrySet()) {</span>
+<span class="nc" id="L662">            final String key1 = entry.getKey();</span>
+<span class="nc" id="L663">            final String key2 = TOKEN_START + key1 + TOKEN_END;</span>
+<span class="nc" id="L664">            final String replaceValue = entry.getValue();</span>
+
+<span class="nc" id="L666">            property = ValidatorUtils.replace(property, key2, replaceValue);</span>
+
+<span class="nc" id="L668">            processVars(key2, replaceValue);</span>
+
+<span class="nc" id="L670">            processMessageComponents(key2, replaceValue);</span>
+<span class="nc" id="L671">        }</span>
+
+        // Process Var Constant Replacement
+<span class="nc bnc" id="L674" title="All 2 branches missed.">        for (final String key1 : getVarMap().keySet()) {</span>
+<span class="nc" id="L675">            final String key2 = TOKEN_START + TOKEN_VAR + key1 + TOKEN_END;</span>
+<span class="nc" id="L676">            final Var var = getVar(key1);</span>
+<span class="nc" id="L677">            final String replaceValue = var.getValue();</span>
+
+<span class="nc" id="L679">            processMessageComponents(key2, replaceValue);</span>
+<span class="nc" id="L680">        }</span>
+
+<span class="nc" id="L682">        hMsgs.setFast(true);</span>
+<span class="nc" id="L683">    }</span>
+
+    /**
+     * Replace the arg {@link Collection} key value with the key/value
+     * pairs passed in.
+     */
+    private void processArg(final String key, final String replaceValue) {
+<span class="nc bnc" id="L690" title="All 2 branches missed.">        for (final Map&lt;String, Arg&gt; argMap : args) {</span>
+<span class="nc bnc" id="L691" title="All 2 branches missed.">            if (argMap == null) {</span>
+<span class="nc" id="L692">                continue;</span>
+            }
+<span class="nc bnc" id="L694" title="All 2 branches missed.">            for (final Arg arg : argMap.values()) {</span>
+<span class="nc bnc" id="L695" title="All 2 branches missed.">                if (arg != null) {</span>
+<span class="nc" id="L696">                    arg.setKey(ValidatorUtils.replace(arg.getKey(), key, replaceValue));</span>
+                }
+<span class="nc" id="L698">            }</span>
+        }
+<span class="nc" id="L700">    }</span>
+
+    /**
+     * Replace the args key value with the key/value pairs passed in.
+     */
+    private void processMessageComponents(final String key, final String replaceValue) {
+<span class="nc" id="L706">        final String varKey = TOKEN_START + TOKEN_VAR;</span>
+        // Process Messages
+<span class="nc bnc" id="L708" title="All 4 branches missed.">        if (key != null &amp;&amp; !key.startsWith(varKey)) {</span>
+<span class="nc bnc" id="L709" title="All 2 branches missed.">            for (final Msg msg : getMsgMap().values()) {</span>
+<span class="nc" id="L710">                msg.setKey(ValidatorUtils.replace(msg.getKey(), key, replaceValue));</span>
+<span class="nc" id="L711">            }</span>
+        }
+
+<span class="nc" id="L714">        processArg(key, replaceValue);</span>
+<span class="nc" id="L715">    }</span>
+
+    /**
+     * Replace the vars value with the key/value pairs passed in.
+     */
+    private void processVars(final String key, final String replaceValue) {
+<span class="nc bnc" id="L721" title="All 2 branches missed.">        for (final String varKey : getVarMap().keySet()) {</span>
+<span class="nc" id="L722">            final Var var = getVar(varKey);</span>
+<span class="nc" id="L723">            var.setValue(ValidatorUtils.replace(var.getValue(), key, replaceValue));</span>
+<span class="nc" id="L724">        }</span>
+
+<span class="nc" id="L726">    }</span>
+
+    /**
+     * Calls all of the validators that this validator depends on.
+     * TODO ValidatorAction should know how to run its own dependencies.
+     *
+     * @param va Run dependent validators for this action.
+     * @param results
+     * @param actions
+     * @param pos
+     * @return true if all dependent validations passed.
+     * @throws ValidatorException If there's an error running a validator
+     */
+    private boolean runDependentValidators(
+        final ValidatorAction va,
+        final ValidatorResults results,
+        final Map&lt;String, ValidatorAction&gt; actions,
+        final Map&lt;String, Object&gt; params,
+        final int pos)
+        throws ValidatorException {
+
+<span class="nc" id="L747">        final List&lt;String&gt; dependentValidators = va.getDependencyList();</span>
+
+<span class="nc bnc" id="L749" title="All 2 branches missed.">        if (dependentValidators.isEmpty()) {</span>
+<span class="nc" id="L750">            return true;</span>
+        }
+
+<span class="nc bnc" id="L753" title="All 2 branches missed.">        for (final String depend : dependentValidators) {</span>
+<span class="nc" id="L754">            final ValidatorAction action = actions.get(depend);</span>
+<span class="nc bnc" id="L755" title="All 2 branches missed.">            if (action == null) {</span>
+<span class="nc" id="L756">                handleMissingAction(depend);</span>
+            }
+
+<span class="nc bnc" id="L759" title="All 2 branches missed.">            if (!validateForRule(action, results, actions, params, pos)) {</span>
+<span class="nc" id="L760">                return false;</span>
+            }
+<span class="nc" id="L762">        }</span>
+
+<span class="nc" id="L764">        return true;</span>
+    }
+
+    /**
+     * Sets the flag that determines whether client-side scripting should
+     * be generated for this field.
+     *
+     * @param clientValidation The scripting flag
+     * @see #isClientValidation()
+     * @since 1.4
+     */
+    public void setClientValidation(final boolean clientValidation) {
+<span class="nc" id="L776">        this.clientValidation = clientValidation;</span>
+<span class="nc" id="L777">    }</span>
+
+    /**
+     * Sets the validation rules for this field as a comma separated list.
+     *
+     * @param depends A comma separated list of validator names.
+     */
+    public void setDepends(final String depends) {
+<span class="nc" id="L785">        this.depends = depends;</span>
+
+<span class="nc" id="L787">        dependencyList.clear();</span>
+
+<span class="nc" id="L789">        final StringTokenizer st = new StringTokenizer(depends, &quot;,&quot;);</span>
+<span class="nc bnc" id="L790" title="All 2 branches missed.">        while (st.hasMoreTokens()) {</span>
+<span class="nc" id="L791">            final String depend = st.nextToken().trim();</span>
+
+<span class="nc bnc" id="L793" title="All 4 branches missed.">            if (depend != null &amp;&amp; !depend.isEmpty()) {</span>
+<span class="nc" id="L794">                dependencyList.add(depend);</span>
+            }
+<span class="nc" id="L796">        }</span>
+<span class="nc" id="L797">    }</span>
+
+    /**
+     * Sets the position of the {@code Field} in the validation list.
+     *
+     * @param fieldOrder The field position.
+     */
+    public void setFieldOrder(final int fieldOrder) {
+<span class="nc" id="L805">        this.fieldOrder = fieldOrder;</span>
+<span class="nc" id="L806">    }</span>
+
+    /**
+     * Sets the indexed property name of the field.
+     *
+     * @param indexedListProperty The field's indexed List property name.
+     */
+    public void setIndexedListProperty(final String indexedListProperty) {
+<span class="nc" id="L814">        this.indexedListProperty = indexedListProperty;</span>
+<span class="nc" id="L815">    }</span>
+
+    /**
+     * Sets the indexed property name of the field.
+     *
+     * @param indexedProperty The field's indexed property name.
+     */
+    public void setIndexedProperty(final String indexedProperty) {
+<span class="nc" id="L823">        this.indexedProperty = indexedProperty;</span>
+<span class="nc" id="L824">    }</span>
+
+    /**
+     * Sets a unique key for the field.  This can be used to change
+     * the key temporarily to have a unique key for an indexed field.
+     *
+     * @param key A unique key for the field
+     */
+    public void setKey(final String key) {
+<span class="nc" id="L833">        this.key = key;</span>
+<span class="nc" id="L834">    }</span>
+
+    /**
+     * Sets the page value that the Field is associated with for
+     * validation.
+     *
+     * @param page The page number.
+     */
+    public void setPage(final int page) {
+<span class="nc" id="L843">        this.page = page;</span>
+<span class="nc" id="L844">    }</span>
+
+    /**
+     * Sets the property name of the field.
+     *
+     * @param property The field's property name.
+     */
+    public void setProperty(final String property) {
+<span class="nc" id="L852">        this.property = property;</span>
+<span class="nc" id="L853">    }</span>
+
+    /**
+     * Returns a string representation of the object.
+     *
+     * @return A string representation of the object.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L862">        final StringBuilder results = new StringBuilder();</span>
+
+<span class="nc" id="L864">        results.append(&quot;\t\tkey = &quot; + key + &quot;\n&quot;);</span>
+<span class="nc" id="L865">        results.append(&quot;\t\tproperty = &quot; + property + &quot;\n&quot;);</span>
+<span class="nc" id="L866">        results.append(&quot;\t\tindexedProperty = &quot; + indexedProperty + &quot;\n&quot;);</span>
+<span class="nc" id="L867">        results.append(&quot;\t\tindexedListProperty = &quot; + indexedListProperty + &quot;\n&quot;);</span>
+<span class="nc" id="L868">        results.append(&quot;\t\tdepends = &quot; + depends + &quot;\n&quot;);</span>
+<span class="nc" id="L869">        results.append(&quot;\t\tpage = &quot; + page + &quot;\n&quot;);</span>
+<span class="nc" id="L870">        results.append(&quot;\t\tfieldOrder = &quot; + fieldOrder + &quot;\n&quot;);</span>
+
+<span class="nc bnc" id="L872" title="All 2 branches missed.">        if (hVars != null) {</span>
+<span class="nc" id="L873">            results.append(&quot;\t\tVars:\n&quot;);</span>
+<span class="nc bnc" id="L874" title="All 2 branches missed.">            for (final Object key1 : getVarMap().keySet()) {</span>
+<span class="nc" id="L875">                results.append(&quot;\t\t\t&quot;);</span>
+<span class="nc" id="L876">                results.append(key1);</span>
+<span class="nc" id="L877">                results.append(&quot;=&quot;);</span>
+<span class="nc" id="L878">                results.append(getVarMap().get(key1));</span>
+<span class="nc" id="L879">                results.append(&quot;\n&quot;);</span>
+<span class="nc" id="L880">            }</span>
+        }
+
+<span class="nc" id="L883">        return results.toString();</span>
+    }
+
+    /**
+     * Run the configured validations on this field.  Run all validations
+     * in the depends clause over each item in turn, returning when the first
+     * one fails.
+     *
+     * @param params A Map of parameter class names to parameter values to pass
+     * into validation methods.
+     * @param actions A Map of validator names to ValidatorAction objects.
+     * @return A ValidatorResults object containing validation messages for
+     * this field.
+     * @throws ValidatorException If an error occurs during validation.
+     */
+    public ValidatorResults validate(final Map&lt;String, Object&gt; params, final Map&lt;String, ValidatorAction&gt; actions)
+            throws ValidatorException {
+
+<span class="nc bnc" id="L901" title="All 2 branches missed.">        if (getDepends() == null) {</span>
+<span class="nc" id="L902">            return new ValidatorResults();</span>
+        }
+
+<span class="nc" id="L905">        final ValidatorResults allResults = new ValidatorResults();</span>
+
+<span class="nc" id="L907">        final Object bean = params.get(Validator.BEAN_PARAM);</span>
+<span class="nc bnc" id="L908" title="All 2 branches missed.">        final int numberOfFieldsToValidate = isIndexed() ? getIndexedPropertySize(bean) : 1;</span>
+
+<span class="nc bnc" id="L910" title="All 2 branches missed.">        for (int fieldNumber = 0; fieldNumber &lt; numberOfFieldsToValidate; fieldNumber++) {</span>
+
+<span class="nc" id="L912">            final ValidatorResults results = new ValidatorResults();</span>
+<span class="nc" id="L913">            synchronized (dependencyList) {</span>
+<span class="nc bnc" id="L914" title="All 2 branches missed.">                for (final String depend : dependencyList) {</span>
+
+<span class="nc" id="L916">                    final ValidatorAction action = actions.get(depend);</span>
+<span class="nc bnc" id="L917" title="All 2 branches missed.">                    if (action == null) {</span>
+<span class="nc" id="L918">                        handleMissingAction(depend);</span>
+                    }
+
+<span class="nc" id="L921">                    final boolean good = validateForRule(action, results, actions, params, fieldNumber);</span>
+
+<span class="nc bnc" id="L923" title="All 2 branches missed.">                    if (!good) {</span>
+<span class="nc" id="L924">                        allResults.merge(results);</span>
+<span class="nc" id="L925">                        return allResults;</span>
+                    }
+<span class="nc" id="L927">                }</span>
+<span class="nc" id="L928">            }</span>
+<span class="nc" id="L929">            allResults.merge(results);</span>
+        }
+
+<span class="nc" id="L932">        return allResults;</span>
+    }
+
+    /**
+     * Executes the given ValidatorAction and all ValidatorActions that it
+     * depends on.
+     *
+     * @return true if the validation succeeded.
+     */
+    private boolean validateForRule(
+        final ValidatorAction va,
+        final ValidatorResults results,
+        final Map&lt;String, ValidatorAction&gt; actions,
+        final Map&lt;String, Object&gt; params,
+        final int pos)
+        throws ValidatorException {
+
+<span class="nc" id="L949">        final ValidatorResult result = results.getValidatorResult(getKey());</span>
+<span class="nc bnc" id="L950" title="All 4 branches missed.">        if (result != null &amp;&amp; result.containsAction(va.getName())) {</span>
+<span class="nc" id="L951">            return result.isValid(va.getName());</span>
+        }
+
+<span class="nc bnc" id="L954" title="All 2 branches missed.">        if (!runDependentValidators(va, results, actions, params, pos)) {</span>
+<span class="nc" id="L955">            return false;</span>
+        }
+
+<span class="nc" id="L958">        return va.executeValidationMethod(this, params, results, pos);</span>
+    }
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

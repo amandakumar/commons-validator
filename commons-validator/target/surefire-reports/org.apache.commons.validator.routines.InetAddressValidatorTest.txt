@@ -1,0 +1,16 @@
+-------------------------------------------------------------------------------
+Test set: org.apache.commons.validator.routines.InetAddressValidatorTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.075 s <<< FAILURE! -- in org.apache.commons.validator.routines.InetAddressValidatorTest
+org.apache.commons.validator.routines.InetAddressValidatorTest.testIPv6 -- Time elapsed: 0.041 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: IPV6 1:2:3:4:5:6:1.2.3.4 should be valid ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at org.apache.commons.validator.routines.InetAddressValidatorTest.testIPv6(InetAddressValidatorTest.java:91)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1612)
+

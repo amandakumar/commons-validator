@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CASNumberCheckDigit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines.checkdigit</a> &gt; <span class="el_source">CASNumberCheckDigit.java</span></div><h1>CASNumberCheckDigit.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines.checkdigit;
+
+import org.apache.commons.validator.GenericValidator;
+import org.apache.commons.validator.routines.CodeValidator;
+
+/**
+ * Modulus 10 &lt;strong&gt;CAS Registry Number&lt;/strong&gt; (or &lt;strong&gt;Chemical Abstracts Service&lt;/strong&gt; (CAS RN)) Check Digit
+ * calculation/validation.
+ *
+ * &lt;p&gt;
+ * CAS Numbers are unique identification numbers used
+ * to identify chemical substance described in the open scientific literature.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * Check digit calculation is based on &lt;em&gt;modulus 10&lt;/em&gt; with digits being weighted
+ * based on their position (from right to left).
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * The check digit is found by taking the last digit times 1, the preceding digit times 2,
+ * the preceding digit times 3 etc., adding all these up and computing the sum modulo 10.
+ * For example, the CAS number of water is {@code 7732-18-5}:
+ * the checksum 5 is calculated as (8×1 + 1×2 + 2×3 + 3×4 + 7×5 + 7×6) = 105; 105 mod 10 = 5.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * For further information see
+ *  &lt;a href=&quot;https://en.wikipedia.org/wiki/CAS_Registry_Number&quot;&gt;Wikipedia - CAS Registry Number&lt;/a&gt;.
+ * &lt;/p&gt;
+ *
+ * @since 1.9.0
+ */
+public final class CASNumberCheckDigit extends ModulusCheckDigit {
+
+    private static final long serialVersionUID = -5387334603220786657L;
+
+    /** Singleton Check Digit instance. */
+<span class="nc" id="L55">    private static final CASNumberCheckDigit INSTANCE = new CASNumberCheckDigit();</span>
+
+    /**
+     * CAS number consists of 3 groups of numbers separated dashes (-).
+     * First group has 2 to 7 digits.
+     * Example: water is 7732-18-5
+     */
+    private static final String GROUP1 = &quot;(\\d{2,7})&quot;;
+
+    private static final String DASH = &quot;(?:\\-)&quot;;
+    static final String CAS_REGEX = &quot;^(?:&quot; + GROUP1 + DASH + &quot;(\\d{2})&quot; + DASH + &quot;(\\d))$&quot;;
+    private static final int CAS_MIN_LEN = 4; // 9-99-9 LEN without SEP
+
+    /** Maximum capacity of 1,000,000,000 == 9999999-99-9*/
+    private static final int CAS_MAX_LEN = 10;
+<span class="nc" id="L70">    static final CodeValidator REGEX_VALIDATOR = new CodeValidator(CAS_REGEX, CAS_MIN_LEN, CAS_MAX_LEN, null);</span>
+
+    /** Weighting given to digits depending on their right position */
+<span class="nc" id="L73">    private static final int[] POSITION_WEIGHT = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };</span>
+
+    /**
+     * Gets the singleton instance of this validator.
+     *
+     * @return A singleton instance of the CAS Number validator.
+     */
+    public static CheckDigit getInstance() {
+<span class="nc" id="L81">        return INSTANCE;</span>
+    }
+
+    /**
+     * Constructs a modulus 10 Check Digit routine for CAS Numbers.
+     */
+    private CASNumberCheckDigit() {
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String calculate(final String code) throws CheckDigitException {
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(code)) {</span>
+<span class="nc" id="L96">            throw new CheckDigitException(&quot;Code is missing&quot;);</span>
+        }
+<span class="nc" id="L98">        return toCheckDigit(INSTANCE.calculateModulus(code, false));</span>
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(code)) {</span>
+<span class="nc" id="L107">            return false;</span>
+        }
+<span class="nc" id="L109">        final Object cde = REGEX_VALIDATOR.validate(code);</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">        if (!(cde instanceof String)) {</span>
+<span class="nc" id="L111">            return false;</span>
+        }
+<span class="nc" id="L113">        final String validated = (String) cde;</span>
+        try {
+<span class="nc bnc" id="L115" title="All 2 branches missed.">            return INSTANCE.calculateModulus(validated, true) == Character.getNumericValue(validated.charAt(validated.length() - 1));</span>
+<span class="nc" id="L116">        } catch (final CheckDigitException e) {</span>
+<span class="nc" id="L117">            return false;</span>
+        }
+    }
+
+    /**
+     * Calculates the &lt;em&gt;weighted&lt;/em&gt; value of a character in the code at a specified position.
+     * &lt;p&gt;
+     * CAS numbers are weighted in the following manner:
+     * &lt;/p&gt;
+     * &lt;pre&gt;{@code
+     *    right position: 1  2  3  4  5  6  7  8  9 10
+     *            weight: 1  2  3  4  5  6  7  8  9  0
+     * }&lt;/pre&gt;
+     *
+     * @param charValue The numeric value of the character.
+     * @param leftPos The position of the character in the code, counting from left to right.
+     * @param rightPos The position of the character in the code, counting from right to left.
+     * @return The weighted value of the character.
+     */
+    @Override
+    protected int weightedValue(final int charValue, final int leftPos, final int rightPos) {
+<span class="nc" id="L138">        final int weight = POSITION_WEIGHT[(rightPos - 1) % MODULUS_10];</span>
+<span class="nc" id="L139">        return charValue * weight;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

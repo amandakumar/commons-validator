@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Validator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">Validator.java</span></div><h1>Validator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Validations are processed by the validate method. An instance of
+ * {@code ValidatorResources} is used to define the validators
+ * (validation methods) and the validation rules for a JavaBean.
+ */
+// TODO mutable fields should be made private and accessed via suitable methods only
+public class Validator implements Serializable {
+
+    /**
+     * Resources key the JavaBean is stored to perform validation on.
+     */
+    public static final String BEAN_PARAM = &quot;java.lang.Object&quot;;
+
+    /**
+     * Resources key the {@code Field} is stored under.
+     * This will be automatically passed into a validation method
+     * with the current {@code Field} if it is
+     * specified in the method signature.
+     */
+    public static final String FIELD_PARAM = &quot;org.apache.commons.validator.Field&quot;;
+
+    /**
+     * Resources key the {@code Form} is stored under.
+     * This will be automatically passed into a validation method
+     * with the current {@code Form} if it is
+     * specified in the method signature.
+     */
+    public static final String FORM_PARAM = &quot;org.apache.commons.validator.Form&quot;;
+
+    /**
+     * Resources key the {@link Locale} is stored.
+     * This will be used to retrieve the appropriate
+     * {@code FormSet} and {@code Form} to be
+     * processed.
+     */
+    public static final String LOCALE_PARAM = &quot;java.util.Locale&quot;;
+
+    private static final long serialVersionUID = -7119418755208731611L;
+
+    /**
+     * Resources key the {@code ValidatorAction} is stored under.
+     * This will be automatically passed into a validation method
+     * with the current {@code ValidatorAction} if it is
+     * specified in the method signature.
+     */
+    public static final String VALIDATOR_ACTION_PARAM =
+            &quot;org.apache.commons.validator.ValidatorAction&quot;;
+
+    /**
+     * Resources key the {@code Validator} is stored under.
+     * This will be automatically passed into a validation method
+     * with the current {@code Validator} if it is
+     * specified in the method signature.
+     */
+    public static final String VALIDATOR_PARAM =
+            &quot;org.apache.commons.validator.Validator&quot;;
+
+    /**
+     * Resources key the {@code ValidatorResults} is stored under.
+     * This will be automatically passed into a validation method
+     * with the current {@code ValidatorResults} if it is
+     * specified in the method signature.
+     */
+    public static final String VALIDATOR_RESULTS_PARAM =
+            &quot;org.apache.commons.validator.ValidatorResults&quot;;
+
+    static Locale toLocale(final Locale locale) {
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        return locale != null ? locale : Locale.getDefault();</span>
+    }
+
+    /**
+     * The class loader to use for instantiating application objects.
+     * If not specified, the context class loader, or the class loader
+     * used to load Digester itself, is used, based on the value of the
+     * {@code useContextClassLoader} variable.
+     *
+     * @deprecated Use {@link #getClassLoader()}, will be private in the next major version.
+     */
+    @Deprecated
+    protected transient ClassLoader classLoader;
+
+    /**
+     * The name of the field on the form to validate
+     *
+     * @since 1.2.0
+     *
+     * @deprecated Use {@link #getFieldName()}, will be private in the next major version.
+     */
+    @Deprecated
+    protected String fieldName;
+
+    /**
+     * The name of the form to validate
+     *
+     * @deprecated Use {@link #getFormName()}, will be private in the next major version.
+     */
+    @Deprecated
+    protected String formName;
+
+    /**
+     * Sets this to true to not return Fields that pass validation.  Only return failures.
+     *
+     * @deprecated Use {@link #getOnlyReturnErrors()}, will be private in the next major version.
+     */
+    @Deprecated
+    protected boolean onlyReturnErrors;
+
+    /**
+     * The current page number to validate.
+     *
+     * @deprecated Use {@link #getPage()}, will be private in the next major version.
+     */
+    @Deprecated
+    protected int page;
+
+    /**
+     * Maps validation method parameter class names to the objects to be passed
+     * into the method.
+     *
+     * @deprecated Use {@link #getParameters()}, will be private in the next major version.
+     */
+<span class="nc" id="L145">    @Deprecated</span>
+    protected Map&lt;String, Object&gt; parameters = new HashMap&lt;&gt;();
+
+    /**
+     * The Validator Resources.
+     *
+     * @deprecated Use {@link #getResources()}, will be private in the next major version.
+     */
+    @Deprecated
+    protected ValidatorResources resources;
+
+    /**
+     * Whether or not to use the Context ClassLoader when loading classes
+     * for instantiating new objects.  Default is {@code false}.
+     *
+     * @deprecated Use {@link #getUseContextClassLoader()}, will be private in the next major version.
+     */
+    @Deprecated
+    protected boolean useContextClassLoader;
+
+    /**
+     * Constructs a {@code Validator} that will
+     * use the {@code ValidatorResources}
+     * passed in to retrieve pluggable validators
+     * the different sets of validation rules.
+     *
+     * @param resources {@code ValidatorResources} to use during validation.
+     */
+    public Validator(final ValidatorResources resources) {
+<span class="nc" id="L174">        this(resources, null);</span>
+<span class="nc" id="L175">    }</span>
+
+    /**
+     * Constructs a {@code Validator} that will
+     * use the {@code ValidatorResources}
+     * passed in to retrieve pluggable validators
+     * the different sets of validation rules.
+     *
+     * @param resources {@code ValidatorResources} to use during validation.
+     * @param formName Key used for retrieving the set of validation rules.
+     */
+<span class="nc" id="L186">    public Validator(final ValidatorResources resources, final String formName) {</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">        if (resources == null) {</span>
+<span class="nc" id="L188">            throw new IllegalArgumentException(&quot;Resources cannot be null.&quot;);</span>
+        }
+
+<span class="nc" id="L191">        this.resources = resources;</span>
+<span class="nc" id="L192">        this.formName = formName;</span>
+<span class="nc" id="L193">    }</span>
+
+    /**
+     * Constructs a {@code Validator} that will
+     * use the {@code ValidatorResources}
+     * passed in to retrieve pluggable validators
+     * the different sets of validation rules.
+     *
+     * @param resources {@code ValidatorResources} to use during validation.
+     * @param formName Key used for retrieving the set of validation rules.
+     * @param fieldName Key used for retrieving the set of validation rules for a field
+     * @since 1.2.0
+     */
+<span class="nc" id="L206">    public Validator(final ValidatorResources resources, final String formName, final String fieldName) {</span>
+<span class="nc bnc" id="L207" title="All 2 branches missed.">        if (resources == null) {</span>
+<span class="nc" id="L208">            throw new IllegalArgumentException(&quot;Resources cannot be null.&quot;);</span>
+        }
+
+<span class="nc" id="L211">        this.resources = resources;</span>
+<span class="nc" id="L212">        this.formName = formName;</span>
+<span class="nc" id="L213">        this.fieldName = fieldName;</span>
+<span class="nc" id="L214">    }</span>
+
+    /**
+     * Clears the form name, resources that were added, and the page that was
+     * set (if any).  This can be called to reinitialize the Validator instance
+     * so it can be reused.  The form name (key to set of validation rules) and any
+     * resources needed, like the JavaBean being validated, will need to
+     * set and/or added to this instance again.  The
+     * {@code ValidatorResources} will not be removed since it can be used
+     * again and is thread safe.
+     */
+    public void clear() {
+<span class="nc" id="L226">        formName = null;</span>
+<span class="nc" id="L227">        fieldName = null;</span>
+<span class="nc" id="L228">        parameters.clear();</span>
+<span class="nc" id="L229">        page = 0;</span>
+<span class="nc" id="L230">    }</span>
+
+    /**
+     * Gets the class loader to be used for instantiating application objects
+     * when required.  This is determined based upon the following rules:
+     * &lt;ul&gt;
+     * &lt;li&gt;The class loader set by {@code setClassLoader()}, if any&lt;/li&gt;
+     * &lt;li&gt;The thread context class loader, if it exists and the
+     *     {@code useContextClassLoader} property is set to true&lt;/li&gt;
+     * &lt;li&gt;The class loader used to load the Digester class itself.&lt;/li&gt;
+     * &lt;/ul&gt;
+     *
+     * @return The class loader.
+     */
+    public ClassLoader getClassLoader() {
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        if (classLoader != null) {</span>
+<span class="nc" id="L246">            return classLoader;</span>
+        }
+
+<span class="nc bnc" id="L249" title="All 2 branches missed.">        if (useContextClassLoader) {</span>
+<span class="nc" id="L250">            final ClassLoader contextLoader = Thread.currentThread().getContextClassLoader();</span>
+<span class="nc bnc" id="L251" title="All 2 branches missed.">            if (contextLoader != null) {</span>
+<span class="nc" id="L252">                return contextLoader;</span>
+            }
+        }
+
+<span class="nc" id="L256">        return this.getClass().getClassLoader();</span>
+    }
+
+    /**
+     * Gets the field name.
+     *
+     * @return The field name.
+     * @since 1.10.0
+     */
+    public String getFieldName() {
+<span class="nc" id="L266">        return fieldName;</span>
+    }
+
+    /**
+     * Gets the form name which is the key to a set of validation rules.
+     *
+     * @return The name of the form.
+     */
+    public String getFormName() {
+<span class="nc" id="L275">        return formName;</span>
+    }
+
+    /**
+     * Returns true if the Validator is only returning Fields that fail validation.
+     *
+     * @return whether only failed fields are returned.
+     */
+    public boolean getOnlyReturnErrors() {
+<span class="nc" id="L284">        return onlyReturnErrors;</span>
+    }
+
+    /**
+     * Gets the page.
+     *
+     * &lt;p&gt;
+     * This in conjunction with the page property of
+     * a {@code Field} can control the processing of fields. If the field's
+     * page is less than or equal to this page value, it will be processed.
+     * &lt;/p&gt;
+     *
+     * @return The page number.
+     */
+    public int getPage() {
+<span class="nc" id="L299">        return page;</span>
+    }
+
+    /**
+     * Gets the parameter map.
+     *
+     * @return The parameter map.
+     * @since 1.10.0
+     */
+    public Map&lt;String, Object&gt; getParameters() {
+<span class="nc" id="L309">        return parameters;</span>
+    }
+
+    /**
+     * Returns the value of the specified parameter that will be used during the
+     * processing of validations.
+     *
+     * @param parameterClassName The full class name of the parameter of the
+     * validation method that corresponds to the value/instance passed in with it.
+     * @return value of the specified parameter.
+     */
+    public Object getParameterValue(final String parameterClassName) {
+<span class="nc" id="L321">        return parameters.get(parameterClassName);</span>
+    }
+
+    /**
+     * Gets the validator resource.
+     *
+     * @return The validator resource.
+     * @since 1.10.0
+     */
+    public ValidatorResources getResources() {
+<span class="nc" id="L331">        return resources;</span>
+    }
+
+    /**
+     * Gets the boolean as to whether the context classloader should be used.
+     *
+     * @return whether the context classloader should be used.
+     */
+    public boolean getUseContextClassLoader() {
+<span class="nc" id="L340">        return useContextClassLoader;</span>
+    }
+
+    /**
+     * Sets the class loader to be used for instantiating application objects
+     * when required.
+     *
+     * @param classLoader The new class loader to use, or {@code null}
+     *  to revert to the standard rules
+     */
+    public void setClassLoader(final ClassLoader classLoader) {
+<span class="nc" id="L351">        this.classLoader = classLoader;</span>
+<span class="nc" id="L352">    }</span>
+
+    /**
+     * Sets the name of the field to validate in a form (optional)
+     *
+     * @param fieldName The name of the field in a form set
+     * @since 1.2.0
+     */
+    public void setFieldName(final String fieldName) {
+<span class="nc" id="L361">        this.fieldName = fieldName;</span>
+<span class="nc" id="L362">    }</span>
+
+    /**
+     * Sets the form name which is the key to a set of validation rules.
+     *
+     * @param formName The name of the form.
+     */
+    public void setFormName(final String formName) {
+<span class="nc" id="L370">        this.formName = formName;</span>
+<span class="nc" id="L371">    }</span>
+
+    /**
+     * Configures which Fields the Validator returns from the validate() method.  Set this
+     * to true to only return Fields that failed validation.  By default, validate() returns
+     * all fields.
+     *
+     * @param onlyReturnErrors whether only failed fields are returned.
+     */
+    public void setOnlyReturnErrors(final boolean onlyReturnErrors) {
+<span class="nc" id="L381">        this.onlyReturnErrors = onlyReturnErrors;</span>
+<span class="nc" id="L382">    }</span>
+
+    /**
+     * Sets the page.
+     * &lt;p&gt;
+     * This in conjunction with the page property of
+     * a {@code Field} can control the processing of fields. If the field's page
+     * is less than or equal to this page value, it will be processed.
+     * &lt;/p&gt;
+     *
+     * @param page The page number.
+     */
+    public void setPage(final int page) {
+<span class="nc" id="L395">        this.page = page;</span>
+<span class="nc" id="L396">    }</span>
+
+    /**
+     * Sets a parameter of a pluggable validation method.
+     *
+     * @param parameterClassName The full class name of the parameter of the
+     * validation method that corresponds to the value/instance passed in with it.
+     *
+     * @param parameterValue The instance that will be passed into the
+     * validation method.
+     */
+    public void setParameter(final String parameterClassName, final Object parameterValue) {
+<span class="nc" id="L408">        parameters.put(parameterClassName, parameterValue);</span>
+<span class="nc" id="L409">    }</span>
+
+    /**
+     * Sets whether to use the Context ClassLoader (the one found by
+     * calling {@code Thread.currentThread().getContextClassLoader()})
+     * to resolve/load classes that are defined in various rules.  If not
+     * using Context ClassLoader, then the class-loading defaults to
+     * using the calling-class' ClassLoader.
+     *
+     * @param useContextClassLoader determines whether to use Context ClassLoader.
+     */
+    public void setUseContextClassLoader(final boolean useContextClassLoader) {
+<span class="nc" id="L421">        this.useContextClassLoader = useContextClassLoader;</span>
+<span class="nc" id="L422">    }</span>
+
+    /**
+     * Performs validations based on the configured resources.
+     *
+     * @return The {@link Map} returned uses the property of the
+     * {@code Field} for the key and the value is the number of error the
+     * field had.
+     * @throws ValidatorException If an error occurs during validation
+     */
+    public ValidatorResults validate() throws ValidatorException {
+<span class="nc" id="L433">        Locale locale = (Locale) getParameterValue(LOCALE_PARAM);</span>
+<span class="nc" id="L434">        locale = toLocale(locale);</span>
+<span class="nc" id="L435">        setParameter(VALIDATOR_PARAM, this);</span>
+<span class="nc" id="L436">        final Form form = resources.getForm(locale, formName);</span>
+<span class="nc bnc" id="L437" title="All 2 branches missed.">        if (form != null) {</span>
+<span class="nc" id="L438">            setParameter(FORM_PARAM, form);</span>
+<span class="nc" id="L439">            return form.validate(parameters, resources.getValidatorActions(), page, fieldName);</span>
+        }
+<span class="nc" id="L441">        return new ValidatorResults();</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

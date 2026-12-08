@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IBANCheckDigit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines.checkdigit</a> &gt; <span class="el_source">IBANCheckDigit.java</span></div><h1>IBANCheckDigit.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines.checkdigit;
+
+import java.io.Serializable;
+
+/**
+ * &lt;strong&gt;IBAN&lt;/strong&gt; (International Bank Account Number) Check Digit calculation/validation.
+ * &lt;p&gt;
+ * This routine is based on the ISO 7064 Mod 97,10 check digit calculation routine.
+ * &lt;p&gt;
+ * The two check digit characters in a IBAN number are the third and fourth characters
+ * in the code. For &lt;em&gt;check digit&lt;/em&gt; calculation/validation the first four characters are moved
+ * to the end of the code.
+ *  So {@code CCDDnnnnnnn} becomes {@code nnnnnnnCCDD} (where
+ *  {@code CC} is the country code and {@code DD} is the check digit). For
+ *  check digit calculation the check digit value should be set to zero (such as
+ *  {@code CC00nnnnnnn} in this example).
+ * &lt;p&gt;
+ * Note: the class does not check the format of the IBAN number, only the check digits.
+ * &lt;p&gt;
+ * For further information see
+ *  &lt;a href=&quot;https://en.wikipedia.org/wiki/International_Bank_Account_Number&quot;&gt;Wikipedia -
+ *  IBAN number&lt;/a&gt;.
+ *
+ * @since 1.4
+ */
+public final class IBANCheckDigit extends AbstractCheckDigit implements Serializable {
+
+    private static final int MIN_CODE_LEN = 5;
+
+    private static final long serialVersionUID = -3600191725934382801L;
+
+    /**
+     * Singleton IBAN Number Check Digit instance.
+     */
+<span class="nc" id="L51">    public static final CheckDigit IBAN_CHECK_DIGIT = new IBANCheckDigit();</span>
+
+    private static final long MAX = 999999999;
+
+    private static final long MODULUS = 97;
+
+    /**
+     * Constructs Check Digit routine for IBAN Numbers.
+     */
+<span class="nc" id="L60">    public IBANCheckDigit() {</span>
+<span class="nc" id="L61">    }</span>
+
+    /**
+     * Calculate the &lt;em&gt;Check Digit&lt;/em&gt; for an IBAN code.
+     * &lt;p&gt;
+     * &lt;strong&gt;Note:&lt;/strong&gt; The check digit is the third and fourth characters and is set to the value &quot;{@code 00}&quot;.
+     * &lt;/p&gt;
+     *
+     * @param code The code to calculate the Check Digit for,
+     * @return The calculated Check Digit as 2 numeric decimal characters, for example, &quot;42&quot;,
+     * @throws CheckDigitException if an error occurs calculating the check digit for the specified code,
+     */
+    @Override
+    public String calculate(String code) throws CheckDigitException {
+<span class="nc bnc" id="L75" title="All 4 branches missed.">        if (code == null || code.length() &lt; MIN_CODE_LEN) {</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">            throw new CheckDigitException(&quot;Invalid Code length=%,d&quot;, code == null ? 0 : code.length());</span>
+        }
+<span class="nc" id="L78">        code = code.substring(0, 2) + &quot;00&quot; + code.substring(4); // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L79">        final int modulusResult = calculateModulus(code);</span>
+<span class="nc" id="L80">        final int charValue = 98 - modulusResult; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L81">        final String checkDigit = Integer.toString(charValue);</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        return charValue &gt; 9 ? checkDigit : &quot;0&quot; + checkDigit; // CHECKSTYLE IGNORE MagicNumber</span>
+    }
+
+    /**
+     * Calculate the modulus for a code.
+     *
+     * @param code The code to calculate the modulus for.
+     * @return The modulus value,
+     * @throws CheckDigitException if an error occurs calculating the modulus for the specified code,
+     */
+    private int calculateModulus(final String code) throws CheckDigitException {
+<span class="nc" id="L93">        final String reformattedCode = code.substring(4) + code.substring(0, 4); // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L94">        long total = 0;</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        for (int i = 0; i &lt; reformattedCode.length(); i++) {</span>
+<span class="nc" id="L96">            final char ch = reformattedCode.charAt(i);</span>
+<span class="nc" id="L97">            final int charValue = Character.getNumericValue(ch);</span>
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            if (!isAsciiAlphaNum(reformattedCode.charAt(i))) {</span>
+<span class="nc" id="L99">                throw new CheckDigitException(&quot;Invalid Character[%d] = '%d'&quot;, i, charValue);</span>
+            }
+<span class="nc bnc" id="L101" title="All 2 branches missed.">            total = (charValue &gt; 9 ? total * 100 : total * 10) + charValue; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc bnc" id="L102" title="All 2 branches missed.">            if (total &gt; MAX) {</span>
+<span class="nc" id="L103">                total %= MODULUS;</span>
+            }
+        }
+<span class="nc" id="L106">        return (int) (total % MODULUS);</span>
+    }
+
+    /**
+     * Validate the check digit of an IBAN code.
+     *
+     * @param code The code to validate.
+     * @return {@code true} if the check digit is valid, otherwise {@code false}.
+     */
+    @Override
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L117" title="All 4 branches missed.">        if (code == null || code.length() &lt; MIN_CODE_LEN) {</span>
+<span class="nc" id="L118">            return false;</span>
+        }
+<span class="nc" id="L120">        final String check = code.substring(2, 4); // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc bnc" id="L121" title="All 6 branches missed.">        if (&quot;00&quot;.equals(check) || &quot;01&quot;.equals(check) || &quot;99&quot;.equals(check)) {</span>
+<span class="nc" id="L122">            return false;</span>
+        }
+        try {
+<span class="nc bnc" id="L125" title="All 2 branches missed.">            return calculateModulus(code) == 1;</span>
+<span class="nc" id="L126">        } catch (final CheckDigitException ex) {</span>
+<span class="nc" id="L127">            return false;</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

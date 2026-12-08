@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CUSIPCheckDigit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines.checkdigit</a> &gt; <span class="el_source">CUSIPCheckDigit.java</span></div><h1>CUSIPCheckDigit.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.apache.commons.validator.routines.checkdigit;
+
+/**
+ * Modulus 10 &lt;strong&gt;CUSIP&lt;/strong&gt; (North American Securities) Check Digit calculation/validation.
+ *
+ * &lt;p&gt;
+ * CUSIP Numbers are 9 character alphanumeric codes used to identify North American Securities.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * Check digit calculation uses the &lt;em&gt;Modulus 10 Double Add Double&lt;/em&gt; technique with every second digit being weighted by 2. Alphabetic characters are
+ * converted to numbers by their position in the alphabet starting with A being 10. Weighted numbers greater than ten are treated as two separate numbers.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * See &lt;a href=&quot;https://en.wikipedia.org/wiki/CUSIP&quot;&gt;Wikipedia - CUSIP&lt;/a&gt; for more details.
+ * &lt;/p&gt;
+ *
+ * @since 1.4
+ */
+public final class CUSIPCheckDigit extends ModulusCheckDigit {
+
+    private static final long serialVersionUID = 666941918490152456L;
+
+    /**
+     * Singleton CUSIP Check Digit instance.
+     */
+<span class="nc" id="L45">    public static final CheckDigit CUSIP_CHECK_DIGIT = new CUSIPCheckDigit();</span>
+
+    /** Weighting given to digits depending on their right position */
+<span class="nc" id="L48">    private static final int[] POSITION_WEIGHT = { 2, 1 };</span>
+
+    /** A CUSIP is exactly nine characters, the last being the check digit. */
+    private static final int CUSIP_LEN = 9;
+
+    /**
+     * Constructs a CUSIP Identifier Check Digit routine.
+     */
+<span class="nc" id="L56">    public CUSIPCheckDigit() {</span>
+<span class="nc" id="L57">    }</span>
+
+    /**
+     * {@inheritDoc}
+     *
+     * &lt;p&gt;
+     * The weight is taken from {@code rightPos}, which does not change when a character is prepended, so
+     * {@code ModulusCheckDigit} would accept an over-length code whose leading character lands on a no-op weight (for
+     * example {@code 0037833100}). The nine-character length is checked here before the check digit test.
+     * &lt;/p&gt;
+     */
+    @Override
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L70" title="All 4 branches missed.">        return isLength(code, CUSIP_LEN) &amp;&amp; super.isValid(code);</span>
+    }
+
+    /**
+     * Convert a character at a specified position to an integer value.
+     *
+     * @param character The character to convert.
+     * @param leftPos   The position of the character in the code, counting from left to right.
+     * @param rightPos  The position of the character in the code, counting from right to left.
+     * @return The integer value of the character.
+     * @throws CheckDigitException if the character is not alphanumeric.
+     */
+    @Override
+    protected int toInt(final char character, final int leftPos, final int rightPos) throws CheckDigitException {
+<span class="nc" id="L84">        final int charValue = Character.getNumericValue(character);</span>
+        // the final character is only allowed to reach 9
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        final int charValueMax = rightPos == 1 ? 9 : 35; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc bnc" id="L87" title="All 4 branches missed.">        if (charValue &gt; charValueMax || !isAsciiAlphaNum(character)) {</span>
+<span class="nc" id="L88">            throw new CheckDigitException(&quot;Invalid Character[%d,%d] = '%d' out of range 0 to %d&quot;, leftPos, rightPos, charValue, charValueMax);</span>
+        }
+<span class="nc" id="L90">        return charValue;</span>
+    }
+
+    /**
+     * Calculates the &lt;em&gt;weighted&lt;/em&gt; value of a character in the code at a specified position.
+     *
+     * &lt;p&gt;
+     * For CUSIP (from right to left) &lt;strong&gt;odd&lt;/strong&gt; digits are weighted with a factor of &lt;strong&gt;one&lt;/strong&gt; and &lt;strong&gt;even&lt;/strong&gt; digits with a
+     * factor of &lt;strong&gt;two&lt;/strong&gt;. Weighted values &amp;gt; 9, have 9 subtracted
+     * &lt;/p&gt;
+     *
+     * @param charValue The numeric value of the character.
+     * @param leftPos   The position of the character in the code, counting from left to right.
+     * @param rightPos  The position of the character in the code, counting from right to left.
+     * @return The weighted value of the character.
+     */
+    @Override
+    protected int weightedValue(final int charValue, final int leftPos, final int rightPos) {
+<span class="nc" id="L108">        final int weight = POSITION_WEIGHT[rightPos % 2];</span>
+<span class="nc" id="L109">        final int weightedValue = charValue * weight;</span>
+<span class="nc" id="L110">        return sumDigits(weightedValue);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

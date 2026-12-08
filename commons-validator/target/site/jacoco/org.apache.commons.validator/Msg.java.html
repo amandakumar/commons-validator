@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Msg.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">Msg.java</span></div><h1>Msg.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+
+/**
+ * An alternative message can be associated with a {@code Field}
+ * and a pluggable validator instead of using the default message
+ * stored in the {@code ValidatorAction} (aka pluggable validator).
+ * Instances of this class are configured with a &amp;lt;msg&amp;gt; xml element.
+ */
+//TODO mutable non-private fields
+public class Msg implements Cloneable, Serializable {
+
+    private static final long serialVersionUID = 5690015734364127124L;
+
+    /**
+     * The resource bundle name that this Msg's {@code key} should be
+     * resolved in (optional).
+     *
+     * @since 1.1
+     */
+    protected String bundle;
+
+    /**
+     * The key or value of the argument.
+     */
+    protected String key;
+
+    /**
+     * The name dependency that this argument goes with (optional).
+     */
+    protected String name;
+
+    /**
+     * Whether or not the key is a message resource (optional).  Defaults to
+     * true.  If it is 'true', the value will try to be resolved as a message
+     * resource.
+     *
+     * @since 1.1.4
+     */
+<span class="nc" id="L57">    protected boolean resource = true;</span>
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L62">    public Msg() {</span>
+        // empty
+<span class="nc" id="L64">    }</span>
+
+    /**
+     * Creates and returns a copy of this object.
+     *
+     * @return A copy of the Msg.
+     */
+    @Override
+    public Object clone() {
+        try {
+<span class="nc" id="L74">            return super.clone();</span>
+
+<span class="nc" id="L76">        } catch (final CloneNotSupportedException e) {</span>
+<span class="nc" id="L77">            throw new UnsupportedOperationException(e.toString(), e);</span>
+        }
+    }
+
+    /**
+     * Returns the resource bundle name.
+     *
+     * @return The bundle name.
+     * @since 1.1
+     */
+    public String getBundle() {
+<span class="nc" id="L88">        return bundle;</span>
+    }
+
+    /**
+     * Gets the key/value.
+     *
+     * @return The message key/value.
+     */
+    public String getKey() {
+<span class="nc" id="L97">        return key;</span>
+    }
+
+    /**
+     * Gets the name of the dependency.
+     *
+     * @return The dependency name.
+     */
+    public String getName() {
+<span class="nc" id="L106">        return name;</span>
+    }
+
+    /**
+     * Tests whether or not the key is a resource key or literal value.
+     *
+     * @return {@code true} if key is a resource key.
+     * @since 1.1.4
+     */
+    public boolean isResource() {
+<span class="nc" id="L116">        return resource;</span>
+    }
+
+    /**
+     * Sets the resource bundle name.
+     *
+     * @param bundle The new bundle name.
+     * @since 1.1
+     */
+    public void setBundle(final String bundle) {
+<span class="nc" id="L126">        this.bundle = bundle;</span>
+<span class="nc" id="L127">    }</span>
+
+    /**
+     * Sets the key/value.
+     *
+     * @param key The message key/value.
+     */
+    public void setKey(final String key) {
+<span class="nc" id="L135">        this.key = key;</span>
+<span class="nc" id="L136">    }</span>
+
+    /**
+     * Sets the name of the dependency.
+     *
+     * @param name The dependency name.
+     */
+    public void setName(final String name) {
+<span class="nc" id="L144">        this.name = name;</span>
+<span class="nc" id="L145">    }</span>
+
+    /**
+     * Sets whether or not the key is a resource.
+     *
+     * @param resource If true indicates the key is a resource.
+     * @since 1.1.4
+     */
+    public void setResource(final boolean resource) {
+<span class="nc" id="L154">        this.resource = resource;</span>
+<span class="nc" id="L155">    }</span>
+
+    /**
+     * Returns a string representation of the object.
+     *
+     * @return Msg String representation.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L164">        final StringBuilder results = new StringBuilder();</span>
+
+<span class="nc" id="L166">        results.append(&quot;Msg: name=&quot;);</span>
+<span class="nc" id="L167">        results.append(name);</span>
+<span class="nc" id="L168">        results.append(&quot;  key=&quot;);</span>
+<span class="nc" id="L169">        results.append(key);</span>
+<span class="nc" id="L170">        results.append(&quot;  resource=&quot;);</span>
+<span class="nc" id="L171">        results.append(resource);</span>
+<span class="nc" id="L172">        results.append(&quot;  bundle=&quot;);</span>
+<span class="nc" id="L173">        results.append(bundle);</span>
+<span class="nc" id="L174">        results.append(&quot;\n&quot;);</span>
+
+<span class="nc" id="L176">        return results.toString();</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

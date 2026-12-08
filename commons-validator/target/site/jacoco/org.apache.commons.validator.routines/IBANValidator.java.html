@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IBANValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">IBANValidator.java</span></div><h1>IBANValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
+import org.apache.commons.validator.routines.checkdigit.IBANCheckDigit;
+
+/**
+ * IBAN Validator.
+ * &lt;p&gt;
+ * Checks an IBAN for:
+ * &lt;/p&gt;
+ * &lt;ul&gt;
+ * &lt;li&gt;country code prefix&lt;/li&gt;
+ * &lt;li&gt;IBAN length&lt;/li&gt;
+ * &lt;li&gt;pattern (digits and/or uppercase letters)&lt;/li&gt;
+ * &lt;li&gt;IBAN Checkdigits (using {@link IBANCheckDigit})&lt;/li&gt;
+ * &lt;/ul&gt;
+ * The class does not perform checks on the embedded BBAN (Basic Bank Account Number).
+ * Each country has its own rules for these.
+ * &lt;p&gt;
+ * The validator includes a default set of formats derived from the IBAN registry at
+ * https://www.swift.com/standards/data-standards/iban.
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * This can get out of date, but the set can be adjusted by creating a validator and using the
+ * {@link #setValidator(String, int, String)} or
+ * {@link #setValidator(Validator)}
+ * method to add (or remove) an entry.
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * For example:
+ * &lt;/p&gt;
+ * &lt;pre&gt;
+ * IBANValidator ibv = new IBANValidator();
+ * ibv.setValidator(&quot;XX&quot;, 12, &quot;XX\\d{10}&quot;)
+ * &lt;/pre&gt;
+ * &lt;p&gt;
+ * The singleton default instance cannot be modified in this way.
+ * &lt;/p&gt;
+ *
+ * @since 1.5.0
+ */
+public class IBANValidator {
+
+    /**
+     * The validation class
+     */
+    public static class Validator {
+
+        /**
+         * The minimum length does not appear to be defined by the standard.
+         * Norway is currently the shortest at 15.
+         *
+         * There is no standard for BBANs; they vary between countries.
+         * But a BBAN must consist of a branch id and account number.
+         * Each of these must be at least 2 chars (generally more) so an absolute minimum is
+         * 4 characters for the BBAN and 8 for the IBAN.
+         */
+        private static final int MIN_LEN = 8;
+        private static final int MAX_LEN = 34; // defined by [3]
+
+        final String countryCode;
+        final String[] otherCountryCodes;
+        final RegexValidator regexValidator;
+
+        /**
+         * Used to avoid unnecessary regex matching.
+         */
+        private final int ibanLength;
+
+        /**
+         * Creates the validator.
+         *
+         * @param countryCode The country code.
+         * @param ibanLength The length of the IBAN.
+         * @param regexWithCC The regex to use to check the format, the regex MUST start with the country code.
+         */
+        public Validator(final String countryCode, final int ibanLength, final String regexWithCC) {
+<span class="nc" id="L99">            this(countryCode, ibanLength, regexWithCC.substring(countryCode.length()), new String[] {});</span>
+<span class="nc" id="L100">        }</span>
+
+        /**
+         * Creates the validator.
+         *
+         * @param countryCode The country code.
+         * @param ibanLength The length of the IBAN.
+         * @param regexWithoutCC The regex to use to check the format, the regex MUST NOT start with the country code.
+         */
+<span class="nc" id="L109">        Validator(final String countryCode, final int ibanLength, final String regexWithoutCC, final String... otherCountryCodes) {</span>
+<span class="nc bnc" id="L110" title="All 6 branches missed.">            if (!(countryCode.length() == 2 &amp;&amp; Character.isUpperCase(countryCode.charAt(0)) &amp;&amp; Character.isUpperCase(countryCode.charAt(1)))) {</span>
+<span class="nc" id="L111">                throw new IllegalArgumentException(&quot;Invalid country Code; must be exactly 2 upper-case characters&quot;);</span>
+            }
+<span class="nc bnc" id="L113" title="All 4 branches missed.">            if (ibanLength &gt; MAX_LEN || ibanLength &lt; MIN_LEN) {</span>
+<span class="nc" id="L114">                throw new IllegalArgumentException(&quot;Invalid length parameter, must be in range &quot; + MIN_LEN + &quot; to &quot; + MAX_LEN + &quot; inclusive: &quot; + ibanLength);</span>
+            }
+<span class="nc" id="L116">            this.countryCode = countryCode;</span>
+<span class="nc" id="L117">            this.otherCountryCodes = otherCountryCodes.clone();</span>
+<span class="nc" id="L118">            final List&lt;String&gt; regexList = new ArrayList&lt;&gt;(this.otherCountryCodes.length + 1);</span>
+<span class="nc" id="L119">            regexList.add(countryCode + regexWithoutCC);</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">            for (final String otherCc : otherCountryCodes) {</span>
+<span class="nc" id="L121">                regexList.add(otherCc + regexWithoutCC);</span>
+            }
+<span class="nc" id="L123">            this.ibanLength = ibanLength;</span>
+<span class="nc" id="L124">            this.regexValidator = new RegexValidator(regexList);</span>
+<span class="nc" id="L125">        }</span>
+
+        /**
+         * Gets the length.
+         *
+         * @return The length.
+         * @since 1.10.0
+         */
+        public int getIbanLength() {
+<span class="nc" id="L134">            return ibanLength;</span>
+        }
+
+        /**
+         * Gets the RegexValidator.
+         *
+         * @return The RegexValidator.
+         * @since 1.8
+         */
+        public RegexValidator getRegexValidator() {
+<span class="nc" id="L144">            return regexValidator;</span>
+        }
+    }
+
+    private static final int SHORT_CODE_LEN = 2;
+
+    /*
+     * Note: the IBAN PDF registry file implies that IBANs can contain lower-case letters.
+     * However, several other documents state that IBANs must be upper-case only.
+     * See the comment block following this array.
+     *
+     * In the Regexes below, only upper-case is used.
+     */
+<span class="nc" id="L157">    private static final Validator[] DEFAULT_VALIDATORS = {</span>
+            // @formatter:off
+            new Validator(&quot;AD&quot;, 24, &quot;AD\\d{10}[A-Z0-9]{12}&quot;),                 // Andorra
+            new Validator(&quot;AE&quot;, 23, &quot;AE\\d{21}&quot;),                             // United Arab Emirates (The)
+            new Validator(&quot;AL&quot;, 28, &quot;AL\\d{10}[A-Z0-9]{16}&quot;),                 // Albania
+            new Validator(&quot;AT&quot;, 20, &quot;AT\\d{18}&quot;),                             // Austria
+            new Validator(&quot;AZ&quot;, 28, &quot;AZ\\d{2}[A-Z]{4}[A-Z0-9]{20}&quot;),          // Azerbaijan
+            new Validator(&quot;BA&quot;, 20, &quot;BA\\d{18}&quot;),                             // Bosnia and Herzegovina
+            new Validator(&quot;BE&quot;, 16, &quot;BE\\d{14}&quot;),                             // Belgium
+            new Validator(&quot;BG&quot;, 22, &quot;BG\\d{2}[A-Z]{4}\\d{6}[A-Z0-9]{8}&quot;),     // Bulgaria
+            new Validator(&quot;BH&quot;, 22, &quot;BH\\d{2}[A-Z]{4}[A-Z0-9]{14}&quot;),          // Bahrain
+            new Validator(&quot;BI&quot;, 27, &quot;BI\\d{25}&quot;),                             // Burundi
+            new Validator(&quot;BR&quot;, 29, &quot;BR\\d{25}[A-Z]{1}[A-Z0-9]{1}&quot;),          // Brazil
+            new Validator(&quot;BY&quot;, 28, &quot;BY\\d{2}[A-Z0-9]{4}\\d{4}[A-Z0-9]{16}&quot;), // Republic of Belarus
+            new Validator(&quot;CH&quot;, 21, &quot;CH\\d{7}[A-Z0-9]{12}&quot;),                  // Switzerland
+            new Validator(&quot;CR&quot;, 22, &quot;CR\\d{20}&quot;),                             // Costa Rica
+            new Validator(&quot;CY&quot;, 28, &quot;CY\\d{10}[A-Z0-9]{16}&quot;),                 // Cyprus
+            new Validator(&quot;CZ&quot;, 24, &quot;CZ\\d{22}&quot;),                             // Czechia
+            new Validator(&quot;DE&quot;, 22, &quot;DE\\d{20}&quot;),                             // Germany
+            new Validator(&quot;DJ&quot;, 27, &quot;DJ\\d{25}&quot;),                             // Djibouti
+            new Validator(&quot;DK&quot;, 18, &quot;DK\\d{16}&quot;),                             // Denmark
+            new Validator(&quot;DO&quot;, 28, &quot;DO\\d{2}[A-Z0-9]{4}\\d{20}&quot;),            // Dominican Republic
+            new Validator(&quot;EE&quot;, 20, &quot;EE\\d{18}&quot;),                             // Estonia
+            new Validator(&quot;EG&quot;, 29, &quot;EG\\d{27}&quot;),                             // Egypt
+            new Validator(&quot;ES&quot;, 24, &quot;ES\\d{22}&quot;),                             // Spain
+            new Validator(&quot;FI&quot;, 18, &quot;\\d{16}&quot;, &quot;AX&quot;),                         // Finland
+            new Validator(&quot;FK&quot;, 18, &quot;FK\\d{2}[A-Z]{2}\\d{12}&quot;),               // Falkland Islands, since Jul-23
+            new Validator(&quot;FO&quot;, 18, &quot;FO\\d{16}&quot;),                             // Faroe Islands
+            new Validator(&quot;FR&quot;, 27, &quot;\\d{12}[A-Z0-9]{11}\\d{2}&quot;, &quot;GF&quot;, &quot;GP&quot;, &quot;MQ&quot;, &quot;RE&quot;, &quot;PF&quot;, &quot;TF&quot;, &quot;YT&quot;, &quot;NC&quot;, &quot;BL&quot;, &quot;MF&quot;, &quot;PM&quot;, &quot;WF&quot;), // France
+            new Validator(&quot;GB&quot;, 22, &quot;\\d{2}[A-Z]{4}\\d{14}&quot;, &quot;IM&quot;, &quot;JE&quot;, &quot;GG&quot;), // United Kingdom
+            new Validator(&quot;GE&quot;, 22, &quot;GE\\d{2}[A-Z]{2}\\d{16}&quot;),               // Georgia
+            new Validator(&quot;GI&quot;, 23, &quot;GI\\d{2}[A-Z]{4}[A-Z0-9]{15}&quot;),          // Gibraltar
+            new Validator(&quot;GL&quot;, 18, &quot;GL\\d{16}&quot;),                             // Greenland
+            new Validator(&quot;GR&quot;, 27, &quot;GR\\d{9}[A-Z0-9]{16}&quot;),                  // Greece
+            new Validator(&quot;GT&quot;, 28, &quot;GT\\d{2}[A-Z0-9]{24}&quot;),                  // Guatemala
+            new Validator(&quot;HN&quot;, 28, &quot;HN\\d{2}[A-Z]{4}\\d{20}&quot;),               // Honduras, since Dec-24
+            new Validator(&quot;HR&quot;, 21, &quot;HR\\d{19}&quot;),                             // Croatia
+            new Validator(&quot;HU&quot;, 28, &quot;HU\\d{26}&quot;),                             // Hungary
+            new Validator(&quot;IE&quot;, 22, &quot;IE\\d{2}[A-Z]{4}\\d{14}&quot;),               // Ireland
+            new Validator(&quot;IL&quot;, 23, &quot;IL\\d{21}&quot;),                             // Israel
+            new Validator(&quot;IQ&quot;, 23, &quot;IQ\\d{2}[A-Z]{4}\\d{15}&quot;),               // Iraq
+            new Validator(&quot;IS&quot;, 26, &quot;IS\\d{24}&quot;),                             // Iceland
+            new Validator(&quot;IT&quot;, 27, &quot;IT\\d{2}[A-Z]{1}\\d{10}[A-Z0-9]{12}&quot;),   // Italy
+            new Validator(&quot;JO&quot;, 30, &quot;JO\\d{2}[A-Z]{4}\\d{4}[A-Z0-9]{18}&quot;),    // Jordan
+            new Validator(&quot;KW&quot;, 30, &quot;KW\\d{2}[A-Z]{4}[A-Z0-9]{22}&quot;),          // Kuwait
+            new Validator(&quot;KZ&quot;, 20, &quot;KZ\\d{5}[A-Z0-9]{13}&quot;),                  // Kazakhstan
+            new Validator(&quot;LB&quot;, 28, &quot;LB\\d{6}[A-Z0-9]{20}&quot;),                  // Lebanon
+            new Validator(&quot;LC&quot;, 32, &quot;LC\\d{2}[A-Z]{4}[A-Z0-9]{24}&quot;),          // Saint Lucia
+            new Validator(&quot;LI&quot;, 21, &quot;LI\\d{7}[A-Z0-9]{12}&quot;),                  // Liechtenstein
+            new Validator(&quot;LT&quot;, 20, &quot;LT\\d{18}&quot;),                             // Lithuania
+            new Validator(&quot;LU&quot;, 20, &quot;LU\\d{5}[A-Z0-9]{13}&quot;),                  // Luxembourg
+            new Validator(&quot;LV&quot;, 21, &quot;LV\\d{2}[A-Z]{4}[A-Z0-9]{13}&quot;),          // Latvia
+            new Validator(&quot;LY&quot;, 25, &quot;LY\\d{23}&quot;),                             // Libya
+            new Validator(&quot;MC&quot;, 27, &quot;MC\\d{12}[A-Z0-9]{11}\\d{2}&quot;),           // Monaco
+            new Validator(&quot;MD&quot;, 24, &quot;MD\\d{2}[A-Z0-9]{20}&quot;),                  // Moldova
+            new Validator(&quot;ME&quot;, 22, &quot;ME\\d{20}&quot;),                             // Montenegro
+            new Validator(&quot;MK&quot;, 19, &quot;MK\\d{5}[A-Z0-9]{10}\\d{2}&quot;),            // Macedonia
+            new Validator(&quot;MN&quot;, 20, &quot;MN\\d{18}&quot;),                             // Mongolia, since Apr-23
+            new Validator(&quot;MR&quot;, 27, &quot;MR\\d{25}&quot;),                             // Mauritania
+            new Validator(&quot;MT&quot;, 31, &quot;MT\\d{2}[A-Z]{4}\\d{5}[A-Z0-9]{18}&quot;),    // Malta
+            new Validator(&quot;MU&quot;, 30, &quot;MU\\d{2}[A-Z]{4}\\d{19}[A-Z]{3}&quot;),       // Mauritius
+            new Validator(&quot;NI&quot;, 28, &quot;NI\\d{2}[A-Z]{4}\\d{20}&quot;),               // Nicaragua, since Apr-23
+            new Validator(&quot;NL&quot;, 18, &quot;NL\\d{2}[A-Z]{4}\\d{10}&quot;),               // Netherlands (The)
+            new Validator(&quot;NO&quot;, 15, &quot;NO\\d{13}&quot;),                             // Norway
+            new Validator(&quot;OM&quot;, 23, &quot;OM\\d{5}[A-Z0-9]{16}&quot;),                  // Oman, since Mar-24
+            new Validator(&quot;PK&quot;, 24, &quot;PK\\d{2}[A-Z]{4}[A-Z0-9]{16}&quot;),          // Pakistan
+            new Validator(&quot;PL&quot;, 28, &quot;PL\\d{26}&quot;),                             // Poland
+            new Validator(&quot;PS&quot;, 29, &quot;PS\\d{2}[A-Z]{4}[A-Z0-9]{21}&quot;),          // Palestine, State of
+            new Validator(&quot;PT&quot;, 25, &quot;PT\\d{23}&quot;),                             // Portugal
+            new Validator(&quot;QA&quot;, 29, &quot;QA\\d{2}[A-Z]{4}[A-Z0-9]{21}&quot;),          // Qatar
+            new Validator(&quot;RO&quot;, 24, &quot;RO\\d{2}[A-Z]{4}[A-Z0-9]{16}&quot;),          // Romania
+            new Validator(&quot;RS&quot;, 22, &quot;RS\\d{20}&quot;),                             // Serbia
+            new Validator(&quot;RU&quot;, 33, &quot;RU\\d{16}[A-Z0-9]{15}&quot;),                 // Russia
+            new Validator(&quot;SA&quot;, 24, &quot;SA\\d{4}[A-Z0-9]{18}&quot;),                  // Saudi Arabia
+            new Validator(&quot;SC&quot;, 31, &quot;SC\\d{2}[A-Z]{4}\\d{20}[A-Z]{3}&quot;),       // Seychelles
+            new Validator(&quot;SD&quot;, 18, &quot;SD\\d{16}&quot;),                             // Sudan
+            new Validator(&quot;SE&quot;, 24, &quot;SE\\d{22}&quot;),                             // Sweden
+            new Validator(&quot;SI&quot;, 19, &quot;SI\\d{17}&quot;),                             // Slovenia
+            new Validator(&quot;SK&quot;, 24, &quot;SK\\d{22}&quot;),                             // Slovakia
+            new Validator(&quot;SM&quot;, 27, &quot;SM\\d{2}[A-Z]{1}\\d{10}[A-Z0-9]{12}&quot;),   // San Marino
+            new Validator(&quot;SO&quot;, 23, &quot;SO\\d{21}&quot;),                             // Somalia, since Feb-23
+            new Validator(&quot;ST&quot;, 25, &quot;ST\\d{23}&quot;),                             // Sao Tome and Principe
+            new Validator(&quot;SV&quot;, 28, &quot;SV\\d{2}[A-Z]{4}\\d{20}&quot;),               // El Salvador
+            new Validator(&quot;TL&quot;, 23, &quot;TL\\d{21}&quot;),                             // Timor-Leste
+            new Validator(&quot;TN&quot;, 24, &quot;TN\\d{22}&quot;),                             // Tunisia
+            new Validator(&quot;TR&quot;, 26, &quot;TR\\d{8}[A-Z0-9]{16}&quot;),                  // Turkey
+            new Validator(&quot;UA&quot;, 29, &quot;UA\\d{8}[A-Z0-9]{19}&quot;),                  // Ukraine
+            new Validator(&quot;VA&quot;, 22, &quot;VA\\d{20}&quot;),                             // Vatican City State
+            new Validator(&quot;VG&quot;, 24, &quot;VG\\d{2}[A-Z]{4}\\d{16}&quot;),               // Virgin Islands
+            new Validator(&quot;XK&quot;, 20, &quot;XK\\d{18}&quot;),                             // Kosovo
+            new Validator(&quot;YE&quot;, 30, &quot;YE\\d{2}[A-Z]{4}\\d{4}[A-Z0-9]{18}&quot;),    // Yemen
+            // @formatter:on
+    };
+
+    /*
+     * Wikipedia [1] says that only uppercase is allowed.
+     * The SWIFT PDF file [2] implies that lower case is allowed.
+     * However, there are no examples using lower-case.
+     * Unfortunately the relevant ISO documents (ISO 13616-1) are not available for free.
+     * The IBANCheckDigit code treats upper and lower case the same,
+     * so any case validation has to be done in this class.
+     *
+     * Note: the European Payments council has a document [3] which includes a description
+     * of the IBAN. Section 5 clearly states that only upper case is allowed.
+     * Also, the maximum length is 34 characters (including the country code),
+     * and the length is fixed for each country.
+     *
+     * It looks like lower-case is permitted in BBANs, but they must be converted to
+     * upper case for IBANs.
+     *
+     * [1] https://en.wikipedia.org/wiki/International_Bank_Account_Number
+     * [2] http://www.swift.com/dsp/resources/documents/IBAN_Registry.pdf (404)
+     * =&gt; https://www.swift.com/sites/default/files/resources/iban_registry.pdf
+     * The above is an old version (62, Jan 2016)
+     * As of May 2020, the current IBAN standards are located at:
+     * https://www.swift.com/standards/data-standards/iban
+     * The above page contains links for the PDF and TXT (CSV) versions of the registry
+     * Warning: these may not agree -- in the past there have been discrepancies.
+     * The TXT file can be used to determine changes which can be cross-checked in the PDF file.
+     * [3] http://www.europeanpaymentscouncil.eu/documents/ECBS%20IBAN%20standard%20EBS204_V3.2.pdf
+     */
+
+    /** The singleton instance which uses the default formats */
+<span class="nc" id="L280">    public static final IBANValidator DEFAULT_IBAN_VALIDATOR = new IBANValidator();</span>
+
+    /**
+     * Gets the singleton instance of the IBAN validator using the default formats.
+     *
+     * @return A singleton instance of the IBAN validator.
+     */
+    public static IBANValidator getInstance() {
+<span class="nc" id="L288">        return DEFAULT_IBAN_VALIDATOR;</span>
+    }
+
+    private final ConcurrentMap&lt;String, Validator&gt; validatorMap;
+
+    /**
+     * Create a default IBAN validator.
+     */
+    public IBANValidator() {
+<span class="nc" id="L297">        this(DEFAULT_VALIDATORS);</span>
+<span class="nc" id="L298">    }</span>
+
+    /**
+     * Create an IBAN validator from the specified map of IBAN formats.
+     *
+     * @param validators map of IBAN formats.
+     */
+<span class="nc" id="L305">    public IBANValidator(final Validator[] validators) {</span>
+<span class="nc" id="L306">        this.validatorMap = createValidators(validators);</span>
+<span class="nc" id="L307">    }</span>
+
+    private ConcurrentMap&lt;String, Validator&gt; createValidators(final Validator[] validators) {
+<span class="nc" id="L310">        final ConcurrentMap&lt;String, Validator&gt; map = new ConcurrentHashMap&lt;&gt;();</span>
+<span class="nc bnc" id="L311" title="All 2 branches missed.">        for (final Validator validator : validators) {</span>
+<span class="nc" id="L312">            map.put(validator.countryCode, validator);</span>
+<span class="nc bnc" id="L313" title="All 2 branches missed.">            for (final String otherCC : validator.otherCountryCodes) {</span>
+<span class="nc" id="L314">                map.put(otherCC, validator);</span>
+            }
+        }
+<span class="nc" id="L317">        return map;</span>
+    }
+
+    /**
+     * Gets a copy of the default Validators.
+     *
+     * @return A copy of the default Validator array.
+     */
+    public Validator[] getDefaultValidators() {
+<span class="nc" id="L326">        return Arrays.copyOf(DEFAULT_VALIDATORS, DEFAULT_VALIDATORS.length);</span>
+    }
+
+    /**
+     * Gets the Validator for a given IBAN.
+     *
+     * @param code A string starting with the ISO country code (for example, an IBAN).
+     * @return The validator or {@code null} if there is not one registered.
+     */
+    public Validator getValidator(final String code) {
+<span class="nc bnc" id="L336" title="All 4 branches missed.">        if (code == null || code.length() &lt; SHORT_CODE_LEN) { // ensure we can extract the code</span>
+<span class="nc" id="L337">            return null;</span>
+        }
+<span class="nc" id="L339">        final String key = code.substring(0, SHORT_CODE_LEN);</span>
+<span class="nc" id="L340">        return validatorMap.get(key);</span>
+    }
+
+    /**
+     * Tests if the given code has a validator.
+     *
+     * @param code The code to check.
+     * @return true if there is a validator.
+     */
+    public boolean hasValidator(final String code) {
+<span class="nc bnc" id="L350" title="All 2 branches missed.">        return getValidator(code) != null;</span>
+    }
+
+    /**
+     * Tests an IBAN Code.
+     *
+     * @param code The value validation is being performed on.
+     * @return {@code true} if the value is valid.
+     */
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L360" title="All 2 branches missed.">        return validate(code) == IBANValidatorStatus.VALID;</span>
+    }
+
+    /**
+     * Installs a validator. Will replace any existing entry which has the same countryCode.
+     *
+     * @param countryCode The country code.
+     * @param length      The length of the IBAN. Must be &amp;ge; 8 and &amp;le; 32. If the length is &amp;lt; 0, the validator is removed, and the format is not used.
+     * @param format      The format of the IBAN (as a regular expression).
+     * @return The previous Validator, or {@code null} if there was none.
+     * @throws IllegalArgumentException if there is a problem.
+     * @throws IllegalStateException    if an attempt is made to modify the singleton validator.
+     */
+    public Validator setValidator(final String countryCode, final int length, final String format) {
+<span class="nc bnc" id="L374" title="All 2 branches missed.">        if (this == DEFAULT_IBAN_VALIDATOR) {</span>
+<span class="nc" id="L375">            throw new IllegalStateException(&quot;The singleton validator cannot be modified&quot;);</span>
+        }
+<span class="nc bnc" id="L377" title="All 2 branches missed.">        if (length &lt; 0) {</span>
+<span class="nc" id="L378">            final Validator prev = validatorMap.remove(countryCode);</span>
+<span class="nc bnc" id="L379" title="All 2 branches missed.">            if (prev != null) {</span>
+<span class="nc bnc" id="L380" title="All 2 branches missed.">                for (final String otherCC : prev.otherCountryCodes) {</span>
+<span class="nc" id="L381">                    validatorMap.remove(otherCC);</span>
+                }
+            }
+<span class="nc" id="L384">            return prev;</span>
+        }
+<span class="nc" id="L386">        return setValidator(new Validator(countryCode, length, format));</span>
+    }
+
+    /**
+     * Installs a validator. Will replace any existing entry which has the same countryCode.
+     *
+     * @param validator The instance to install.
+     * @return The previous Validator, or {@code null} if there was none.
+     * @throws IllegalStateException if an attempt is made to modify the singleton validator.
+     */
+    public Validator setValidator(final Validator validator) {
+<span class="nc bnc" id="L397" title="All 2 branches missed.">        if (this == DEFAULT_IBAN_VALIDATOR) {</span>
+<span class="nc" id="L398">            throw new IllegalStateException(&quot;The singleton validator cannot be modified&quot;);</span>
+        }
+<span class="nc" id="L400">        final Validator prev = validatorMap.put(validator.countryCode, validator);</span>
+<span class="nc bnc" id="L401" title="All 2 branches missed.">        if (prev != null) {</span>
+<span class="nc bnc" id="L402" title="All 2 branches missed.">            for (final String otherCC : prev.otherCountryCodes) {</span>
+<span class="nc" id="L403">                validatorMap.remove(otherCC);</span>
+            }
+        }
+<span class="nc bnc" id="L406" title="All 2 branches missed.">        for (final String otherCC : validator.otherCountryCodes) {</span>
+<span class="nc" id="L407">            validatorMap.put(otherCC, validator);</span>
+        }
+<span class="nc" id="L409">        return prev;</span>
+    }
+
+    /**
+     * Validate an IBAN Code.
+     *
+     * @param code The value validation is being performed on.
+     * @return {@link IBANValidatorStatus} for validation.
+     * @since 1.10.0
+     */
+    public IBANValidatorStatus validate(final String code) {
+<span class="nc" id="L420">        final Validator formatValidator = getValidator(code);</span>
+<span class="nc bnc" id="L421" title="All 2 branches missed.">        if (formatValidator == null) {</span>
+<span class="nc" id="L422">            return IBANValidatorStatus.UNKNOWN_COUNTRY;</span>
+        }
+<span class="nc bnc" id="L424" title="All 2 branches missed.">        if (code.length() != formatValidator.ibanLength) {</span>
+<span class="nc" id="L425">            return IBANValidatorStatus.INVALID_LENGTH;</span>
+        }
+<span class="nc bnc" id="L427" title="All 2 branches missed.">        if (!formatValidator.regexValidator.isValid(code)) {</span>
+<span class="nc" id="L428">            return IBANValidatorStatus.INVALID_PATTERN;</span>
+        }
+<span class="nc bnc" id="L430" title="All 2 branches missed.">        return IBANCheckDigit.IBAN_CHECK_DIGIT.isValid(code) ? IBANValidatorStatus.VALID : IBANValidatorStatus.INVALID_CHECKSUM;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

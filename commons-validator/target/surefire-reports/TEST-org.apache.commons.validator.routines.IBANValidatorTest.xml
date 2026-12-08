@@ -1,0 +1,499 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="org.apache.commons.validator.routines.IBANValidatorTest" time="0.283" tests="433" errors="0" skipped="0" failures="0" flakes="0">
+  <properties>
+    <property name="java.specification.version" value="26"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/Users/amandakumar/Desktop/cs6720proj/commons-validator/target/test-classes:/Users/amandakumar/Desktop/cs6720proj/commons-validator/target/classes:/Users/amandakumar/.m2/repository/commons-beanutils/commons-beanutils/1.11.0/commons-beanutils-1.11.0.jar:/Users/amandakumar/.m2/repository/commons-digester/commons-digester/2.1/commons-digester-2.1.jar:/Users/amandakumar/.m2/repository/commons-logging/commons-logging/1.4.0/commons-logging-1.4.0.jar:/Users/amandakumar/.m2/repository/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar:/Users/amandakumar/.m2/repository/org/apache/commons/commons-csv/1.14.1/commons-csv-1.14.1.jar:/Users/amandakumar/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/Users/amandakumar/.m2/repository/commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.jar:/Users/amandakumar/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.4/junit-jupiter-5.14.4.jar:/Users/amandakumar/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.4/junit-jupiter-api-5.14.4.jar:/Users/amandakumar/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/Users/amandakumar/.m2/repository/org/junit/platform/junit-platform-commons/1.14.4/junit-platform-commons-1.14.4.jar:/Users/amandakumar/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/Users/amandakumar/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.4/junit-jupiter-params-5.14.4.jar:/Users/amandakumar/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.4/junit-jupiter-engine-5.14.4.jar:/Users/amandakumar/.m2/repository/org/junit/platform/junit-platform-engine/1.14.4/junit-platform-engine-1.14.4.jar:/Users/amandakumar/.m2/repository/org/junit-pioneer/junit-pioneer/1.9.1/junit-pioneer-1.9.1.jar:/Users/amandakumar/.m2/repository/org/junit/platform/junit-platform-launcher/1.14.4/junit-platform-launcher-1.14.4.jar:/Users/amandakumar/.m2/repository/org/bitstrings/test/junit-clptr/1.2.2/junit-clptr-1.2.2.jar:/Users/amandakumar/.m2/repository/junit/junit/4.12/junit-4.12.jar:/Users/amandakumar/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/Users/amandakumar/.m2/repository/org/apache/commons/commons-lang3/3.22.0/commons-lang3-3.22.0.jar"/>
+    <property name="java.vm.vendor" value="Homebrew"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/>
+    <property name="user.timezone" value="America/Denver"/>
+    <property name="os.name" value="Mac OS X"/>
+    <property name="java.vm.specification.version" value="26"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="US"/>
+    <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk/26.0.2.1/libexec/openjdk.jdk/Contents/Home/lib"/>
+    <property name="sun.java.command" value="/Users/amandakumar/Desktop/cs6720proj/commons-validator/target/surefire/surefirebooter-20261207211659396_3.jar /Users/amandakumar/Desktop/cs6720proj/commons-validator/target/surefire 2026-12-07T21-16-59_335-jvmRun1 surefire-20261207211659396_1tmp surefire_0-20261207211659396_2tmp"/>
+    <property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/Users/amandakumar/Desktop/cs6720proj/commons-validator/target/test-classes:/Users/amandakumar/Desktop/cs6720proj/commons-validator/target/classes:/Users/amandakumar/.m2/repository/commons-beanutils/commons-beanutils/1.11.0/commons-beanutils-1.11.0.jar:/Users/amandakumar/.m2/repository/commons-digester/commons-digester/2.1/commons-digester-2.1.jar:/Users/amandakumar/.m2/repository/commons-logging/commons-logging/1.4.0/commons-logging-1.4.0.jar:/Users/amandakumar/.m2/repository/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar:/Users/amandakumar/.m2/repository/org/apache/commons/commons-csv/1.14.1/commons-csv-1.14.1.jar:/Users/amandakumar/.m2/repository/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/Users/amandakumar/.m2/repository/commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.jar:/Users/amandakumar/.m2/repository/org/junit/jupiter/junit-jupiter/5.14.4/junit-jupiter-5.14.4.jar:/Users/amandakumar/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.14.4/junit-jupiter-api-5.14.4.jar:/Users/amandakumar/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/Users/amandakumar/.m2/repository/org/junit/platform/junit-platform-commons/1.14.4/junit-platform-commons-1.14.4.jar:/Users/amandakumar/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/Users/amandakumar/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.14.4/junit-jupiter-params-5.14.4.jar:/Users/amandakumar/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.14.4/junit-jupiter-engine-5.14.4.jar:/Users/amandakumar/.m2/repository/org/junit/platform/junit-platform-engine/1.14.4/junit-platform-engine-1.14.4.jar:/Users/amandakumar/.m2/repository/org/junit-pioneer/junit-pioneer/1.9.1/junit-pioneer-1.9.1.jar:/Users/amandakumar/.m2/repository/org/junit/platform/junit-platform-launcher/1.14.4/junit-platform-launcher-1.14.4.jar:/Users/amandakumar/.m2/repository/org/bitstrings/test/junit-clptr/1.2.2/junit-clptr-1.2.2.jar:/Users/amandakumar/.m2/repository/junit/junit/4.12/junit-4.12.jar:/Users/amandakumar/.m2/repository/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar:/Users/amandakumar/.m2/repository/org/apache/commons/commons-lang3/3.22.0/commons-lang3-3.22.0.jar"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/Users/amandakumar"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-08-18"/>
+    <property name="java.home" value="/opt/homebrew/Cellar/openjdk/26.0.2.1/libexec/openjdk.jdk/Contents/Home"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/Users/amandakumar/Desktop/cs6720proj/commons-validator"/>
+    <property name="java.vm.compressedOopsMode" value="Zero based"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="apple.awt.application.name" value="ForkedBooter"/>
+    <property name="surefire.real.class.path" value="/Users/amandakumar/Desktop/cs6720proj/commons-validator/target/surefire/surefirebooter-20261207211659396_3.jar"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
+    <property name="java.runtime.version" value="26.0.2.1"/>
+    <property name="user.name" value="amandakumar"/>
+    <property name="stdout.encoding" value="UTF-8"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="15.2"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="java.vendor.version" value="Homebrew"/>
+    <property name="localRepository" value="/Users/amandakumar/.m2/repository"/>
+    <property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/>
+    <property name="java.io.tmpdir" value="/var/folders/lp/n0mtb6n53456gvg41_24mzph0000gn/T/"/>
+    <property name="java.version" value="26.0.2.1"/>
+    <property name="user.dir" value="/Users/amandakumar/Desktop/cs6720proj/commons-validator"/>
+    <property name="os.arch" value="aarch64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/Users/amandakumar/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="UTF-8"/>
+    <property name="java.vendor" value="Homebrew"/>
+    <property name="java.vm.version" value="26.0.2.1"/>
+    <property name="stdin.encoding" value="UTF-8"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeBig"/>
+    <property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/>
+    <property name="java.class.version" value="70.0"/>
+  </properties>
+  <testcase name="testMoreValid(String)[1]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.002"/>
+  <testcase name="testMoreValid(String)[2]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[3]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[4]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[5]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[6]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[7]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[8]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[9]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[10]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[11]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[12]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[13]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[14]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[15]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[16]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[17]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[18]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[19]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[20]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[21]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[22]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[23]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[24]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[25]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[26]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[27]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[28]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[29]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[30]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[31]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[32]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[33]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[34]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[35]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[36]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[37]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[38]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[39]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[40]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[41]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[42]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[43]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[44]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[45]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[46]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[47]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[48]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[49]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[50]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[51]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[52]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[53]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[54]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[55]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[56]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[57]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[58]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[59]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[60]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[61]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[62]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[63]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[64]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[65]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[66]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[67]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[68]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[69]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[70]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[71]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[72]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[73]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[74]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[75]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[76]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[77]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[78]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[79]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[80]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[81]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[82]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[83]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[84]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[85]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[86]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[87]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[88]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[89]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[90]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[91]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[92]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[93]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[94]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[95]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[96]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[97]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[98]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[99]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[100]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[101]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[102]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[103]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[104]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[105]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[106]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[107]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[108]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[109]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testMoreValid(String)[110]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testMoreValid(String)[111]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testSetValidatorReplaceOtherCountryCodes" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[1]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[2]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[3]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[4]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[5]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[6]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[7]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[8]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[9]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[10]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[11]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[12]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[13]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[14]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[15]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[16]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[17]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[18]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[19]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[20]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[21]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[22]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[23]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[24]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[25]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[26]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[27]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[28]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[29]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[30]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[31]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[32]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[33]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[34]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[35]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[36]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[37]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[38]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[39]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[40]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[41]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[42]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[43]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[44]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[45]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[46]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[47]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[48]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[49]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[50]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[51]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[52]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[53]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[54]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[55]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[56]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[57]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[58]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[59]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[60]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[61]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[62]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[63]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[64]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[65]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[66]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[67]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[68]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[69]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[70]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[71]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[72]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[73]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[74]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[75]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[76]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[77]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[78]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[79]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[80]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[81]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[82]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[83]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[84]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[85]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[86]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[87]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValid(String)[88]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[89]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[90]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[91]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[92]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[93]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[94]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[95]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[96]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[97]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[98]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[99]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[100]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[101]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[102]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[103]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[104]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[105]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[106]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[107]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[108]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[109]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[110]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValid(String)[111]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testHasValidator" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testNull" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidateIbanStatuses(String, IBANValidatorStatus)[1]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidateIbanStatuses(String, IBANValidatorStatus)[2]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidateIbanStatuses(String, IBANValidatorStatus)[3]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidateIbanStatuses(String, IBANValidatorStatus)[4]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidateIbanStatuses(String, IBANValidatorStatus)[5]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testSetValidatorLC" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testSetDefaultValidator1" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testSetDefaultValidator2" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testSetValidatorLen1" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testSetValidatorLen7" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[1]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.004"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[2]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[3]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[4]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[5]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[6]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[7]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[8]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[9]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[10]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[11]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[12]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[13]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[14]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[15]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[16]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[17]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[18]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[19]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[20]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[21]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[22]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[23]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[24]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[25]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[26]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[27]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[28]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[29]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[30]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[31]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[32]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[33]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[34]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[35]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[36]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[37]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[38]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[39]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[40]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[41]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[42]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[43]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[44]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[45]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[46]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[47]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[48]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[49]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[50]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[51]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[52]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[53]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[54]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[55]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[56]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[57]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[58]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[59]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[60]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[61]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[62]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[63]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[64]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[65]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[66]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[67]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[68]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[69]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[70]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[71]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[72]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[73]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[74]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[75]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[76]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[77]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[78]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[79]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[80]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[81]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[82]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[83]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[84]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[85]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[86]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[87]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[88]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testValidatorShouldExistWithProperConfiguration(String, String, List, int, String)[89]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testGetValidator" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[1]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001">
+    <system-out><![CDATA[WARNING: expected recent last update date, but found: Dec-24
+]]></system-out>
+  </testcase>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[2]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[3]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[4]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[5]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[6]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[7]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[8]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[9]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[10]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[11]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[12]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[13]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[14]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[15]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[16]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[17]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[18]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[19]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[20]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[21]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[22]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[23]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[24]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[25]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[26]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[27]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[28]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[29]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[30]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[31]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[32]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[33]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[34]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[35]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[36]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[37]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[38]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[39]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[40]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[41]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.002"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[42]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.004"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[43]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[44]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[45]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[46]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[47]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[48]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[49]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[50]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[51]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.005"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[52]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[53]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[54]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[55]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[56]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[57]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[58]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[59]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[60]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[61]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[62]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[63]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[64]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[65]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[66]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[67]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[68]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[69]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[70]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[71]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[72]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[73]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[74]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[75]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[76]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[77]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[78]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[79]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[80]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[81]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[82]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[83]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[84]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[85]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[86]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[87]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[88]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testExampleAccountsShouldBeValid(String, String)[89]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testSetValidatorCleanupOtherCountryCodes" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testInValid(String)[1]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testInValid(String)[2]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.004"/>
+  <testcase name="testInValid(String)[3]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testInValid(String)[4]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testInValid(String)[5]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testInValid(String)[6]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testInValid(String)[7]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testInValid(String)[8]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testInValid(String)[9]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testInValid(String)[10]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.001"/>
+  <testcase name="testInValid(String)[11]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testInValid(String)[12]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testInValid(String)[13]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testInValid(String)[14]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testInValid(String)[15]" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testSetValidatorLen35" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testSorted" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+  <testcase name="testGetRegexValidatorPatterns" classname="org.apache.commons.validator.routines.IBANValidatorTest" time="0.0"/>
+</testsuite>

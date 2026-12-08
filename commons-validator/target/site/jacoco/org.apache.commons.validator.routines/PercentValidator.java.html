@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PercentValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">PercentValidator.java</span></div><h1>PercentValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.Format;
+
+/**
+ * &lt;strong&gt;Percentage Validation&lt;/strong&gt; and Conversion routines ({@code java.math.BigDecimal}).
+ *
+ * &lt;p&gt;This is one implementation of a percent validator that has the following features:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;It is &lt;em&gt;lenient&lt;/em&gt; about the presence of the &lt;em&gt;percent symbol&lt;/em&gt;&lt;/li&gt;
+ *       &lt;li&gt;It converts the percent to a {@code java.math.BigDecimal}&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * &lt;p&gt;However any of the &lt;em&gt;number&lt;/em&gt; validators can be used for &lt;em&gt;percent&lt;/em&gt; validation.
+ *    For example, if you wanted a &lt;em&gt;percent&lt;/em&gt; validator that converts to a
+ *    {{@link Float} then you can simply instantiate an
+ *    {@code FloatValidator} with the appropriate &lt;em&gt;format type&lt;/em&gt;:&lt;/p&gt;
+ *
+ *    &lt;p&gt;{@code ... = new FloatValidator(false, FloatValidator.PERCENT_FORMAT);}&lt;/p&gt;
+ *
+ * &lt;p&gt;Pick the appropriate validator, depending on the type (that is, Float, Double or BigDecimal)
+ *    you want the percent converted to. Please note, it makes no sense to use
+ *    one of the validators that doesn't handle fractions (such as byte, short, integer, long
+ *    and BigInteger) since percentages are converted to fractions (for example, {@code 50%} is
+ *    converted to {@code 0.5}).&lt;/p&gt;
+ *
+ * @since 1.3.0
+ */
+public class PercentValidator extends BigDecimalValidator {
+
+    private static final long serialVersionUID = -3508241924961535772L;
+
+<span class="nc" id="L51">    private static final PercentValidator VALIDATOR = new PercentValidator();</span>
+
+    /** DecimalFormat's percent (thousand multiplier) symbol */
+    private static final char PERCENT_SYMBOL = '%';
+
+<span class="nc" id="L56">    private static final BigDecimal POINT_ZERO_ONE = new BigDecimal(&quot;0.01&quot;);</span>
+
+    /**
+     * Gets the singleton instance of this validator.
+     *
+     * @return A singleton instance of the PercentValidator.
+     */
+    public static BigDecimalValidator getInstance() {
+<span class="nc" id="L64">        return VALIDATOR;</span>
+    }
+
+    /**
+     * Constructs a &lt;em&gt;strict&lt;/em&gt; instance.
+     */
+    public PercentValidator() {
+<span class="nc" id="L71">        this(true);</span>
+<span class="nc" id="L72">    }</span>
+
+    /**
+     * Constructs an instance with the specified strict setting.
+     *
+     * @param strict {@code true} if strict
+     *        {@code Format} parsing should be used.
+     */
+    public PercentValidator(final boolean strict) {
+<span class="nc" id="L81">        super(strict, PERCENT_FORMAT, true);</span>
+<span class="nc" id="L82">    }</span>
+
+    /**
+     * Parse the value with the specified {@code Format}.
+     *
+     * &lt;p&gt;This implementation is lenient whether the currency symbol
+     *    is present or not. The default {@code NumberFormat}
+     *    behavior is for the parsing to &quot;fail&quot; if the currency
+     *    symbol is missing. This method re-parses with a format
+     *    without the currency symbol if it fails initially.&lt;/p&gt;
+     *
+     * @param value The value to be parsed.
+     * @param formatter The Format to parse the value with.
+     * @return The parsed value if valid or {@code null} if invalid.
+     */
+    @Override
+    protected Object parse(final String value, final Format formatter) {
+
+        // Initial parse of the value
+<span class="nc" id="L101">        BigDecimal parsedValue = (BigDecimal) super.parse(value, formatter);</span>
+<span class="nc bnc" id="L102" title="All 4 branches missed.">        if (parsedValue != null || !(formatter instanceof DecimalFormat)) {</span>
+<span class="nc" id="L103">            return parsedValue;</span>
+        }
+
+        // Re-parse using a pattern without the percent symbol and its separator
+<span class="nc" id="L107">        final DecimalFormat decimalFormat = (DecimalFormat) formatter;</span>
+<span class="nc" id="L108">        final String pattern = decimalFormat.toPattern();</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        if (pattern.indexOf(PERCENT_SYMBOL) &gt;= 0) {</span>
+<span class="nc" id="L110">            decimalFormat.applyPattern(removeSymbol(pattern, PERCENT_SYMBOL));</span>
+<span class="nc" id="L111">            parsedValue = (BigDecimal) super.parse(value, decimalFormat);</span>
+
+            // If parsed OK, divide by 100 to get percent
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            if (parsedValue != null) {</span>
+<span class="nc" id="L115">                parsedValue = parsedValue.multiply(POINT_ZERO_ONE);</span>
+            }
+
+        }
+<span class="nc" id="L119">        return parsedValue;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Form.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">Form.java</span></div><h1>Form.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.commons.collections.FastHashMap; // DEPRECATED
+
+/**
+ * This contains a set of validation rules for a form/JavaBean. The information
+ * is contained in a list of {@code Field} objects. Instances of this class
+ * are configured with a &amp;lt;form&amp;gt; xml element.
+ * &lt;p&gt;
+ * The use of FastHashMap is deprecated and will be replaced in a future
+ * release.
+ * &lt;/p&gt;
+ */
+//TODO mutable non-private fields
+public class Form implements Serializable {
+
+    private static final long serialVersionUID = 6445211789563796371L;
+
+    /** The name/key the set of validation rules is stored under. */
+    protected String name;
+
+    /**
+     * List of {@code Field}s. Used to maintain the order they were added
+     * in although individual {@code Field}s can be retrieved using {@link Map}
+     * of {@code Field}s.
+     */
+<span class="nc" id="L50">    protected List&lt;Field&gt; lFields = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Map of {@code Field}s keyed on their property value.
+     *
+     * @deprecated   Subclasses should use getFieldMap() instead.
+     */
+<span class="nc" id="L57">    @Deprecated</span>
+    protected FastHashMap hFields = new FastHashMap(); // &lt;String, Field&gt;
+
+    /**
+     * The name/key of the form which this form extends from.
+     *
+     * @since 1.2.0
+     */
+    protected String inherit;
+
+    /**
+     * Whether or not the this {@code Form} was processed for replacing
+     * variables in strings with their values.
+     */
+    private boolean processed;
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L76">    public Form() {</span>
+        // empty
+<span class="nc" id="L78">    }</span>
+
+    /**
+     * Add a {@code Field} to the {@code Form}.
+     *
+     * @param f  The field
+     */
+    public void addField(final Field f) {
+<span class="nc" id="L86">        lFields.add(f);</span>
+<span class="nc" id="L87">        getFieldMap().put(f.getKey(), f);</span>
+<span class="nc" id="L88">    }</span>
+
+    /**
+     * Returns true if this Form contains a Field with the given name.
+     *
+     * @param fieldName  The field name
+     * @return           True if this form contains the field by the given name
+     * @since 1.1
+     */
+    public boolean containsField(final String fieldName) {
+<span class="nc" id="L98">        return getFieldMap().containsKey(fieldName);</span>
+    }
+
+    /**
+     * Gets the name/key of the parent set of validation rules.
+     *
+     * @return   The extends value
+     * @since 1.2.0
+     */
+    public String getExtends() {
+<span class="nc" id="L108">        return inherit;</span>
+    }
+
+    /**
+     * Returns the Field with the given name or null if this Form has no such
+     * field.
+     *
+     * @param fieldName  The field name
+     * @return           The field value
+     * @since 1.1
+     */
+    public Field getField(final String fieldName) {
+<span class="nc" id="L120">        return getFieldMap().get(fieldName);</span>
+    }
+
+    /**
+     * Returns a Map of String field keys to Field objects.
+     *
+     * @return   The fieldMap value
+     * @since 1.2.0
+     */
+    @SuppressWarnings(&quot;unchecked&quot;) // FastHashMap is not generic
+    protected Map&lt;String, Field&gt; getFieldMap() {
+<span class="nc" id="L131">        return hFields;</span>
+    }
+
+    /**
+     * A {@code List} of {@code Field}s is returned as an unmodifiable
+     * {@code List}.
+     *
+     * @return   The fields value
+     */
+    public List&lt;Field&gt; getFields() {
+<span class="nc" id="L141">        return Collections.unmodifiableList(lFields);</span>
+    }
+
+    /**
+     * Gets the name/key of the set of validation rules.
+     *
+     * @return   The name value
+     */
+    public String getName() {
+<span class="nc" id="L150">        return name;</span>
+    }
+
+    /**
+     * Gets extends flag.
+     *
+     * @return   The extending value
+     * @since 1.2.0
+     */
+    public boolean isExtending() {
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        return inherit != null;</span>
+    }
+
+    /**
+     * Whether or not the this {@code Form} was processed for replacing
+     * variables in strings with their values.
+     *
+     * @return   The processed value
+     * @since 1.2.0
+     */
+    public boolean isProcessed() {
+<span class="nc" id="L171">        return processed;</span>
+    }
+
+    /**
+     * Merges the given form into this one. For any field in {@code depends}
+     * not present in this form, include it. {@code depends} has precedence
+     * in the way the fields are ordered.
+     *
+     * @param depends  The form we want to merge
+     * @since 1.2.0
+     */
+    protected void merge(final Form depends) {
+<span class="nc" id="L183">        final List&lt;Field&gt; templFields = new ArrayList&lt;&gt;();</span>
+        @SuppressWarnings(&quot;unchecked&quot;) // FastHashMap is not generic
+<span class="nc" id="L185">        final Map&lt;String, Field&gt; temphFields = new FastHashMap();</span>
+<span class="nc bnc" id="L186" title="All 2 branches missed.">        for (final Field defaultField : depends.getFields()) {</span>
+<span class="nc bnc" id="L187" title="All 2 branches missed.">            if (defaultField != null) {</span>
+<span class="nc" id="L188">                final String fieldKey = defaultField.getKey();</span>
+<span class="nc bnc" id="L189" title="All 2 branches missed.">                if (!containsField(fieldKey)) {</span>
+<span class="nc" id="L190">                    templFields.add(defaultField);</span>
+<span class="nc" id="L191">                    temphFields.put(fieldKey, defaultField);</span>
+                } else {
+<span class="nc" id="L193">                    final Field old = getField(fieldKey);</span>
+<span class="nc" id="L194">                    getFieldMap().remove(fieldKey);</span>
+<span class="nc" id="L195">                    lFields.remove(old);</span>
+<span class="nc" id="L196">                    templFields.add(old);</span>
+<span class="nc" id="L197">                    temphFields.put(fieldKey, old);</span>
+                }
+            }
+<span class="nc" id="L200">        }</span>
+<span class="nc" id="L201">        lFields.addAll(0, templFields);</span>
+<span class="nc" id="L202">        getFieldMap().putAll(temphFields);</span>
+<span class="nc" id="L203">    }</span>
+
+    /**
+     * Processes all of the {@code Form}'s {@code Field}s.
+     *
+     * @param globalConstants  A map of global constants
+     * @param constants        Local constants
+     * @param forms            Map of forms
+     * @since 1.2.0
+     */
+    protected void process(final Map&lt;String, String&gt; globalConstants, final Map&lt;String, String&gt; constants, final Map&lt;String, Form&gt; forms) {
+<span class="nc bnc" id="L214" title="All 2 branches missed.">        if (isProcessed()) {</span>
+<span class="nc" id="L215">            return;</span>
+        }
+
+<span class="nc" id="L218">        int n = 0; //we want the fields from its parent first</span>
+<span class="nc bnc" id="L219" title="All 2 branches missed.">        if (isExtending()) {</span>
+<span class="nc" id="L220">            final Form parent = forms.get(inherit);</span>
+<span class="nc bnc" id="L221" title="All 2 branches missed.">            if (parent != null) {</span>
+<span class="nc bnc" id="L222" title="All 2 branches missed.">                if (!parent.isProcessed()) {</span>
+                    // we want to go all the way up the tree
+<span class="nc" id="L224">                    parent.process(globalConstants, constants, forms);</span>
+                }
+<span class="nc bnc" id="L226" title="All 2 branches missed.">                for (final Field f : parent.getFields()) {</span>
+                    // we want to be able to override any fields we like
+<span class="nc bnc" id="L228" title="All 2 branches missed.">                    if (getFieldMap().get(f.getKey()) == null) {</span>
+<span class="nc" id="L229">                        lFields.add(n, f);</span>
+<span class="nc" id="L230">                        getFieldMap().put(f.getKey(), f);</span>
+<span class="nc" id="L231">                        n++;</span>
+                    }
+<span class="nc" id="L233">                }</span>
+            }
+        }
+<span class="nc" id="L236">        hFields.setFast(true);</span>
+        // no need to reprocess parent's fields, we iterate from 'n'
+<span class="nc bnc" id="L238" title="All 2 branches missed.">        for (final Iterator&lt;Field&gt; i = lFields.listIterator(n); i.hasNext(); ) {</span>
+<span class="nc" id="L239">            final Field f = i.next();</span>
+<span class="nc" id="L240">            f.process(globalConstants, constants);</span>
+<span class="nc" id="L241">        }</span>
+
+<span class="nc" id="L243">        processed = true;</span>
+<span class="nc" id="L244">    }</span>
+
+    /**
+     * Sets the name/key of the parent set of validation rules.
+     *
+     * @param inherit  The new extends value
+     * @since 1.2.0
+     */
+    public void setExtends(final String inherit) {
+<span class="nc" id="L253">        this.inherit = inherit;</span>
+<span class="nc" id="L254">    }</span>
+
+    /**
+     * Sets the name/key of the set of validation rules.
+     *
+     * @param name  The new name value
+     */
+    public void setName(final String name) {
+<span class="nc" id="L262">        this.name = name;</span>
+<span class="nc" id="L263">    }</span>
+
+    /**
+     * Returns a string representation of the object.
+     *
+     * @return string representation
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L272">        final StringBuilder results = new StringBuilder();</span>
+
+<span class="nc" id="L274">        results.append(&quot;Form: &quot;);</span>
+<span class="nc" id="L275">        results.append(name);</span>
+<span class="nc" id="L276">        results.append(&quot;\n&quot;);</span>
+
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        for (final Field lField : lFields) {</span>
+<span class="nc" id="L279">            results.append(&quot;\tField: \n&quot;);</span>
+<span class="nc" id="L280">            results.append(lField);</span>
+<span class="nc" id="L281">            results.append(&quot;\n&quot;);</span>
+<span class="nc" id="L282">        }</span>
+
+<span class="nc" id="L284">        return results.toString();</span>
+    }
+
+    /**
+     * Validate all Fields in this Form on the given page and below.
+     *
+     * @param params               A Map of parameter class names to parameter
+     *      values to pass into validation methods.
+     * @param actions              A Map of validator names to ValidatorAction
+     *      objects.
+     * @param page                 Fields on pages higher than this will not be
+     *      validated.
+     * @return                     A ValidatorResults object containing all
+     *      validation messages.
+     * @throws ValidatorException
+     */
+    ValidatorResults validate(final Map&lt;String, Object&gt; params, final Map&lt;String, ValidatorAction&gt; actions, final int page)
+        throws ValidatorException {
+<span class="nc" id="L302">        return validate(params, actions, page, null);</span>
+    }
+
+    /**
+     * Validate all Fields in this Form on the given page and below.
+     *
+     * @param params  A Map of parameter class names to parameter values to pass into validation methods.
+     * @param actions A Map of validator names to ValidatorAction objects.
+     * @param page    Fields on pages higher than this will not be validated.
+     * @return A ValidatorResults object containing all validation messages.
+     * @throws ValidatorException
+     * @since 1.2.0
+     */
+    ValidatorResults validate(final Map&lt;String, Object&gt; params, final Map&lt;String, ValidatorAction&gt; actions, final int page, final String fieldName)
+            throws ValidatorException {
+<span class="nc" id="L317">        final ValidatorResults results = new ValidatorResults();</span>
+<span class="nc" id="L318">        params.put(Validator.VALIDATOR_RESULTS_PARAM, results);</span>
+        // Only validate a single field if specified
+<span class="nc bnc" id="L320" title="All 2 branches missed.">        if (fieldName != null) {</span>
+<span class="nc" id="L321">            final Field field = getFieldMap().get(fieldName);</span>
+<span class="nc bnc" id="L322" title="All 2 branches missed.">            if (field == null) {</span>
+<span class="nc" id="L323">                throw new ValidatorException(&quot;Unknown field %s in form %s&quot;, fieldName, getName());</span>
+            }
+<span class="nc" id="L325">            params.put(Validator.FIELD_PARAM, field);</span>
+<span class="nc bnc" id="L326" title="All 2 branches missed.">            if (field.getPage() &lt;= page) {</span>
+<span class="nc" id="L327">                results.merge(field.validate(params, actions));</span>
+            }
+<span class="nc" id="L329">        } else {</span>
+<span class="nc bnc" id="L330" title="All 2 branches missed.">            for (final Field field : lFields) {</span>
+<span class="nc" id="L331">                params.put(Validator.FIELD_PARAM, field);</span>
+<span class="nc bnc" id="L332" title="All 2 branches missed.">                if (field.getPage() &lt;= page) {</span>
+<span class="nc" id="L333">                    results.merge(field.validate(params, actions));</span>
+                }
+<span class="nc" id="L335">            }</span>
+        }
+<span class="nc" id="L337">        return results;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FormSet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">FormSet.java</span></div><h1>FormSet.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Objects;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+/**
+ * Holds a set of {@code Form}s stored associated with a {@link Locale}
+ * based on the country, language, and variant specified. Instances of this
+ * class are configured with a &amp;lt;formset&amp;gt; xml element.
+ */
+public class FormSet implements Serializable {
+
+    private static final long serialVersionUID = -8936513232763306055L;
+
+    /**
+     * This is the type of {@code FormSet}s where no locale is specified.
+     */
+    protected static final int GLOBAL_FORMSET = 1;
+
+    /**
+     * This is the type of {@code FormSet}s where only language locale is
+     * specified.
+     */
+    protected static final int LANGUAGE_FORMSET = 2;
+
+    /**
+     * This is the type of {@code FormSet}s where only language and country
+     * locale are specified.
+     */
+    protected static final int COUNTRY_FORMSET = 3;
+
+    /**
+     * This is the type of {@code FormSet}s where full locale has been set.
+     */
+    protected static final int VARIANT_FORMSET = 4;
+
+    /** Logging */
+<span class="nc" id="L62">    private transient Log log = LogFactory.getLog(FormSet.class);</span>
+
+    /**
+     * Whether or not the this {@code FormSet} was processed for replacing
+     * variables in strings with their values.
+     */
+    private boolean processed;
+
+    /** Language component of {@link Locale} (required). */
+    private String language;
+
+    /** Country component of {@link Locale} (optional). */
+    private String country;
+
+    /** Variant component of {@link Locale} (optional). */
+    private String variant;
+
+    /**
+     * A {@link Map} of {@code Form}s using the name field of the
+     * {@code Form} as the key.
+     */
+<span class="nc" id="L83">    private final Map&lt;String, Form&gt; forms = new HashMap&lt;&gt;();</span>
+
+    /**
+     * A {@link Map} of {@code Constant}s using the name field of the
+     * {@code Constant} as the key.
+     */
+<span class="nc" id="L89">    private final Map&lt;String, String&gt; constants = new HashMap&lt;&gt;();</span>
+
+    /**
+     * Flag indicating if this formSet has been merged with its parent (higher
+     * rank in Locale hierarchy).
+     */
+    private volatile boolean merged;
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L100">    public FormSet() {</span>
+        // empty
+<span class="nc" id="L102">    }</span>
+
+    /**
+     * Add a {@code Constant} to the locale level.
+     *
+     * @param name   The constant name
+     * @param value  The constant value
+     */
+    public void addConstant(final String name, final String value) {
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if (constants.containsKey(name)) {</span>
+<span class="nc" id="L112">            getLog().error(&quot;Constant '&quot; + name + &quot;' already exists in FormSet[&quot; + displayKey() + &quot;] - ignoring.&quot;);</span>
+        } else {
+<span class="nc" id="L114">            constants.put(name, value);</span>
+        }
+<span class="nc" id="L116">    }</span>
+
+    /**
+     * Add a {@code Form} to the {@code FormSet}.
+     *
+     * @param f  The form
+     */
+    public void addForm(final Form f) {
+
+<span class="nc" id="L125">        final String formName = f.getName();</span>
+<span class="nc bnc" id="L126" title="All 2 branches missed.">        if (forms.containsKey(formName)) {</span>
+<span class="nc" id="L127">            getLog().error(&quot;Form '&quot; + formName + &quot;' already exists in FormSet[&quot; + displayKey() + &quot;] - ignoring.&quot;);</span>
+
+        } else {
+<span class="nc" id="L130">            forms.put(f.getName(), f);</span>
+        }
+
+<span class="nc" id="L133">    }</span>
+
+    /**
+     * Returns a string representation of the object's key.
+     *
+     * @return   A string representation of the key
+     */
+    public String displayKey() {
+<span class="nc" id="L141">        final StringBuilder results = new StringBuilder();</span>
+<span class="nc bnc" id="L142" title="All 4 branches missed.">        if (language != null &amp;&amp; !language.isEmpty()) {</span>
+<span class="nc" id="L143">            results.append(&quot;language=&quot;);</span>
+<span class="nc" id="L144">            results.append(language);</span>
+        }
+<span class="nc bnc" id="L146" title="All 4 branches missed.">        if (country != null &amp;&amp; !country.isEmpty()) {</span>
+<span class="nc bnc" id="L147" title="All 2 branches missed.">            if (results.length() &gt; 0) {</span>
+<span class="nc" id="L148">                results.append(&quot;, &quot;);</span>
+            }
+<span class="nc" id="L150">            results.append(&quot;country=&quot;);</span>
+<span class="nc" id="L151">            results.append(country);</span>
+        }
+<span class="nc bnc" id="L153" title="All 4 branches missed.">        if (variant != null &amp;&amp; !variant.isEmpty()) {</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">            if (results.length() &gt; 0) {</span>
+<span class="nc" id="L155">                results.append(&quot;, &quot;);</span>
+            }
+<span class="nc" id="L157">            results.append(&quot;variant=&quot;);</span>
+<span class="nc" id="L158">            results.append(variant);</span>
+        }
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        if (results.length() == 0) {</span>
+<span class="nc" id="L161">            results.append(&quot;default&quot;);</span>
+        }
+
+<span class="nc" id="L164">        return results.toString();</span>
+    }
+
+    /**
+     * Gets the equivalent of the country component of {@link Locale}.
+     *
+     * @return   The country value
+     */
+    public String getCountry() {
+<span class="nc" id="L173">        return country;</span>
+    }
+
+    /**
+     * Retrieve a {@code Form} based on the form name.
+     *
+     * @param formName  The form name
+     * @return          The form
+     */
+    public Form getForm(final String formName) {
+<span class="nc" id="L183">        return forms.get(formName);</span>
+    }
+
+    /**
+     * A {@link Map} of {@code Form}s is returned as an unmodifiable
+     * {@link Map} with the key based on the form name.
+     *
+     * @return   The forms map
+     */
+    public Map&lt;String, Form&gt; getForms() {
+<span class="nc" id="L193">        return Collections.unmodifiableMap(forms);</span>
+    }
+
+    /**
+     * Gets the equivalent of the language component of {@link Locale}.
+     *
+     * @return   The language value
+     */
+    public String getLanguage() {
+<span class="nc" id="L202">        return language;</span>
+    }
+
+    /**
+     * Accessor method for Log instance.
+     *
+     * The Log instance variable is transient and
+     * accessing it through this method ensures it
+     * is re-initialized when this instance is
+     * de-serialized.
+     *
+     * @return The Log instance.
+     */
+    private Log getLog() {
+<span class="nc bnc" id="L216" title="All 2 branches missed.">        if (log == null) {</span>
+<span class="nc" id="L217">            log = LogFactory.getLog(FormSet.class);</span>
+        }
+<span class="nc" id="L219">        return log;</span>
+    }
+
+    /**
+     * Returns the type of {@code FormSet}:{@code GLOBAL_FORMSET},
+     * {@code LANGUAGE_FORMSET},{@code COUNTRY_FORMSET} or {@code VARIANT_FORMSET}.
+     *
+     * @return                       The type value
+     * @throws NullPointerException  if there is inconsistency in the locale
+     *      definition (not sure about this)
+     * @since 1.2.0
+     */
+    protected int getType() {
+<span class="nc" id="L232">        final String myLanguage = getLanguage();</span>
+<span class="nc" id="L233">        final String myCountry = getCountry();</span>
+<span class="nc bnc" id="L234" title="All 2 branches missed.">        if (getVariant() != null) {</span>
+<span class="nc" id="L235">            Objects.requireNonNull(myLanguage, &quot;When variant is specified, country and language must be specified.&quot;);</span>
+<span class="nc" id="L236">            Objects.requireNonNull(myCountry, &quot;When variant is specified, country and language must be specified.&quot;);</span>
+<span class="nc" id="L237">            return VARIANT_FORMSET;</span>
+        }
+<span class="nc bnc" id="L239" title="All 2 branches missed.">        if (myCountry != null) {</span>
+<span class="nc" id="L240">            Objects.requireNonNull(myLanguage, &quot;When country is specified, language must be specified.&quot;);</span>
+<span class="nc" id="L241">            return COUNTRY_FORMSET;</span>
+        }
+<span class="nc bnc" id="L243" title="All 2 branches missed.">        if (myLanguage != null) {</span>
+<span class="nc" id="L244">            return LANGUAGE_FORMSET;</span>
+        }
+<span class="nc" id="L246">        return GLOBAL_FORMSET;</span>
+    }
+
+    /**
+     * Gets the equivalent of the variant component of {@link Locale}.
+     *
+     * @return   The variant value
+     */
+    public String getVariant() {
+<span class="nc" id="L255">        return variant;</span>
+    }
+
+    /**
+     * Has this formSet been merged?
+     *
+     * @return   true if it has been merged
+     * @since 1.2.0
+     */
+    protected boolean isMerged() {
+<span class="nc" id="L265">        return merged;</span>
+    }
+
+    /**
+     * Whether or not the this {@code FormSet} was processed for replacing
+     * variables in strings with their values.
+     *
+     * @return   The processed value
+     */
+    public boolean isProcessed() {
+<span class="nc" id="L275">        return processed;</span>
+    }
+
+    /**
+     * Merges the given {@code FormSet} into this one. If any of {@code depends}
+     * s {@code Forms} are not in this {@code FormSet} then, include
+     * them, else merge both {@code Forms}. Theoretically we should only
+     * merge a &quot;parent&quot; formSet.
+     *
+     * @param depends  FormSet to be merged
+     * @since 1.2.0
+     */
+    protected void merge(final FormSet depends) {
+<span class="nc bnc" id="L288" title="All 2 branches missed.">        if (depends != null) {</span>
+<span class="nc" id="L289">            final Map&lt;String, Form&gt; myForms = getForms();</span>
+<span class="nc" id="L290">            final Map&lt;String, Form&gt; dependsForms = depends.getForms();</span>
+<span class="nc bnc" id="L291" title="All 2 branches missed.">            for (final Entry&lt;String, Form&gt; entry : dependsForms.entrySet()) {</span>
+<span class="nc" id="L292">                final String key = entry.getKey();</span>
+<span class="nc" id="L293">                final Form form = myForms.get(key);</span>
+<span class="nc bnc" id="L294" title="All 2 branches missed.">                if (form != null) { // merge, but principal 'rules', don't overwrite</span>
+                    // anything
+<span class="nc" id="L296">                    form.merge(entry.getValue());</span>
+                } else { // just add
+<span class="nc" id="L298">                    addForm(entry.getValue());</span>
+                }
+<span class="nc" id="L300">            }</span>
+        }
+<span class="nc" id="L302">        merged = true;</span>
+<span class="nc" id="L303">    }</span>
+
+    /**
+     * Processes all of the {@code Form}s.
+     *
+     * @param globalConstants  Global constants
+     */
+    synchronized void process(final Map&lt;String, String&gt; globalConstants) {
+<span class="nc bnc" id="L311" title="All 2 branches missed.">        for (final Form f : forms.values()) {</span>
+<span class="nc" id="L312">            f.process(globalConstants, constants, forms);</span>
+<span class="nc" id="L313">        }</span>
+
+<span class="nc" id="L315">        processed = true;</span>
+<span class="nc" id="L316">    }</span>
+
+    /**
+     * Sets the equivalent of the country component of {@link Locale}.
+     *
+     * @param country  The new country value
+     */
+    public void setCountry(final String country) {
+<span class="nc" id="L324">        this.country = country;</span>
+<span class="nc" id="L325">    }</span>
+
+    /**
+     * Sets the equivalent of the language component of {@link Locale}.
+     *
+     * @param language  The new language value
+     */
+    public void setLanguage(final String language) {
+<span class="nc" id="L333">        this.language = language;</span>
+<span class="nc" id="L334">    }</span>
+
+    /**
+     * Sets the equivalent of the variant component of {@link Locale}.
+     *
+     * @param variant  The new variant value
+     */
+    public void setVariant(final String variant) {
+<span class="nc" id="L342">        this.variant = variant;</span>
+<span class="nc" id="L343">    }</span>
+
+    /**
+     * Returns a string representation of the object.
+     *
+     * @return   A string representation
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L352">        final StringBuilder results = new StringBuilder();</span>
+
+<span class="nc" id="L354">        results.append(&quot;FormSet: language=&quot;);</span>
+<span class="nc" id="L355">        results.append(language);</span>
+<span class="nc" id="L356">        results.append(&quot;  country=&quot;);</span>
+<span class="nc" id="L357">        results.append(country);</span>
+<span class="nc" id="L358">        results.append(&quot;  variant=&quot;);</span>
+<span class="nc" id="L359">        results.append(variant);</span>
+<span class="nc" id="L360">        results.append(&quot;\n&quot;);</span>
+
+<span class="nc bnc" id="L362" title="All 2 branches missed.">        for (final Object name : getForms().values()) {</span>
+<span class="nc" id="L363">            results.append(&quot;   &quot;);</span>
+<span class="nc" id="L364">            results.append(name);</span>
+<span class="nc" id="L365">            results.append(&quot;\n&quot;);</span>
+<span class="nc" id="L366">        }</span>
+
+<span class="nc" id="L368">        return results.toString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

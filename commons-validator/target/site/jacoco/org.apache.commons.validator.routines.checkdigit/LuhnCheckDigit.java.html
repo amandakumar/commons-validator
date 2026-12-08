@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LuhnCheckDigit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines.checkdigit</a> &gt; <span class="el_source">LuhnCheckDigit.java</span></div><h1>LuhnCheckDigit.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.apache.commons.validator.routines.checkdigit;
+
+/**
+ * Modulus 10 &lt;strong&gt;Luhn&lt;/strong&gt; Check Digit calculation/validation.
+ *
+ * &lt;p&gt;
+ * Luhn check digits are used, for example, by:
+ * &lt;/p&gt;
+ * &lt;ul&gt;
+ * &lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/Credit_card&quot;&gt;Credit Card Numbers&lt;/a&gt;&lt;/li&gt;
+ * &lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/IMEI&quot;&gt;IMEI Numbers&lt;/a&gt; - International Mobile Equipment Identity Numbers&lt;/li&gt;
+ * &lt;/ul&gt;
+ * &lt;p&gt;
+ * Check digit calculation is based on &lt;em&gt;modulus 10&lt;/em&gt; with digits in an &lt;em&gt;odd&lt;/em&gt; position (from right to left) being weighted 1 and &lt;em&gt;even&lt;/em&gt;
+ * position digits being weighted 2 (weighted values greater than 9 have 9 subtracted).
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * See &lt;a href=&quot;https://en.wikipedia.org/wiki/Luhn_algorithm&quot;&gt;Wikipedia&lt;/a&gt; for more details.
+ * &lt;/p&gt;
+ *
+ * @since 1.4
+ */
+public final class LuhnCheckDigit extends ModulusCheckDigit {
+
+    private static final long serialVersionUID = -2976900113942875999L;
+
+    /**
+     * Singleton Luhn Check Digit instance.
+     */
+<span class="nc" id="L47">    public static final CheckDigit LUHN_CHECK_DIGIT = new LuhnCheckDigit();</span>
+
+    /** Weighting given to digits depending on their right position */
+<span class="nc" id="L50">    private static final int[] POSITION_WEIGHT = { 2, 1 };</span>
+
+    /**
+     * Constructs a modulus 10 Luhn Check Digit routine.
+     */
+<span class="nc" id="L55">    public LuhnCheckDigit() {</span>
+<span class="nc" id="L56">    }</span>
+
+    /**
+     * Calculates the &lt;em&gt;weighted&lt;/em&gt; value of a character in the code at a specified position.
+     * &lt;p&gt;
+     * For Luhn (from right to left) &lt;strong&gt;odd&lt;/strong&gt; digits are weighted with a factor of &lt;strong&gt;one&lt;/strong&gt; and &lt;strong&gt;even&lt;/strong&gt; digits with a
+     * factor of &lt;strong&gt;two&lt;/strong&gt;. Weighted values &amp;gt; 9, have 9 subtracted
+     * &lt;/p&gt;
+     *
+     * @param charValue The numeric value of the character.
+     * @param leftPos   The position of the character in the code, counting from left to right.
+     * @param rightPos  The position of the character in the code, counting from right to left.
+     * @return The weighted value of the character.
+     */
+    @Override
+    protected int weightedValue(final int charValue, final int leftPos, final int rightPos) {
+<span class="nc" id="L72">        final int weight = POSITION_WEIGHT[rightPos % 2]; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L73">        final int weightedValue = charValue * weight;</span>
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        return weightedValue &gt; 9 ? weightedValue - 9 : weightedValue; // CHECKSTYLE IGNORE MagicNumber</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

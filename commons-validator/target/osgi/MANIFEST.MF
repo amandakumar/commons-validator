@@ -1,0 +1,45 @@
+Manifest-Version: 1.0
+Build-Jdk-Spec: 26
+Bundle-Description: Apache Commons Validator provides the building block
+ s for both client-side and server-side data validation.    It may be us
+ ed standalone or with a framework like Struts.
+Bundle-DocURL: https://commons.apache.org/proper/commons-validator/
+Bundle-License: https://www.apache.org/licenses/LICENSE-2.0.txt
+Bundle-ManifestVersion: 2
+Bundle-Name: Apache Commons Validator
+Bundle-SymbolicName: org.apache.commons.commons-validator
+Bundle-Vendor: The Apache Software Foundation
+Bundle-Version: 1.11.1.SNAPSHOT
+Created-By: Apache Maven Bundle Plugin 6.2.0
+Export-Package: org.apache.commons.validator;version="1.11.1.SNAPSHOT";u
+ ses:="org.apache.commons.collections,org.apache.commons.digester,org.xm
+ l.sax",org.apache.commons.validator.resources;version="1.11.1.SNAPSHOT"
+ ,org.apache.commons.validator.routines;version="1.11.1.SNAPSHOT";uses:=
+ "org.apache.commons.validator.routines.checkdigit",org.apache.commons.v
+ alidator.routines.checkdigit;version="1.11.1.SNAPSHOT",org.apache.commo
+ ns.validator.util;version="1.11.1.SNAPSHOT";uses:="org.apache.commons.c
+ ollections"
+Import-Package: java.io,java.lang,java.lang.invoke,java.lang.reflect,jav
+ a.math,java.net,java.nio.charset,java.text,java.util,java.util.concurre
+ nt,java.util.function,java.util.regex,org.apache.commons.beanutils,org.
+ apache.commons.collections,org.apache.commons.digester,org.apache.commo
+ ns.digester.xmlrules,org.apache.commons.logging,org.xml.sax
+Include-Resource: META-INF/LICENSE.txt=LICENSE.txt,META-INF/NOTICE.txt=N
+ OTICE.txt,org/apache/commons/validator/digester-rules.xml=src/main/reso
+ urces/org/apache/commons/validator/digester-rules.xml,org/apache/common
+ s/validator/resources/validator_1_0.dtd=src/main/resources/org/apache/c
+ ommons/validator/resources/validator_1_0.dtd,org/apache/commons/validat
+ or/resources/validator_1_0_1.dtd=src/main/resources/org/apache/commons/
+ validator/resources/validator_1_0_1.dtd,org/apache/commons/validator/re
+ sources/validator_1_1.dtd=src/main/resources/org/apache/commons/validat
+ or/resources/validator_1_1.dtd,org/apache/commons/validator/resources/v
+ alidator_1_1_3.dtd=src/main/resources/org/apache/commons/validator/reso
+ urces/validator_1_1_3.dtd,org/apache/commons/validator/resources/valida
+ tor_1_2_0.dtd=src/main/resources/org/apache/commons/validator/resources
+ /validator_1_2_0.dtd,org/apache/commons/validator/resources/validator_1
+ _3_0.dtd=src/main/resources/org/apache/commons/validator/resources/vali
+ dator_1_3_0.dtd,org/apache/commons/validator/resources/validator_1_4_0.
+ dtd=src/main/resources/org/apache/commons/validator/resources/validator
+ _1_4_0.dtd
+Require-Capability: osgi.ee;filter:="(&(osgi.ee=JavaSE)(version=1.8))"
+Tool: Bnd-7.4.0.202608180709

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ISBNCheckDigit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines.checkdigit</a> &gt; <span class="el_source">ISBNCheckDigit.java</span></div><h1>ISBNCheckDigit.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines.checkdigit;
+
+import java.io.Serializable;
+
+import org.apache.commons.validator.GenericValidator;
+
+/**
+ * Combined &lt;strong&gt;ISBN-10&lt;/strong&gt; / &lt;strong&gt;ISBN-13&lt;/strong&gt; Check Digit calculation/validation.
+ * &lt;p&gt;
+ * This implementation validates/calculates ISBN check digits
+ * based on the length of the code passed to it - delegating
+ * either to the {@link ISBNCheckDigit#ISBN10_CHECK_DIGIT} or the
+ * {@link ISBNCheckDigit#ISBN13_CHECK_DIGIT} routines to perform the actual
+ * validation/calculation.
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * &lt;strong&gt;N.B.&lt;/strong&gt; From 1st January 2007 the book industry will start to use a new 13 digit
+ * ISBN number (rather than this 10 digit ISBN number) which uses the EAN-13 / UPC
+ * standard.
+ * &lt;/p&gt;
+ *
+ * @since 1.4
+ */
+public final class ISBNCheckDigit extends AbstractCheckDigit implements Serializable {
+
+    private static final long serialVersionUID = 1391849166205184558L;
+
+    /**
+     * Singleton ISBN-10 Check Digit instance.
+     */
+<span class="nc" id="L47">    public static final CheckDigit ISBN10_CHECK_DIGIT = ISBN10CheckDigit.ISBN10_CHECK_DIGIT;</span>
+
+    /**
+     * Singleton ISBN-13 Check Digit instance.
+     */
+<span class="nc" id="L52">    public static final CheckDigit ISBN13_CHECK_DIGIT = EAN13CheckDigit.EAN13_CHECK_DIGIT;</span>
+
+    /**
+     * Singleton combined ISBN-10 / ISBN-13 Check Digit instance.
+     */
+<span class="nc" id="L57">    public static final CheckDigit ISBN_CHECK_DIGIT = new ISBNCheckDigit();</span>
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L62">    public ISBNCheckDigit() {</span>
+        // empty
+<span class="nc" id="L64">    }</span>
+
+    /**
+     * Calculate an ISBN-10 or ISBN-13 check digit, depending on the length of the code.
+     * &lt;p&gt;
+     * If the length of the code is 9, it is treated as an ISBN-10 code or if the length of the code is 12, it is treated as an ISBN-13 code.
+     * &lt;/p&gt;
+     *
+     * @param code The ISBN code to validate (should have a length of 9 or 12).
+     * @return The ISBN-10 check digit if the length is 9 or an ISBN-13 check digit if the length is 12.
+     * @throws CheckDigitException if the code is missing, or an invalid length (that is, not 9 or 12) or if there is an error calculating the check digit.
+     */
+    @Override
+    public String calculate(final String code) throws CheckDigitException {
+<span class="nc bnc" id="L78" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(code)) {</span>
+<span class="nc" id="L79">            throw new CheckDigitException(&quot;ISBN Code is missing&quot;);</span>
+        }
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        if (code.length() == 9) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L82">            return ISBN10_CHECK_DIGIT.calculate(code);</span>
+        }
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if (code.length() == 12) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L85">            return ISBN13_CHECK_DIGIT.calculate(code);</span>
+        }
+<span class="nc" id="L87">        throw new CheckDigitException(&quot;Invalid ISBN Length = %,d&quot;, code.length());</span>
+    }
+
+    /**
+     * Validate an ISBN-10 or ISBN-13 check digit, depending on the length of the code.
+     * &lt;p&gt;
+     * If the length of the code is 10, it is treated as an ISBN-10 code or ff the length of the code is 13, it is treated as an ISBN-13 code.
+     * &lt;/p&gt;
+     *
+     * @param code The ISBN code to validate (should have a length of 10 or 13).
+     * @return {@code true} if the code has a length of 10 and is a valid ISBN-10 check digit or the code has a length of 13 and is a valid ISBN-13 check digit
+     *         - otherwise {@code false}.
+     */
+    @Override
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        if (code == null) {</span>
+<span class="nc" id="L103">            return false;</span>
+        }
+<span class="nc bnc" id="L105" title="All 2 branches missed.">        if (code.length() == 10) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L106">            return ISBN10_CHECK_DIGIT.isValid(code);</span>
+        }
+<span class="nc bnc" id="L108" title="All 2 branches missed.">        if (code.length() == 13) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L109">            return ISBN13_CHECK_DIGIT.isValid(code);</span>
+        }
+<span class="nc" id="L111">        return false;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

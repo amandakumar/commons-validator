@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ModulusCheckDigit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines.checkdigit</a> &gt; <span class="el_source">ModulusCheckDigit.java</span></div><h1>ModulusCheckDigit.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.apache.commons.validator.routines.checkdigit;
+
+import java.io.Serializable;
+
+import org.apache.commons.validator.GenericValidator;
+
+/**
+ * Abstracts &lt;strong&gt;Modulus&lt;/strong&gt; Check digit calculation/validation.
+ * &lt;p&gt;
+ * Provides a &lt;em&gt;base&lt;/em&gt; class for building &lt;em&gt;modulus&lt;/em&gt; Check Digit routines.
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * This implementation only handles &lt;em&gt;single-digit numeric&lt;/em&gt; codes, such as &lt;strong&gt;EAN-13&lt;/strong&gt;. For &lt;em&gt;alphanumeric&lt;/em&gt; codes such as
+ * &lt;strong&gt;EAN-128&lt;/strong&gt; you will need to implement/override the {@code toInt()} and {@code toChar()} methods.
+ * &lt;/p&gt;
+ *
+ * @since 1.4
+ */
+public abstract class ModulusCheckDigit extends AbstractCheckDigit implements Serializable {
+
+    static final int MODULUS_10 = 10;
+    static final int MODULUS_11 = 11;
+    private static final long serialVersionUID = 2948962251251528941L;
+
+    /**
+     * Adds together the individual digits in a number.
+     *
+     * @param number The number whose digits are to be added.
+     * @return The sum of the digits.
+     */
+    public static int sumDigits(final int number) {
+<span class="nc" id="L49">        int total = 0;</span>
+<span class="nc" id="L50">        int todo = number;</span>
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        while (todo &gt; 0) {</span>
+<span class="nc" id="L52">            total += todo % 10; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L53">            todo /= 10; // CHECKSTYLE IGNORE MagicNumber</span>
+        }
+<span class="nc" id="L55">        return total;</span>
+    }
+
+    /**
+     * The modulus can be greater than 10 provided that the implementing class overrides toCheckDigit and toInt (for example as in ISBN10CheckDigit).
+     */
+    private final int modulus;
+
+    /**
+     * Constructs a modulus 10 {@link CheckDigit} routine for a specified modulus.
+     */
+    ModulusCheckDigit() {
+<span class="nc" id="L67">        this(MODULUS_10);</span>
+<span class="nc" id="L68">    }</span>
+
+    /**
+     * Constructs a {@link CheckDigit} routine for a specified modulus.
+     *
+     * @param modulus The modulus value to use for the check digit calculation.
+     */
+<span class="nc" id="L75">    public ModulusCheckDigit(final int modulus) {</span>
+<span class="nc" id="L76">        this.modulus = modulus;</span>
+<span class="nc" id="L77">    }</span>
+
+    /**
+     * Calculates a modulus &lt;em&gt;Check Digit&lt;/em&gt; for a code which does not yet have one.
+     *
+     * @param code The code for which to calculate the Check Digit; the check digit should not be included.
+     * @return The calculated Check Digit.
+     * @throws CheckDigitException if an error occurs calculating the check digit.
+     */
+    @Override
+    public String calculate(final String code) throws CheckDigitException {
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(code)) {</span>
+<span class="nc" id="L89">            throw new CheckDigitException(&quot;Code is missing&quot;);</span>
+        }
+<span class="nc" id="L91">        final int modulusResult = calculateModulus(code, false);</span>
+<span class="nc" id="L92">        final int charValue = (modulus - modulusResult) % modulus;</span>
+<span class="nc" id="L93">        return toCheckDigit(charValue);</span>
+    }
+
+    /**
+     * Calculates the modulus for a code.
+     *
+     * @param code               The code to calculate the modulus for.
+     * @param includesCheckDigit Whether the code includes the Check Digit or not.
+     * @return The modulus value.
+     * @throws CheckDigitException if an error occurs calculating the modulus for the specified code.
+     */
+    protected int calculateModulus(final String code, final boolean includesCheckDigit) throws CheckDigitException {
+<span class="nc" id="L105">        int total = 0;</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        for (int i = 0; i &lt; code.length(); i++) {</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">            final int lth = code.length() + (includesCheckDigit ? 0 : 1);</span>
+<span class="nc" id="L108">            final int leftPos = i + 1;</span>
+<span class="nc" id="L109">            final int rightPos = lth - i;</span>
+<span class="nc" id="L110">            final int charValue = toInt(code.charAt(i), leftPos, rightPos);</span>
+<span class="nc" id="L111">            total += weightedValue(charValue, leftPos, rightPos);</span>
+        }
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (total == 0) {</span>
+<span class="nc" id="L114">            throw new CheckDigitException(&quot;Invalid code, sum is zero&quot;);</span>
+        }
+<span class="nc" id="L116">        return total % modulus;</span>
+    }
+
+    /**
+     * Gets the modulus value this check digit routine is based on.
+     *
+     * @return The modulus value this check digit routine is based on.
+     */
+    public int getModulus() {
+<span class="nc" id="L125">        return modulus;</span>
+    }
+
+    /**
+     * Tests if the code is of the specified length.
+     *
+     * @param code The code to test.
+     * @param length The length to test for.
+     * @return {@code true} if the code is of the specified length, otherwise {@code false}.
+     */
+    boolean isLength(final String code, final int length) {
+<span class="nc bnc" id="L136" title="All 4 branches missed.">        return code != null &amp;&amp; code.length() == length;</span>
+    }
+
+    /**
+     * Validates a modulus check digit for a code.
+     *
+     * @param code The code to validate.
+     * @return {@code true} if the check digit is valid, otherwise {@code false}.
+     */
+    @Override
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L147" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(code)) {</span>
+<span class="nc" id="L148">            return false;</span>
+        }
+        try {
+<span class="nc bnc" id="L151" title="All 2 branches missed.">            return calculateModulus(code, true) == 0;</span>
+<span class="nc" id="L152">        } catch (final CheckDigitException ex) {</span>
+<span class="nc" id="L153">            return false;</span>
+        }
+    }
+
+    /**
+     * Converts an integer value to a check digit.
+     * &lt;p&gt;
+     * &lt;strong&gt;Note:&lt;/strong&gt; this implementation only handles single-digit numeric values For non-numeric characters, override this method to provide
+     * integer--&amp;gt;character conversion.
+     * &lt;/p&gt;
+     *
+     * @param charValue The integer value of the character.
+     * @return The converted character.
+     * @throws CheckDigitException if integer character value. doesn't represent a numeric character.
+     */
+    protected String toCheckDigit(final int charValue) throws CheckDigitException {
+<span class="nc bnc" id="L169" title="All 2 branches missed.">        if (isAsciiDigit(charValue)) {</span>
+<span class="nc" id="L170">            return Integer.toString(charValue);</span>
+        }
+<span class="nc" id="L172">        throw new CheckDigitException(&quot;Invalid Check Digit Value =%d&quot;, charValue);</span>
+    }
+
+    /**
+     * Converts a character at a specified position to an integer value.
+     * &lt;p&gt;
+     * &lt;strong&gt;Note:&lt;/strong&gt; this implementation only handlers numeric values For non-numeric characters, override this method to provide
+     * character--&amp;gt;integer conversion.
+     * &lt;/p&gt;
+     *
+     * @param character The character to convert.
+     * @param leftPos   The position of the character in the code, counting from left to right (for identifying the position in the string).
+     * @param rightPos  The position of the character in the code, counting from right to left (not used here).
+     * @return The integer value of the character.
+     * @throws CheckDigitException if character is non-numeric.
+     */
+    protected int toInt(final char character, final int leftPos, final int rightPos) throws CheckDigitException {
+<span class="nc bnc" id="L189" title="All 2 branches missed.">        if (isAsciiDigit(character)) {</span>
+<span class="nc" id="L190">            return character - '0';</span>
+        }
+<span class="nc" id="L192">        throw new CheckDigitException(&quot;Invalid Character[%d,%d] = '%c'&quot;, leftPos, rightPos, character);</span>
+    }
+
+    /**
+     * Calculates the &lt;em&gt;weighted&lt;/em&gt; value of a character in the code at a specified position.
+     * &lt;p&gt;
+     * Some modulus routines weight the value of a character depending on its position in the code (for example, ISBN-10), while others use different weighting
+     * factors for odd/even positions (for example, EAN or Luhn). Implement the appropriate mechanism required by overriding this method.
+     * &lt;/p&gt;
+     *
+     * @param charValue The numeric value of the character.
+     * @param leftPos   The position of the character in the code, counting from left to right.
+     * @param rightPos  The position of the character in the code, counting from right to left.
+     * @return The weighted value of the character.
+     * @throws CheckDigitException if an error occurs calculating. the weighted value.
+     */
+    protected abstract int weightedValue(int charValue, int leftPos, int rightPos) throws CheckDigitException;
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

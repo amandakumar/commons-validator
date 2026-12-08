@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ISSNCheckDigit.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines.checkdigit</a> &gt; <span class="el_source">ISSNCheckDigit.java</span></div><h1>ISSNCheckDigit.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines.checkdigit;
+
+/**
+ * International Standard Serial Number (ISSN)
+ * is an eight-digit serial number used to
+ * uniquely identify a serial publication.
+ * &lt;pre&gt;
+ * The format is:
+ *
+ * ISSN dddd-dddC
+ * where:
+ * d = decimal digit (0-9)
+ * C = checksum (0-9 or X)
+ *
+ * The checksum is formed by adding the first 7 digits multiplied by
+ * the position in the entire number (counting from the right).
+ * For example, abcd-efg would be 8a + 7b + 6c + 5d + 4e +3f +2g.
+ * The check digit is modulus 11, where the value 10 is represented by 'X'
+ * For example:
+ * ISSN 0317-8471
+ * ISSN 1050-124X
+ * &lt;/pre&gt;
+ * &lt;p&gt;
+ * &lt;strong&gt;Note:&lt;/strong&gt; This class expects the input to be numeric only,
+ * with all formatting removed.
+ * For example:
+ * &lt;/p&gt;
+ * &lt;pre&gt;
+ * 03178471
+ * 1050124X
+ * &lt;/pre&gt;
+ *
+ * @since 1.5.0
+ */
+public final class ISSNCheckDigit extends ModulusCheckDigit {
+
+    private static final long serialVersionUID = 1L;
+
+    /** An ISSN is exactly eight characters: seven digits plus the check digit. */
+    private static final int ISSN_LEN = 8;
+
+    /**
+     * Singleton ISSN Check Digit instance.
+     */
+<span class="nc" id="L61">    public static final CheckDigit ISSN_CHECK_DIGIT = new ISSNCheckDigit();</span>
+
+    /**
+     * Creates the instance using a checkdigit modulus of 11.
+     */
+    public ISSNCheckDigit() {
+<span class="nc" id="L67">        super(MODULUS_11);</span>
+<span class="nc" id="L68">    }</span>
+
+    /**
+     * {@inheritDoc}
+     *
+     * &lt;p&gt;
+     * The {@code 9 - leftPos} weighting gives a ninth character a weight of zero, so an over-length code left the
+     * trailing characters unweighted and still passed the modulus test (for example every {@code 03178471} + digit
+     * validated). The length is checked here so only a genuine eight-character ISSN reaches the check digit test.
+     * &lt;/p&gt;
+     */
+    @Override
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L81" title="All 4 branches missed.">        return isLength(code, ISSN_LEN) &amp;&amp; super.isValid(code);</span>
+    }
+
+    @Override
+    protected String toCheckDigit(final int charValue) throws CheckDigitException {
+<span class="nc bnc" id="L86" title="All 2 branches missed.">        if (charValue == 10) { // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L87">            return &quot;X&quot;;</span>
+        }
+<span class="nc" id="L89">        return super.toCheckDigit(charValue);</span>
+    }
+
+    @Override
+    protected int toInt(final char character, final int leftPos, final int rightPos)
+            throws CheckDigitException {
+<span class="nc bnc" id="L95" title="All 4 branches missed.">        if (rightPos == 1 &amp;&amp; character == 'X') {</span>
+<span class="nc" id="L96">            return 10; // CHECKSTYLE IGNORE MagicNumber</span>
+        }
+<span class="nc" id="L98">        return super.toInt(character, leftPos, rightPos);</span>
+    }
+
+    @Override
+    protected int weightedValue(final int charValue, final int leftPos, final int rightPos) throws CheckDigitException {
+<span class="nc" id="L103">        return charValue * (9 - leftPos); // CHECKSTYLE IGNORE MagicNumber</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

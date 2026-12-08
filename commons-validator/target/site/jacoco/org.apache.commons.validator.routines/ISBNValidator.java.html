@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ISBNValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">ISBNValidator.java</span></div><h1>ISBNValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+import org.apache.commons.validator.routines.checkdigit.CheckDigitException;
+import org.apache.commons.validator.routines.checkdigit.EAN13CheckDigit;
+import org.apache.commons.validator.routines.checkdigit.ISBN10CheckDigit;
+
+/**
+ * &lt;strong&gt;ISBN-10&lt;/strong&gt; and &lt;strong&gt;ISBN-13&lt;/strong&gt; Code Validation.
+ * &lt;p&gt;
+ * This validator validates the code is either a valid ISBN-10
+ * (using a {@link CodeValidator} with the {@link ISBN10CheckDigit})
+ * or a valid ISBN-13 code (using a {@link CodeValidator} with
+ * the {@link EAN13CheckDigit} routine).
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * The {@code validate()} methods return the ISBN code with formatting
+ * characters removed if valid or {@code null} if invalid.
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * This validator also provides the facility to convert ISBN-10 codes to
+ * ISBN-13 if the {@code convert} property is {@code true}.
+ * &lt;/p&gt;
+ * &lt;p&gt;
+ * From 1st January 2007 the book industry will start to use a new 13 digit
+ * ISBN number (rather than this 10 digit ISBN number). ISBN-13 codes are
+ * &lt;a href=&quot;https://en.wikipedia.org/wiki/European_Article_Number&quot;&gt;EAN&lt;/a&gt;
+ * codes, for more information see:
+ * &lt;/p&gt;
+ *
+ * &lt;ul&gt;
+ *   &lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/ISBN&quot;&gt;Wikipedia - International
+ *       Standard Book Number (ISBN)&lt;/a&gt;.&lt;/li&gt;
+ *   &lt;li&gt;EAN - see
+ *       &lt;a href=&quot;https://en.wikipedia.org/wiki/European_Article_Number&quot;&gt;Wikipedia -
+ *       European Article Number&lt;/a&gt;.&lt;/li&gt;
+ *   &lt;li&gt;&lt;a href=&quot;https://www.isbn.org/standards/home/isbn/transition.asp&quot;&gt;ISBN-13
+ *       Transition details&lt;/a&gt;.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;
+ * ISBN-13s are either prefixed with 978 or 979. 978 prefixes are only assigned
+ * to the ISBN agency. 979 prefixes may be assigned to ISBNs or ISMNs
+ * (&lt;a href=&quot;https://www.ismn-international.org/&quot;&gt;International
+ * Standard Music Numbers&lt;/a&gt;).
+ * &lt;/p&gt;
+ * &lt;ul&gt;
+ *     &lt;li&gt;979-0 are assigned to the ISMN agency&lt;/li&gt;
+ *     &lt;li&gt;979-10, 979-11, 979-12 are assigned to the ISBN agency&lt;/li&gt;
+ * &lt;/ul&gt;
+ * &lt;p&gt;
+ * All other 979 prefixed EAN-13 numbers have not yet been assigned to an agency. The
+ * validator validates all 13-digit codes with 978 or 979 prefixes.
+ * &lt;/p&gt;
+ *
+ * @since 1.4
+ */
+public class ISBNValidator implements Serializable {
+
+    private static final int ISBN_10_LEN = 10;
+
+    private static final long serialVersionUID = 4319515687976420405L;
+
+    private static final String SEP = &quot;(?:\\-|\\s)&quot;;
+    private static final String GROUP = &quot;(\\d{1,5})&quot;;
+    private static final String PUBLISHER = &quot;(\\d{1,7})&quot;;
+    private static final String TITLE = &quot;(\\d{1,6})&quot;;
+
+    /**
+     * ISBN-10 consists of 4 groups of numbers separated by either dashes (-)
+     * or spaces.  The first group is 1-5 characters, second 1-7, third 1-6,
+     * and fourth is 1 digit or an X.
+     */
+    static final String ISBN10_REGEX = &quot;^(?:(\\d{9}[0-9X])|(?:&quot; + GROUP + SEP + PUBLISHER + SEP + TITLE + SEP + &quot;([0-9X])))$&quot;;
+
+    /**
+     * ISBN-13 consists of 5 groups of numbers separated by either dashes (-)
+     * or spaces.  The first group is 978 or 979, the second group is
+     * 1-5 characters, third 1-7, fourth 1-6, and fifth is 1 digit.
+     */
+    static final String ISBN13_REGEX = &quot;^(978|979)(?:(\\d{10})|(?:&quot; + SEP + GROUP + SEP + PUBLISHER + SEP + TITLE + SEP + &quot;([0-9])))$&quot;;
+
+    /** ISBN Code Validator (which converts ISBN-10 codes to ISBN-13 */
+<span class="nc" id="L102">    private static final ISBNValidator ISBN_VALIDATOR = new ISBNValidator();</span>
+
+    /** ISBN Code Validator (which converts ISBN-10 codes to ISBN-13 */
+<span class="nc" id="L105">    private static final ISBNValidator ISBN_VALIDATOR_NO_CONVERT = new ISBNValidator(false);</span>
+
+    /**
+     * Gets the singleton instance of the ISBN validator which
+     * converts ISBN-10 codes to ISBN-13.
+     *
+     * @return A singleton instance of the ISBN validator.
+     */
+    public static ISBNValidator getInstance() {
+<span class="nc" id="L114">        return ISBN_VALIDATOR;</span>
+    }
+
+    /**
+     * Gets the singleton instance of the ISBN validator specifying
+     * whether ISBN-10 codes should be converted to ISBN-13.
+     *
+     * @param convert {@code true} if valid ISBN-10 codes
+     * should be converted to ISBN-13 codes or {@code false}
+     * if valid ISBN-10 codes should be returned unchanged.
+     * @return A singleton instance of the ISBN validator.
+     */
+    public static ISBNValidator getInstance(final boolean convert) {
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        return convert ? ISBN_VALIDATOR : ISBN_VALIDATOR_NO_CONVERT;</span>
+    }
+
+    /** ISBN-10 Code Validator */
+<span class="nc" id="L131">    private final CodeValidator isbn10Validator = new CodeValidator(ISBN10_REGEX, 10, ISBN10CheckDigit.ISBN10_CHECK_DIGIT);</span>
+
+    /** ISBN-13 Code Validator */
+<span class="nc" id="L134">    private final CodeValidator isbn13Validator = new CodeValidator(ISBN13_REGEX, 13, EAN13CheckDigit.EAN13_CHECK_DIGIT);</span>
+
+    /**
+     * Whether validation converts an ISBN-10 codes to ISBN-13.
+     */
+    private final boolean convert;
+
+    /**
+     * Constructs an ISBN validator which converts ISBN-10 codes
+     * to ISBN-13.
+     */
+    public ISBNValidator() {
+<span class="nc" id="L146">        this(true);</span>
+<span class="nc" id="L147">    }</span>
+
+    /**
+     * Constructs an ISBN validator indicating whether
+     * ISBN-10 codes should be converted to ISBN-13.
+     *
+     * @param convert {@code true} if valid ISBN-10 codes
+     * should be converted to ISBN-13 codes or {@code false}
+     * if valid ISBN-10 codes should be returned unchanged.
+     */
+<span class="nc" id="L157">    public ISBNValidator(final boolean convert) {</span>
+<span class="nc" id="L158">        this.convert = convert;</span>
+<span class="nc" id="L159">    }</span>
+
+    /**
+     * Convert an ISBN-10 code to an ISBN-13 code.
+     * &lt;p&gt;
+     * This method requires a valid ISBN-10 with NO formatting
+     * characters.
+     * &lt;/p&gt;
+     *
+     * @param isbn10 The ISBN-10 code to convert
+     * @return A converted ISBN-13 code or {@code null}
+     * if the ISBN-10 code is not valid
+     */
+    public String convertToISBN13(final String isbn10) {
+
+<span class="nc bnc" id="L174" title="All 2 branches missed.">        if (isbn10 == null) {</span>
+<span class="nc" id="L175">            return null;</span>
+        }
+
+<span class="nc" id="L178">        final String input = isbn10.trim();</span>
+<span class="nc bnc" id="L179" title="All 2 branches missed.">        if (input.length() != ISBN_10_LEN) {</span>
+<span class="nc" id="L180">            throw new IllegalArgumentException(&quot;Invalid length &quot; + input.length() + &quot; for '&quot; + input + &quot;'&quot;);</span>
+        }
+<span class="nc bnc" id="L182" title="All 2 branches missed.">        if (!isbn10Validator.isValid(input)) {</span>
+<span class="nc" id="L183">            return null;</span>
+        }
+
+        // Calculate the new ISBN-13 code (drop the original checkdigit)
+<span class="nc" id="L187">        String isbn13 = &quot;978&quot; + input.substring(0, ISBN_10_LEN - 1);</span>
+        try {
+<span class="nc" id="L189">            final String checkDigit = isbn13Validator.getCheckDigit().calculate(isbn13);</span>
+<span class="nc" id="L190">            isbn13 += checkDigit;</span>
+<span class="nc" id="L191">            return isbn13;</span>
+<span class="nc" id="L192">        } catch (final CheckDigitException e) {</span>
+<span class="nc" id="L193">            throw new IllegalArgumentException(&quot;Check digit error for '&quot; + input + &quot;' - &quot; + e.getMessage());</span>
+        }
+
+    }
+
+    /**
+     * Check the code is either a valid ISBN-10 or ISBN-13 code.
+     *
+     * @param code The code to validate.
+     * @return {@code true} if a valid ISBN-10 or
+     * ISBN-13 code, otherwise {@code false}.
+     */
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L206" title="All 4 branches missed.">        return isValidISBN13(code) || isValidISBN10(code);</span>
+    }
+
+    /**
+     * Check the code is a valid ISBN-10 code.
+     *
+     * @param code The code to validate.
+     * @return {@code true} if a valid ISBN-10
+     * code, otherwise {@code false}.
+     */
+    public boolean isValidISBN10(final String code) {
+<span class="nc" id="L217">        return isbn10Validator.isValid(code);</span>
+    }
+
+    /**
+     * Check the code is a valid ISBN-13 code.
+     *
+     * @param code The code to validate.
+     * @return {@code true} if a valid ISBN-13
+     * code, otherwise {@code false}.
+     */
+    public boolean isValidISBN13(final String code) {
+<span class="nc" id="L228">        return isbn13Validator.isValid(code);</span>
+    }
+
+    /**
+     * Check the code is either a valid ISBN-10 or ISBN-13 code.
+     * &lt;p&gt;
+     * If valid, this method returns the ISBN code with
+     * formatting characters removed (such as space or hyphen).
+     * &lt;/p&gt;
+     * &lt;p&gt;
+     * Converts an ISBN-10 codes to ISBN-13 if
+     * {@code convertToISBN13} is {@code true}.
+     * &lt;/p&gt;
+     *
+     * @param code The code to validate.
+     * @return A valid ISBN code if valid, otherwise {@code null}.
+     */
+    public String validate(final String code) {
+<span class="nc" id="L246">        String result = validateISBN13(code);</span>
+<span class="nc bnc" id="L247" title="All 2 branches missed.">        if (result == null) {</span>
+<span class="nc" id="L248">            result = validateISBN10(code);</span>
+<span class="nc bnc" id="L249" title="All 4 branches missed.">            if (result != null &amp;&amp; convert) {</span>
+<span class="nc" id="L250">                result = convertToISBN13(result);</span>
+            }
+        }
+<span class="nc" id="L253">        return result;</span>
+    }
+
+    /**
+     * Check the code is a valid ISBN-10 code.
+     * &lt;p&gt;
+     * If valid, this method returns the ISBN-10 code with
+     * formatting characters removed (such as space or hyphen).
+     * &lt;/p&gt;
+     *
+     * @param code The code to validate.
+     * @return A valid ISBN-10 code if valid,
+     * otherwise {@code null}.
+     */
+    public String validateISBN10(final String code) {
+<span class="nc" id="L268">        return Objects.toString(isbn10Validator.validate(code), null);</span>
+    }
+
+    /**
+     * Check the code is a valid ISBN-13 code.
+     * &lt;p&gt;
+     * If valid, this method returns the ISBN-13 code with
+     * formatting characters removed (such as space or hyphen).
+     * &lt;/p&gt;
+     *
+     * @param code The code to validate.
+     * @return A valid ISBN-13 code if valid,
+     * otherwise {@code null}.
+     */
+    public String validateISBN13(final String code) {
+<span class="nc" id="L283">        return Objects.toString(isbn13Validator.validate(code), null);</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

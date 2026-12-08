@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AbstractCalendarValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">AbstractCalendarValidator.java</span></div><h1>AbstractCalendarValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.text.DateFormat;
+import java.text.DateFormatSymbols;
+import java.text.Format;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
+
+import org.apache.commons.validator.GenericValidator;
+
+/**
+ * Abstract class for Date/Time/Calendar validation.
+ *
+ * &lt;p&gt;This is a &lt;em&gt;base&lt;/em&gt; class for building Date / Time
+ *    Validators using format parsing.&lt;/p&gt;
+ *
+ * @since 1.3.0
+ */
+public abstract class AbstractCalendarValidator extends AbstractFormatValidator {
+
+    private static final long serialVersionUID = -1410008585975827379L;
+
+    /** Number of milliseconds in a week, beyond which two instants cannot share a week. */
+<span class="nc" id="L43">    private static final long MILLIS_PER_WEEK = TimeUnit.DAYS.toMillis(7);</span>
+
+    /**
+     * The date style to use for Locale validation.
+     */
+    private final int dateStyle;
+
+    /**
+     * The time style to use for Locale validation.
+     */
+    private final int timeStyle;
+
+    /**
+     * Constructs an instance with the specified &lt;em&gt;strict&lt;/em&gt;,
+     * &lt;em&gt;time&lt;/em&gt; and &lt;em&gt;date&lt;/em&gt; style parameters.
+     *
+     * @param strict {@code true} if strict
+     *        {@code Format} parsing should be used.
+     * @param dateStyle The date style to use for Locale validation.
+     * @param timeStyle The time style to use for Locale validation.
+     */
+    public AbstractCalendarValidator(final boolean strict, final int dateStyle, final int timeStyle) {
+<span class="nc" id="L65">        super(strict);</span>
+<span class="nc" id="L66">        this.dateStyle = dateStyle;</span>
+<span class="nc" id="L67">        this.timeStyle = timeStyle;</span>
+<span class="nc" id="L68">    }</span>
+
+    /**
+     * Compares the field from two calendars indicating whether the field for the
+     *    first calendar is equal to, less than or greater than the field from the
+     *    second calendar.
+     *
+     * @param value The Calendar value.
+     * @param compare The {@link Calendar} to check the value against.
+     * @param field The field to compare for the calendars.
+     * @return Zero if the first calendar's field is equal to the seconds, -1
+     *         if it is less than the seconds or +1 if it is greater than the seconds.
+     */
+    private int calculateCompareResult(final Calendar value, final Calendar compare, final int field) {
+<span class="nc" id="L82">        return Integer.compare(value.get(field), compare.get(field));</span>
+    }
+
+    /**
+     * Calculate the quarter for the specified Calendar.
+     *
+     * @param calendar The Calendar value.
+     * @param monthOfFirstQuarter The  month that the first quarter starts.
+     * @return The calculated quarter.
+     */
+    private int calculateQuarter(final Calendar calendar, final int monthOfFirstQuarter) {
+        // Add Year
+<span class="nc" id="L94">        int year = calendar.get(Calendar.YEAR);</span>
+
+<span class="nc" id="L96">        final int month = calendar.get(Calendar.MONTH) + 1;</span>
+<span class="nc bnc" id="L97" title="All 2 branches missed.">        final int relativeMonth = month &gt;= monthOfFirstQuarter</span>
+<span class="nc" id="L98">                          ? month - monthOfFirstQuarter</span>
+<span class="nc" id="L99">                          : month + 12 - monthOfFirstQuarter; // CHECKSTYLE IGNORE MagicNumber</span>
+<span class="nc" id="L100">        final int quarter = relativeMonth / 3 + 1; // CHECKSTYLE IGNORE MagicNumber</span>
+        // adjust the year if the quarter doesn't start in January
+<span class="nc bnc" id="L102" title="All 2 branches missed.">        if (month &lt; monthOfFirstQuarter) {</span>
+<span class="nc" id="L103">            --year;</span>
+        }
+<span class="nc" id="L105">        return year * 10 + quarter; // CHECKSTYLE IGNORE MagicNumber</span>
+    }
+
+    /**
+     * Compares a calendar value to another, indicating whether it is
+     *    equal, less than or more than at a specified level.
+     *
+     * @param value The Calendar value.
+     * @param compare The {@link Calendar} to check the value against.
+     * @param field The field &lt;em&gt;level&lt;/em&gt; to compare to - for example, specifying
+     *        {@code Calendar.MONTH} will compare the year and month
+     *        portions of the calendar.
+     * @return Zero if the first value is equal to the second, -1
+     *         if it is less than the second or +1 if it is greater than the second.
+     */
+    protected int compare(final Calendar value, final Calendar compare, final int field) {
+
+        int result;
+
+        // Week of Year and Week of Month numbers repeat across the boundaries they reset on, and a
+        // week can belong to a different calendar year or month than its number suggests (for
+        // example 31 December may fall in week 1 of the following year), so the week is compared by
+        // day distance and week number rather than by comparing the calendar year first.
+<span class="nc bnc" id="L128" title="All 4 branches missed.">        if (field == Calendar.WEEK_OF_YEAR || field == Calendar.WEEK_OF_MONTH) {</span>
+<span class="nc" id="L129">            return compareWeek(value, compare, field);</span>
+        }
+
+        // Compare Year
+<span class="nc" id="L133">        result = calculateCompareResult(value, compare, Calendar.YEAR);</span>
+<span class="nc bnc" id="L134" title="All 4 branches missed.">        if (result != 0 || field == Calendar.YEAR) {</span>
+<span class="nc" id="L135">            return result;</span>
+        }
+
+        // Compare Day of the Year
+<span class="nc bnc" id="L139" title="All 2 branches missed.">        if (field == Calendar.DAY_OF_YEAR) {</span>
+<span class="nc" id="L140">            return calculateCompareResult(value, compare, Calendar.DAY_OF_YEAR);</span>
+        }
+
+        // Compare Month
+<span class="nc" id="L144">        result = calculateCompareResult(value, compare, Calendar.MONTH);</span>
+<span class="nc bnc" id="L145" title="All 4 branches missed.">        if (result != 0 || field == Calendar.MONTH) {</span>
+<span class="nc" id="L146">            return result;</span>
+        }
+
+        // Compare Date
+<span class="nc" id="L150">        result = calculateCompareResult(value, compare, Calendar.DATE);</span>
+<span class="nc bnc" id="L151" title="All 8 branches missed.">        if (result != 0 || field == Calendar.DATE ||</span>
+                          field == Calendar.DAY_OF_WEEK ||
+                          field == Calendar.DAY_OF_WEEK_IN_MONTH) {
+<span class="nc" id="L154">            return result;</span>
+        }
+
+        // Compare Time fields
+<span class="nc" id="L158">        return compareTime(value, compare, field);</span>
+
+    }
+
+    /**
+     * Compares a calendar's quarter value to another, indicating whether it is
+     *    equal, less than or more than the specified quarter.
+     *
+     * @param value The Calendar value.
+     * @param compare The {@link Calendar} to check the value against.
+     * @param monthOfFirstQuarter The  month that the first quarter starts.
+     * @return Zero if the first quarter is equal to the second, -1
+     *         if it is less than the second or +1 if it is greater than the second.
+     */
+    protected int compareQuarters(final Calendar value, final Calendar compare, final int monthOfFirstQuarter) {
+<span class="nc" id="L173">        final int valueQuarter = calculateQuarter(value, monthOfFirstQuarter);</span>
+<span class="nc" id="L174">        final int compareQuarter = calculateQuarter(compare, monthOfFirstQuarter);</span>
+<span class="nc" id="L175">        return Integer.compare(valueQuarter, compareQuarter);</span>
+    }
+
+    /**
+     * Compares a calendar time value to another, indicating whether it is
+     *    equal, less than or more than at a specified level.
+     *
+     * @param value The Calendar value.
+     * @param compare The {@link Calendar} to check the value against.
+     * @param field The field &lt;em&gt;level&lt;/em&gt; to compare to - for example, specifying
+     *        {@code Calendar.MINUTE} will compare the hours and minutes
+     *        portions of the calendar.
+     * @return Zero if the first value is equal to the second, -1
+     *         if it is less than the second or +1 if it is greater than the second.
+     */
+    protected int compareTime(final Calendar value, final Calendar compare, final int field) {
+
+        int result;
+
+        // Compare Hour
+<span class="nc" id="L195">        result = calculateCompareResult(value, compare, Calendar.HOUR_OF_DAY);</span>
+<span class="nc bnc" id="L196" title="All 6 branches missed.">        if (result != 0 || field == Calendar.HOUR || field == Calendar.HOUR_OF_DAY) {</span>
+<span class="nc" id="L197">            return result;</span>
+        }
+
+        // Compare Minute
+<span class="nc" id="L201">        result = calculateCompareResult(value, compare, Calendar.MINUTE);</span>
+<span class="nc bnc" id="L202" title="All 4 branches missed.">        if (result != 0 || field == Calendar.MINUTE) {</span>
+<span class="nc" id="L203">            return result;</span>
+        }
+
+        // Compare Second
+<span class="nc" id="L207">        result = calculateCompareResult(value, compare, Calendar.SECOND);</span>
+<span class="nc bnc" id="L208" title="All 4 branches missed.">        if (result != 0 || field == Calendar.SECOND) {</span>
+<span class="nc" id="L209">            return result;</span>
+        }
+
+        // Compare Milliseconds
+<span class="nc bnc" id="L213" title="All 2 branches missed.">        if (field == Calendar.MILLISECOND) {</span>
+<span class="nc" id="L214">            return calculateCompareResult(value, compare, Calendar.MILLISECOND);</span>
+        }
+
+<span class="nc" id="L217">        throw new IllegalArgumentException(&quot;Invalid field: &quot; + field);</span>
+
+    }
+
+    /**
+     * Compares the week two calendars fall in, ordering by the actual week rather than by the
+     * {@code WEEK_OF_YEAR} or {@code WEEK_OF_MONTH} number alone. Those numbers repeat across the
+     * boundaries they reset on (for example 31 December may be week 1 of the following year, and
+     * the first week of a month can hold days carried over from the previous month), so the gap
+     * between the two instants is checked first: dates a week or more apart are always in different
+     * weeks, and nearer dates share a week only when the week number also matches.
+     *
+     * @param value The Calendar value.
+     * @param compare The {@link Calendar} to check the value against.
+     * @param field {@code Calendar.WEEK_OF_YEAR} or {@code Calendar.WEEK_OF_MONTH}.
+     * @return Zero if both calendars are in the same week, -1 or +1 otherwise.
+     */
+    private int compareWeek(final Calendar value, final Calendar compare, final int field) {
+<span class="nc" id="L235">        final long millis = value.getTimeInMillis() - compare.getTimeInMillis();</span>
+<span class="nc bnc" id="L236" title="All 4 branches missed.">        if (Math.abs(millis) &gt;= MILLIS_PER_WEEK || calculateCompareResult(value, compare, field) != 0) {</span>
+<span class="nc" id="L237">            return Long.signum(millis);</span>
+        }
+<span class="nc" id="L239">        return 0;</span>
+    }
+
+    /**
+     * Format a value with the specified {@code DateFormat}.
+     *
+     * @param value The value to be formatted.
+     * @param formatter The Format to use.
+     * @return The formatted value.
+     */
+    @Override
+    protected String format(Object value, final Format formatter) {
+<span class="nc bnc" id="L251" title="All 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L252">            return null;</span>
+        }
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        if (value instanceof Calendar) {</span>
+<span class="nc" id="L255">            value = ((Calendar) value).getTime();</span>
+        }
+<span class="nc" id="L257">        return formatter.format(value);</span>
+    }
+
+    /**
+     * Format an object into a {@link String} using
+     * the specified Locale.
+     *
+     * @param value The value validation is being performed on.
+     * @param locale The locale to use for the Format.
+     * @param timeZone The Time Zone used to format the date,
+     *  system default if null unless value is a {@link Calendar}.
+     * @return The value formatted as a {@link String}.
+     */
+    public String format(final Object value, final Locale locale, final TimeZone timeZone) {
+<span class="nc" id="L271">        return format(value, (String) null, locale, timeZone);</span>
+    }
+
+    /**
+     * Format an object using the specified pattern and/or
+     *    {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to format the value.
+     * @param locale The locale to use for the Format.
+     * @return The value formatted as a {@link String}.
+     */
+    @Override
+    public String format(final Object value, final String pattern, final Locale locale) {
+<span class="nc" id="L285">        return format(value, pattern, locale, (TimeZone) null);</span>
+    }
+
+    /**
+     * Format an object using the specified pattern and/or
+     *    {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to format the value.
+     * @param locale The locale to use for the Format.
+     * @param timeZone The Time Zone used to format the date,
+     *  system default if null unless value is a {@link Calendar}.
+     * @return The value formatted as a {@link String}.
+     */
+    public String format(final Object value, final String pattern, final Locale locale, final TimeZone timeZone) {
+<span class="nc" id="L300">        final DateFormat formatter = (DateFormat) getFormat(pattern, locale);</span>
+<span class="nc bnc" id="L301" title="All 2 branches missed.">        if (timeZone != null) {</span>
+<span class="nc" id="L302">            formatter.setTimeZone(timeZone);</span>
+<span class="nc bnc" id="L303" title="All 2 branches missed.">        } else if (value instanceof Calendar) {</span>
+<span class="nc" id="L304">            formatter.setTimeZone(((Calendar) value).getTimeZone());</span>
+        }
+<span class="nc" id="L306">        return format(value, formatter);</span>
+    }
+
+    /**
+     * Format an object into a {@link String} using
+     * the specified pattern.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to format the value.
+     * @param timeZone The Time Zone used to format the date,
+     *  system default if null unless value is a {@link Calendar}.
+     * @return The value formatted as a {@link String}.
+     */
+    public String format(final Object value, final String pattern, final TimeZone timeZone) {
+<span class="nc" id="L320">        return format(value, pattern, (Locale) null, timeZone);</span>
+    }
+
+    /**
+     * Format an object into a {@link String} using
+     * the default Locale.
+     *
+     * @param value The value validation is being performed on.
+     * @param timeZone The Time Zone used to format the date,
+     *  system default if null unless value is a {@link Calendar}.
+     * @return The value formatted as a {@link String}.
+     */
+    public String format(final Object value, final TimeZone timeZone) {
+<span class="nc" id="L333">        return format(value, (String) null, (Locale) null, timeZone);</span>
+    }
+
+    /**
+     * Returns a {@code DateFormat} for the specified Locale.
+     *
+     * @param locale The locale a {@code DateFormat} is required for,
+     *        system default if null.
+     * @return The {@code DateFormat} to created.
+     */
+    protected Format getFormat(final Locale locale) {
+        final DateFormat formatter;
+<span class="nc bnc" id="L345" title="All 4 branches missed.">        if (dateStyle &gt;= 0 &amp;&amp; timeStyle &gt;= 0) {</span>
+<span class="nc bnc" id="L346" title="All 2 branches missed.">            if (locale == null) {</span>
+<span class="nc" id="L347">                formatter = DateFormat.getDateTimeInstance(dateStyle, timeStyle);</span>
+            } else {
+<span class="nc" id="L349">                formatter = DateFormat.getDateTimeInstance(dateStyle, timeStyle, locale);</span>
+            }
+<span class="nc bnc" id="L351" title="All 2 branches missed.">        } else if (timeStyle &gt;= 0) {</span>
+<span class="nc bnc" id="L352" title="All 2 branches missed.">            if (locale == null) {</span>
+<span class="nc" id="L353">                formatter = DateFormat.getTimeInstance(timeStyle);</span>
+            } else {
+<span class="nc" id="L355">                formatter = DateFormat.getTimeInstance(timeStyle, locale);</span>
+            }
+        } else {
+<span class="nc bnc" id="L358" title="All 2 branches missed.">            final int useDateStyle = dateStyle &gt;= 0 ? dateStyle : DateFormat.SHORT;</span>
+<span class="nc bnc" id="L359" title="All 2 branches missed.">            if (locale == null) {</span>
+<span class="nc" id="L360">                formatter = DateFormat.getDateInstance(useDateStyle);</span>
+            } else {
+<span class="nc" id="L362">                formatter = DateFormat.getDateInstance(useDateStyle, locale);</span>
+            }
+        }
+<span class="nc" id="L365">        formatter.setLenient(false);</span>
+<span class="nc" id="L366">        return formatter;</span>
+    }
+
+    /**
+     * Returns a {@code DateFormat} for the specified &lt;em&gt;pattern&lt;/em&gt;
+     *    and/or {@link Locale}.
+     *
+     * @param pattern The pattern used to validate the value against or
+     *        {@code null} to use the default for the {@link Locale}.
+     * @param locale The locale to use for the currency format, system default if null.
+     * @return The {@code DateFormat} to created.
+     */
+    @Override
+    protected Format getFormat(final String pattern, final Locale locale) {
+        final DateFormat formatter;
+<span class="nc bnc" id="L381" title="All 2 branches missed.">        final boolean usePattern = !GenericValidator.isBlankOrNull(pattern);</span>
+<span class="nc bnc" id="L382" title="All 2 branches missed.">        if (!usePattern) {</span>
+<span class="nc" id="L383">            formatter = (DateFormat) getFormat(locale);</span>
+<span class="nc bnc" id="L384" title="All 2 branches missed.">        } else if (locale == null) {</span>
+<span class="nc" id="L385">            formatter = new SimpleDateFormat(pattern);</span>
+        } else {
+<span class="nc" id="L387">            final DateFormatSymbols symbols = new DateFormatSymbols(locale);</span>
+<span class="nc" id="L388">            formatter = new SimpleDateFormat(pattern, symbols);</span>
+        }
+<span class="nc" id="L390">        formatter.setLenient(false);</span>
+<span class="nc" id="L391">        return formatter;</span>
+    }
+
+    /**
+     * Validate using the specified {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to format the value.
+     * @param locale The locale to use for the Format, defaults to the default
+     * @return {@code true} if the value is valid.
+     */
+    @Override
+    public boolean isValid(final String value, final String pattern, final Locale locale) {
+<span class="nc bnc" id="L404" title="All 2 branches missed.">        return parse(value, pattern, locale, (TimeZone) null) != null;</span>
+    }
+
+    /**
+     * Checks if the value is valid against a specified pattern.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against, or the
+     *        default for the {@link Locale} if {@code null}.
+     * @param locale The locale to use for the date format, system default if null.
+     * @param timeZone The Time Zone used to parse the date, system default if null.
+     * @return The parsed value if valid or {@code null} if invalid.
+     */
+    protected Object parse(String value, final String pattern, final Locale locale, final TimeZone timeZone) {
+<span class="nc bnc" id="L418" title="All 2 branches missed.">        value = value == null ? null : value.trim();</span>
+<span class="nc" id="L419">        final String value1 = value;</span>
+<span class="nc bnc" id="L420" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(value1)) {</span>
+<span class="nc" id="L421">            return null;</span>
+        }
+<span class="nc" id="L423">        final DateFormat formatter = (DateFormat) getFormat(pattern, locale);</span>
+<span class="nc bnc" id="L424" title="All 2 branches missed.">        if (timeZone != null) {</span>
+<span class="nc" id="L425">            formatter.setTimeZone(timeZone);</span>
+        }
+<span class="nc" id="L427">        return parse(value, formatter);</span>
+
+    }
+
+    /**
+     * rocess the parsed value, performing any further validation
+     *    and type conversion required.
+     *
+     * @param value The parsed object created.
+     * @param formatter The Format used to parse the value with.
+     * @return The parsed value converted to the appropriate type
+     *         if valid or {@code null} if invalid.
+     */
+    @Override
+    protected abstract Object processParsedValue(Object value, Format formatter);
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,642 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ValidatorResources.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">ValidatorResources.java</span></div><h1>ValidatorResources.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.Serializable;
+import java.net.URL;
+import java.util.Collections;
+import java.util.Locale;
+import java.util.Map;
+
+import org.apache.commons.collections.FastHashMap; // DEPRECATED
+import org.apache.commons.digester.Digester;
+import org.apache.commons.digester.Rule;
+import org.apache.commons.digester.xmlrules.DigesterLoader;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
+
+/**
+ * General purpose class for storing {@code FormSet} objects based
+ * on their associated {@link Locale}.  Instances of this class are usually
+ * configured through a validation.xml file that is parsed in a constructor.
+ *
+ * &lt;p&gt;&lt;strong&gt;Note&lt;/strong&gt; - Classes that extend this class
+ * must be Serializable so that instances may be used in distributable
+ * application server environments.&lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * The use of FastHashMap is deprecated and will be replaced in a future
+ * release.
+ * &lt;/p&gt;
+ */
+//TODO mutable non-private fields
+public class ValidatorResources implements Serializable {
+
+    private static final long serialVersionUID = -8203745881446239554L;
+
+    /** Name of the digester validator rules file */
+    private static final String VALIDATOR_RULES = &quot;digester-rules.xml&quot;;
+
+    /**
+     * The set of public identifiers, and corresponding resource names, for
+     * the versions of the configuration file DTDs that we know about.  There
+     * &lt;strong&gt;MUST&lt;/strong&gt; be an even number of Strings in this list!
+     */
+<span class="nc" id="L63">    private static final String[] REGISTRATIONS = {</span>
+        &quot;-//Apache Software Foundation//DTD Commons Validator Rules Configuration 1.0//EN&quot;,
+        &quot;/org/apache/commons/validator/resources/validator_1_0.dtd&quot;,
+        &quot;-//Apache Software Foundation//DTD Commons Validator Rules Configuration 1.0.1//EN&quot;,
+        &quot;/org/apache/commons/validator/resources/validator_1_0_1.dtd&quot;,
+        &quot;-//Apache Software Foundation//DTD Commons Validator Rules Configuration 1.1//EN&quot;,
+        &quot;/org/apache/commons/validator/resources/validator_1_1.dtd&quot;,
+        &quot;-//Apache Software Foundation//DTD Commons Validator Rules Configuration 1.1.3//EN&quot;,
+        &quot;/org/apache/commons/validator/resources/validator_1_1_3.dtd&quot;,
+        &quot;-//Apache Software Foundation//DTD Commons Validator Rules Configuration 1.2.0//EN&quot;,
+        &quot;/org/apache/commons/validator/resources/validator_1_2_0.dtd&quot;,
+        &quot;-//Apache Software Foundation//DTD Commons Validator Rules Configuration 1.3.0//EN&quot;,
+        &quot;/org/apache/commons/validator/resources/validator_1_3_0.dtd&quot;,
+        &quot;-//Apache Software Foundation//DTD Commons Validator Rules Configuration 1.4.0//EN&quot;,
+        &quot;/org/apache/commons/validator/resources/validator_1_4_0.dtd&quot;
+    };
+
+    /**
+     * The default locale on our server.
+     */
+    @Deprecated // ought to be final, but is not used, so could be dropped
+<span class="nc" id="L84">    protected static Locale defaultLocale = Locale.getDefault(); // NOPMD not used</span>
+
+    private static final String ARGS_PATTERN
+               = &quot;form-validation/formset/form/field/arg&quot;;
+
+<span class="nc" id="L89">    private transient Log log = LogFactory.getLog(ValidatorResources.class);</span>
+
+    /**
+     * {@link Map} of {@code FormSet}s stored under
+     * a {@link Locale} key (expressed as a String).
+     *
+     * @deprecated Subclasses should use getFormSets() instead.
+     */
+<span class="nc" id="L97">    @Deprecated</span>
+    protected FastHashMap hFormSets = new FastHashMap(); // &lt;String, FormSet&gt;
+
+    /**
+     * {@link Map} of global constant values with
+     * the name of the constant as the key.
+     *
+     * @deprecated Subclasses should use getConstants() instead.
+     */
+<span class="nc" id="L106">    @Deprecated</span>
+    protected FastHashMap hConstants = new FastHashMap(); // &lt;String, String&gt;
+
+    /**
+     * {@link Map} of {@code ValidatorAction}s with
+     * the name of the {@code ValidatorAction} as the key.
+     *
+     * @deprecated Subclasses should use getActions() instead.
+     */
+<span class="nc" id="L115">    @Deprecated</span>
+    protected FastHashMap hActions = new FastHashMap(); // &lt;String, ValidatorAction&gt;
+
+    /**
+     * This is the default {@code FormSet} (without locale). (We probably don't need
+     * the defaultLocale anymore.)
+     */
+    protected FormSet defaultFormSet;
+
+    /**
+     * Create an empty ValidatorResources object.
+     */
+<span class="nc" id="L127">    public ValidatorResources() {</span>
+<span class="nc" id="L128">    }</span>
+
+    /**
+     * Create a ValidatorResources object from an InputStream.
+     *
+     * @param in InputStream to a validation.xml configuration file.  It's the client's
+     * responsibility to close this stream.
+     * @throws SAXException Thrown if the validation XML files are not valid or well-formed.
+     * @throws IOException Thrown if an I/O error occurs processing the XML files
+     * @since 1.1
+     */
+    public ValidatorResources(final InputStream in) throws IOException, SAXException {
+<span class="nc" id="L140">        this(new InputStream[]{in});</span>
+<span class="nc" id="L141">    }</span>
+
+    /**
+     * Create a ValidatorResources object from an InputStream.
+     *
+     * @param streams An array of InputStreams to several validation.xml
+     * configuration files that will be read in order and merged into this object.
+     * It's the client's responsibility to close these streams.
+     * @throws SAXException Thrown if the validation XML files are not valid or well-formed.
+     * @throws IOException Thrown if an I/O error occurs processing the XML files
+     * @since 1.1
+     */
+    public ValidatorResources(final InputStream[] streams)
+<span class="nc" id="L154">            throws IOException, SAXException {</span>
+
+<span class="nc" id="L156">        final Digester digester = initDigester();</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        for (int i = 0; i &lt; streams.length; i++) {</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">            if (streams[i] == null) {</span>
+<span class="nc" id="L159">                throw new IllegalArgumentException(&quot;Stream[&quot; + i + &quot;] is null&quot;);</span>
+            }
+<span class="nc" id="L161">            digester.push(this);</span>
+<span class="nc" id="L162">            digester.parse(streams[i]);</span>
+        }
+
+<span class="nc" id="L165">        process();</span>
+<span class="nc" id="L166">    }</span>
+
+    /**
+     * Create a ValidatorResources object from an uri
+     *
+     * @param uri The location of a validation.xml configuration file.
+     * @throws SAXException Thrown if the validation XML files are not valid or well-formed.
+     * @throws IOException Thrown if an I/O error occurs processing the XML files
+     * @since 1.2
+     */
+    public ValidatorResources(final String uri) throws IOException, SAXException {
+<span class="nc" id="L177">        this(new String[] { uri });</span>
+<span class="nc" id="L178">    }</span>
+
+    /**
+     * Create a ValidatorResources object from several uris
+     *
+     * @param uris An array of uris to several validation.xml
+     * configuration files that will be read in order and merged into this object.
+     * @throws SAXException Thrown if the validation XML files are not valid or well-formed.
+     * @throws IOException Thrown if an I/O error occurs processing the XML files
+     * @since 1.2
+     */
+    public ValidatorResources(final String... uris)
+<span class="nc" id="L190">            throws IOException, SAXException {</span>
+
+<span class="nc" id="L192">        final Digester digester = initDigester();</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">        for (final String element : uris) {</span>
+<span class="nc" id="L194">            digester.push(this);</span>
+<span class="nc" id="L195">            digester.parse(element);</span>
+        }
+
+<span class="nc" id="L198">        process();</span>
+<span class="nc" id="L199">    }</span>
+
+    /**
+     * Create a ValidatorResources object from a URL.
+     *
+     * @param url The URL for the validation.xml
+     * configuration file that will be read into this object.
+     * @throws SAXException Thrown if the validation XML file are not valid or well-formed.
+     * @throws IOException Thrown if an I/O error occurs processing the XML files
+     * @since 1.3.1
+     */
+    public ValidatorResources(final URL url)
+            throws IOException, SAXException {
+<span class="nc" id="L212">        this(new URL[]{url});</span>
+<span class="nc" id="L213">    }</span>
+
+    /**
+     * Create a ValidatorResources object from several URL.
+     *
+     * @param urls An array of URL to several validation.xml
+     * configuration files that will be read in order and merged into this object.
+     * @throws SAXException Thrown if the validation XML files are not valid or well-formed.
+     * @throws IOException Thrown if an I/O error occurs processing the XML files
+     * @since 1.3.1
+     */
+    public ValidatorResources(final URL[] urls)
+<span class="nc" id="L225">            throws IOException, SAXException {</span>
+
+<span class="nc" id="L227">        final Digester digester = initDigester();</span>
+<span class="nc bnc" id="L228" title="All 2 branches missed.">        for (final URL url : urls) {</span>
+<span class="nc" id="L229">            digester.push(this);</span>
+<span class="nc" id="L230">            digester.parse(url);</span>
+        }
+
+<span class="nc" id="L233">        process();</span>
+<span class="nc" id="L234">    }</span>
+
+    /**
+     * Add a global constant to the resource.
+     *
+     * @param name The constant name.
+     * @param value The constant value.
+     */
+    public void addConstant(final String name, final String value) {
+<span class="nc bnc" id="L243" title="All 2 branches missed.">        if (getLog().isDebugEnabled()) {</span>
+<span class="nc" id="L244">            getLog().debug(&quot;Adding Global Constant: &quot; + name + &quot;,&quot; + value);</span>
+        }
+
+<span class="nc" id="L247">        hConstants.put(name, value);</span>
+<span class="nc" id="L248">    }</span>
+
+    /**
+     * Add a {@code FormSet} to this {@code ValidatorResources}
+     * object.  It will be associated with the {@link Locale} of the
+     * {@code FormSet}.
+     *
+     * @param fs The form set to add.
+     * @since 1.1
+     */
+    public void addFormSet(final FormSet fs) {
+<span class="nc" id="L259">        final String key = buildKey(fs);</span>
+<span class="nc bnc" id="L260" title="All 2 branches missed.">        if (key.isEmpty()) { // there can only be one default formset</span>
+<span class="nc bnc" id="L261" title="All 4 branches missed.">            if (getLog().isWarnEnabled() &amp;&amp; defaultFormSet != null) {</span>
+                // warn the user he might not get the expected results
+<span class="nc" id="L263">                getLog().warn(&quot;Overriding default FormSet definition.&quot;);</span>
+            }
+<span class="nc" id="L265">            defaultFormSet = fs;</span>
+        } else {
+<span class="nc" id="L267">            final FormSet formset = getFormSets().get(key);</span>
+<span class="nc bnc" id="L268" title="All 2 branches missed.">            if (formset == null) { // it hasn't been included yet</span>
+<span class="nc bnc" id="L269" title="All 2 branches missed.">                if (getLog().isDebugEnabled()) {</span>
+<span class="nc" id="L270">                    getLog().debug(&quot;Adding FormSet '&quot; + fs + &quot;'.&quot;);</span>
+                }
+<span class="nc bnc" id="L272" title="All 2 branches missed.">            } else if (getLog().isWarnEnabled()) { // warn the user he might not</span>
+                                                   // get the expected results
+<span class="nc" id="L274">                getLog().warn(&quot;Overriding FormSet definition. Duplicate for locale: &quot; + key);</span>
+            }
+<span class="nc" id="L276">            getFormSets().put(key, fs);</span>
+        }
+<span class="nc" id="L278">    }</span>
+
+    /**
+     * Create a {@code Rule} to handle {@code arg0-arg3}
+     * elements. This will allow validation.xml files that use the
+     * versions of the DTD prior to Validator 1.2.0 to continue
+     * working.
+     */
+    private void addOldArgRules(final Digester digester) {
+        // Create a new rule to process args elements
+<span class="nc" id="L288">        final Rule rule = new Rule() {</span>
+            @Override
+            public void begin(final String namespace, final String name, final Attributes attributes) {
+                // Create the Arg
+<span class="nc" id="L292">                final Arg arg = new Arg();</span>
+<span class="nc" id="L293">                arg.setKey(attributes.getValue(&quot;key&quot;));</span>
+<span class="nc" id="L294">                arg.setName(attributes.getValue(&quot;name&quot;));</span>
+<span class="nc bnc" id="L295" title="All 2 branches missed.">                if (&quot;false&quot;.equalsIgnoreCase(attributes.getValue(&quot;resource&quot;))) {</span>
+<span class="nc" id="L296">                    arg.setResource(false);</span>
+                }
+                try {
+<span class="nc" id="L299">                    final int length = &quot;arg&quot;.length(); // skip the arg prefix</span>
+<span class="nc" id="L300">                    arg.setPosition(Integer.parseInt(name.substring(length)));</span>
+<span class="nc" id="L301">                } catch (final Exception ex) {</span>
+<span class="nc" id="L302">                    getLog().error(&quot;Error parsing Arg position: &quot; + name + &quot; &quot; + arg + &quot; &quot; + ex);</span>
+<span class="nc" id="L303">                }</span>
+
+                // Add the arg to the parent field
+<span class="nc" id="L306">                ((Field) getDigester().peek(0)).addArg(arg);</span>
+<span class="nc" id="L307">            }</span>
+        };
+
+        // Add the rule for each of the arg elements
+<span class="nc" id="L311">        digester.addRule(ARGS_PATTERN + &quot;0&quot;, rule);</span>
+<span class="nc" id="L312">        digester.addRule(ARGS_PATTERN + &quot;1&quot;, rule);</span>
+<span class="nc" id="L313">        digester.addRule(ARGS_PATTERN + &quot;2&quot;, rule);</span>
+<span class="nc" id="L314">        digester.addRule(ARGS_PATTERN + &quot;3&quot;, rule);</span>
+
+<span class="nc" id="L316">    }</span>
+
+    /**
+     * Add a {@code ValidatorAction} to the resource.  It also creates an
+     * instance of the class based on the {@code ValidatorAction}s
+     * class name and retrieves the {@code Method} instance and sets them
+     * in the {@code ValidatorAction}.
+     *
+     * @param va The validator action.
+     */
+    public void addValidatorAction(final ValidatorAction va) {
+<span class="nc" id="L327">        va.init();</span>
+
+<span class="nc" id="L329">        getActions().put(va.getName(), va);</span>
+
+<span class="nc bnc" id="L331" title="All 2 branches missed.">        if (getLog().isDebugEnabled()) {</span>
+<span class="nc" id="L332">            getLog().debug(&quot;Add ValidatorAction: &quot; + va.getName() + &quot;,&quot; + va.getClassname());</span>
+        }
+<span class="nc" id="L334">    }</span>
+
+    /**
+     * Builds a key to store the {@code FormSet} under based on its
+     * language, country, and variant values.
+     *
+     * @param fs The Form Set.
+     * @return generated key for a formset.
+     */
+    protected String buildKey(final FormSet fs) {
+<span class="nc" id="L344">        return</span>
+<span class="nc" id="L345">                buildLocale(fs.getLanguage(), fs.getCountry(), fs.getVariant());</span>
+    }
+
+    /**
+     * Assembles a Locale code from the given parts.
+     */
+    private String buildLocale(final String lang, final String country, final String variant) {
+<span class="nc bnc" id="L352" title="All 4 branches missed.">        final StringBuilder key = new StringBuilder().append(lang != null &amp;&amp; !lang.isEmpty() ? lang : &quot;&quot;);</span>
+<span class="nc bnc" id="L353" title="All 4 branches missed.">        key.append(country != null &amp;&amp; !country.isEmpty() ? &quot;_&quot; + country : &quot;&quot;);</span>
+<span class="nc bnc" id="L354" title="All 4 branches missed.">        key.append(variant != null &amp;&amp; !variant.isEmpty() ? &quot;_&quot; + variant : &quot;&quot;);</span>
+<span class="nc" id="L355">        return key.toString();</span>
+    }
+
+    /**
+     * Returns a Map of String ValidatorAction names to their ValidatorAction.
+     *
+     * @return Map of Validator Actions
+     * @since 1.2.0
+     */
+    @SuppressWarnings(&quot;unchecked&quot;) // FastHashMap is not generic
+    protected Map&lt;String, ValidatorAction&gt; getActions() {
+<span class="nc" id="L366">        return hActions;</span>
+    }
+
+    /**
+     * Returns a Map of String constant names to their String values.
+     *
+     * @return Map of Constants
+     * @since 1.2.0
+     */
+    @SuppressWarnings(&quot;unchecked&quot;) // FastHashMap is not generic
+    protected Map&lt;String, String&gt; getConstants() {
+<span class="nc" id="L377">        return hConstants;</span>
+    }
+
+    /**
+     * Gets a {@code Form} based on the name of the form and the
+     * {@link Locale} that most closely matches the {@link Locale}
+     * passed in. The order of {@link Locale} matching is:
+     * &lt;ol&gt;
+     *    &lt;li&gt;language + country + variant&lt;/li&gt;
+     *    &lt;li&gt;language + country&lt;/li&gt;
+     *    &lt;li&gt;language&lt;/li&gt;
+     *    &lt;li&gt;default locale&lt;/li&gt;
+     * &lt;/ol&gt;
+     *
+     * @param locale The Locale.
+     * @param formKey The key for the Form.
+     * @return The validator Form.
+     * @since 1.1
+     */
+    public Form getForm(final Locale locale, final String formKey) {
+<span class="nc" id="L397">        return this.getForm(locale.getLanguage(), locale.getCountry(), locale</span>
+<span class="nc" id="L398">                .getVariant(), formKey);</span>
+    }
+
+    /**
+     * Gets a {@code Form} based on the name of the form and the
+     * {@link Locale} that most closely matches the {@link Locale}
+     * passed in. The order of {@link Locale} matching is:
+     * &lt;ol&gt;
+     *    &lt;li&gt;language + country + variant&lt;/li&gt;
+     *    &lt;li&gt;language + country&lt;/li&gt;
+     *    &lt;li&gt;language&lt;/li&gt;
+     *    &lt;li&gt;default locale&lt;/li&gt;
+     * &lt;/ol&gt;
+     *
+     * @param language The locale's language.
+     * @param country The locale's country.
+     * @param variant The locale's language variant.
+     * @param formKey The key for the Form.
+     * @return The validator Form.
+     * @since 1.1
+     */
+    public Form getForm(final String language, final String country, final String variant, final String formKey) {
+
+<span class="nc" id="L421">        Form form = null;</span>
+
+        // Try language/country/variant
+<span class="nc" id="L424">        String key = buildLocale(language, country, variant);</span>
+<span class="nc bnc" id="L425" title="All 2 branches missed.">        if (!key.isEmpty()) {</span>
+<span class="nc" id="L426">            final FormSet formSet = getFormSets().get(key);</span>
+<span class="nc bnc" id="L427" title="All 2 branches missed.">            if (formSet != null) {</span>
+<span class="nc" id="L428">                form = formSet.getForm(formKey);</span>
+            }
+        }
+<span class="nc" id="L431">        final String localeKey = key;</span>
+
+        // Try language/country
+<span class="nc bnc" id="L434" title="All 2 branches missed.">        if (form == null) {</span>
+<span class="nc" id="L435">            key = buildLocale(language, country, null);</span>
+<span class="nc bnc" id="L436" title="All 2 branches missed.">            if (!key.isEmpty()) {</span>
+<span class="nc" id="L437">                final FormSet formSet = getFormSets().get(key);</span>
+<span class="nc bnc" id="L438" title="All 2 branches missed.">                if (formSet != null) {</span>
+<span class="nc" id="L439">                    form = formSet.getForm(formKey);</span>
+                }
+            }
+        }
+
+        // Try language
+<span class="nc bnc" id="L445" title="All 2 branches missed.">        if (form == null) {</span>
+<span class="nc" id="L446">            key = buildLocale(language, null, null);</span>
+<span class="nc bnc" id="L447" title="All 2 branches missed.">            if (!key.isEmpty()) {</span>
+<span class="nc" id="L448">                final FormSet formSet = getFormSets().get(key);</span>
+<span class="nc bnc" id="L449" title="All 2 branches missed.">                if (formSet != null) {</span>
+<span class="nc" id="L450">                    form = formSet.getForm(formKey);</span>
+                }
+            }
+        }
+
+        // Try default formset
+<span class="nc bnc" id="L456" title="All 2 branches missed.">        if (form == null) {</span>
+<span class="nc" id="L457">            form = defaultFormSet.getForm(formKey);</span>
+<span class="nc" id="L458">            key = &quot;default&quot;;</span>
+        }
+
+<span class="nc bnc" id="L461" title="All 2 branches missed.">        if (form == null) {</span>
+<span class="nc bnc" id="L462" title="All 2 branches missed.">            if (getLog().isWarnEnabled()) {</span>
+<span class="nc" id="L463">                getLog().warn(&quot;Form '&quot; + formKey + &quot;' not found for locale '&quot; + localeKey + &quot;'&quot;);</span>
+            }
+<span class="nc bnc" id="L465" title="All 2 branches missed.">        } else if (getLog().isDebugEnabled()) {</span>
+<span class="nc" id="L466">            getLog().debug(&quot;Form '&quot; + formKey + &quot;' found in formset '&quot; + key + &quot;' for locale '&quot; + localeKey + &quot;'&quot;);</span>
+        }
+
+<span class="nc" id="L469">        return form;</span>
+
+    }
+
+    /**
+     * Gets a {@code FormSet} based on the language, country
+     *    and variant.
+     *
+     * @param language The locale's language.
+     * @param country The locale's country.
+     * @param variant The locale's language variant.
+     * @return The FormSet for a locale.
+     * @since 1.2
+     */
+    FormSet getFormSet(final String language, final String country, final String variant) {
+<span class="nc" id="L484">        final String key = buildLocale(language, country, variant);</span>
+<span class="nc bnc" id="L485" title="All 2 branches missed.">        if (key.isEmpty()) {</span>
+<span class="nc" id="L486">            return defaultFormSet;</span>
+        }
+<span class="nc" id="L488">        return getFormSets().get(key);</span>
+    }
+
+    /**
+     * Returns a Map of String locale keys to Lists of their FormSets.
+     *
+     * @return Map of Form sets
+     * @since 1.2.0
+     */
+    @SuppressWarnings(&quot;unchecked&quot;) // FastHashMap is not generic
+    protected Map&lt;String, FormSet&gt; getFormSets() {
+<span class="nc" id="L499">        return hFormSets;</span>
+    }
+
+    /**
+     * Accessor method for Log instance.
+     *
+     * The Log instance variable is transient and
+     * accessing it through this method ensures it
+     * is re-initialized when this instance is
+     * de-serialized.
+     *
+     * @return The Log instance.
+     */
+    private Log getLog() {
+<span class="nc bnc" id="L513" title="All 2 branches missed.">        if (log == null) {</span>
+<span class="nc" id="L514">            log = LogFactory.getLog(ValidatorResources.class);</span>
+        }
+<span class="nc" id="L516">        return log;</span>
+    }
+
+    /**
+     * Finds the given formSet's parent. ex: A formSet with locale en_UK_TEST1
+     * has a direct parent in the formSet with locale en_UK. If it doesn't
+     * exist, find the formSet with locale en, if no found get the
+     * defaultFormSet.
+     *
+     * @param fs
+     *            the formSet we want to get the parent from
+     * @return fs's parent
+     */
+    private FormSet getParent(final FormSet fs) {
+
+<span class="nc" id="L531">        FormSet parent = null;</span>
+<span class="nc bnc" id="L532" title="All 2 branches missed.">        if (fs.getType() == FormSet.LANGUAGE_FORMSET) {</span>
+<span class="nc" id="L533">            parent = defaultFormSet;</span>
+<span class="nc bnc" id="L534" title="All 2 branches missed.">        } else if (fs.getType() == FormSet.COUNTRY_FORMSET) {</span>
+<span class="nc" id="L535">            parent = getFormSets().get(buildLocale(fs.getLanguage(), null, null));</span>
+<span class="nc bnc" id="L536" title="All 2 branches missed.">            if (parent == null) {</span>
+<span class="nc" id="L537">                parent = defaultFormSet;</span>
+            }
+<span class="nc bnc" id="L539" title="All 2 branches missed.">        } else if (fs.getType() == FormSet.VARIANT_FORMSET) {</span>
+<span class="nc" id="L540">            parent = getFormSets().get(buildLocale(fs.getLanguage(), fs.getCountry(), null));</span>
+<span class="nc bnc" id="L541" title="All 2 branches missed.">            if (parent == null) {</span>
+<span class="nc" id="L542">                parent = getFormSets().get(buildLocale(fs.getLanguage(), null, null));</span>
+<span class="nc bnc" id="L543" title="All 2 branches missed.">                if (parent == null) {</span>
+<span class="nc" id="L544">                    parent = defaultFormSet;</span>
+                }
+            }
+        }
+<span class="nc" id="L548">        return parent;</span>
+    }
+
+    /**
+     * Gets a {@code ValidatorAction} based on its name.
+     *
+     * @param key The validator action key.
+     * @return The validator action.
+     */
+    public ValidatorAction getValidatorAction(final String key) {
+<span class="nc" id="L558">        return getActions().get(key);</span>
+    }
+
+    /**
+     * Gets an unmodifiable {@link Map} of the {@code ValidatorAction}s.
+     *
+     * @return Map of validator actions.
+     */
+    public Map&lt;String, ValidatorAction&gt; getValidatorActions() {
+<span class="nc" id="L567">        return Collections.unmodifiableMap(getActions());</span>
+    }
+
+    /**
+     *  Initialize the digester.
+     */
+    private Digester initDigester() {
+<span class="nc" id="L574">        URL rulesUrl = this.getClass().getResource(VALIDATOR_RULES);</span>
+<span class="nc bnc" id="L575" title="All 2 branches missed.">        if (rulesUrl == null) {</span>
+            // Fix for Issue# VALIDATOR-195
+<span class="nc" id="L577">            rulesUrl = ValidatorResources.class.getResource(VALIDATOR_RULES);</span>
+        }
+<span class="nc bnc" id="L579" title="All 2 branches missed.">        if (getLog().isDebugEnabled()) {</span>
+<span class="nc" id="L580">            getLog().debug(&quot;Loading rules from '&quot; + rulesUrl + &quot;'&quot;);</span>
+        }
+<span class="nc" id="L582">        final Digester digester = DigesterLoader.createDigester(rulesUrl);</span>
+<span class="nc" id="L583">        digester.setNamespaceAware(true);</span>
+<span class="nc" id="L584">        digester.setValidating(true);</span>
+<span class="nc" id="L585">        digester.setUseContextClassLoader(true);</span>
+
+        // Add rules for arg0-arg3 elements
+<span class="nc" id="L588">        addOldArgRules(digester);</span>
+
+        // register DTDs
+<span class="nc bnc" id="L591" title="All 2 branches missed.">        for (int i = 0; i &lt; REGISTRATIONS.length; i += 2) {</span>
+<span class="nc" id="L592">            final URL url = this.getClass().getResource(REGISTRATIONS[i + 1]);</span>
+<span class="nc bnc" id="L593" title="All 2 branches missed.">            if (url != null) {</span>
+<span class="nc" id="L594">                digester.register(REGISTRATIONS[i], url.toString());</span>
+            }
+        }
+<span class="nc" id="L597">        return digester;</span>
+    }
+
+    /**
+     * Process the {@code ValidatorResources} object. Currently, sets the
+     * {@code FastHashMap} s to the 'fast' mode and call the processes
+     * all other resources. &lt;strong&gt;Note &lt;/strong&gt;: The framework calls this
+     * automatically when ValidatorResources is created from an XML file. If you
+     * create an instance of this class by hand you &lt;strong&gt;must &lt;/strong&gt; call
+     * this method when finished.
+     */
+    public void process() {
+<span class="nc" id="L609">        hFormSets.setFast(true);</span>
+<span class="nc" id="L610">        hConstants.setFast(true);</span>
+<span class="nc" id="L611">        hActions.setFast(true);</span>
+
+<span class="nc" id="L613">        processForms();</span>
+<span class="nc" id="L614">    }</span>
+
+    /**
+     * Process the {@code Form} objects. This clones the {@code Field}s
+     * that don't exist in a {@code FormSet} compared to its parent
+     * {@code FormSet}.
+     */
+    private void processForms() {
+<span class="nc bnc" id="L622" title="All 2 branches missed.">        if (defaultFormSet == null) { // it isn't mandatory to have a</span>
+            // default formset
+<span class="nc" id="L624">            defaultFormSet = new FormSet();</span>
+        }
+<span class="nc" id="L626">        defaultFormSet.process(getConstants());</span>
+        // Loop through FormSets and merge if necessary
+<span class="nc bnc" id="L628" title="All 2 branches missed.">        for (final String key : getFormSets().keySet()) {</span>
+<span class="nc" id="L629">            final FormSet fs = getFormSets().get(key);</span>
+<span class="nc" id="L630">            fs.merge(getParent(fs));</span>
+<span class="nc" id="L631">        }</span>
+
+        // Process Fully Constructed FormSets
+<span class="nc bnc" id="L634" title="All 2 branches missed.">        for (final FormSet fs : getFormSets().values()) {</span>
+<span class="nc bnc" id="L635" title="All 2 branches missed.">            if (!fs.isProcessed()) {</span>
+<span class="nc" id="L636">                fs.process(getConstants());</span>
+            }
+<span class="nc" id="L638">        }</span>
+<span class="nc" id="L639">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

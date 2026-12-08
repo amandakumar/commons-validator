@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ISSNValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">ISSNValidator.java</span></div><h1>ISSNValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.io.Serializable;
+import java.util.regex.Pattern;
+
+import org.apache.commons.validator.routines.checkdigit.CheckDigitException;
+import org.apache.commons.validator.routines.checkdigit.EAN13CheckDigit;
+import org.apache.commons.validator.routines.checkdigit.ISSNCheckDigit;
+
+/**
+ * International Standard Serial Number (ISSN)
+ * is an eight-digit serial number used to
+ * uniquely identify a serial publication.
+ * &lt;pre&gt;
+ * The format is:
+ *
+ * ISSN dddd-dddC
+ * where:
+ * d = decimal digit (0-9)
+ * C = checksum (0-9 or X)
+ *
+ * The checksum is formed by adding the first 7 digits multiplied by
+ * the position in the entire number (counting from the right).
+ *
+ * For example, abcd-efg would be 8a + 7b + 6c + 5d + 4e +3f +2g.
+ * The check digit is modulus 11, where the value 10 is represented by 'X'
+ * For example:
+ * ISSN 0317-8471
+ * ISSN 1050-124X
+ *
+ * This class strips off the 'ISSN ' prefix if it is present before passing
+ * the remainder to the checksum routine.
+ *
+ * &lt;/pre&gt;
+ * &lt;p&gt;
+ * Note: the {@link #isValid(String)} and {@link #validate(String)} methods strip off any leading
+ * or trailing spaces before doing the validation.
+ * To ensure that only a valid code (without 'ISSN ' prefix) is passed to a method,
+ * use the following code:
+ * &lt;/p&gt;
+ * &lt;pre&gt;
+ * Object valid = validator.validate(input);
+ * if (valid != null) {
+ *    some_method(valid.toString());
+ * }
+ * &lt;/pre&gt;
+ *
+ * @since 1.5.0
+ */
+public class ISSNValidator implements Serializable {
+
+    private static final long serialVersionUID = 4319515687976420405L;
+
+<span class="nc" id="L70">    private static final Pattern DIGIT_DIGIT = Pattern.compile(&quot;\\d\\d&quot;);</span>
+
+    private static final String ISSN_REGEX = &quot;(?:ISSN )?(\\d{4})-(\\d{3}[0-9X])$&quot;; // We don't include the '-' in the code, so it is 8 chars
+
+    private static final int ISSN_LEN = 8;
+
+    private static final String ISSN_PREFIX = &quot;977&quot;;
+
+    private static final String EAN_ISSN_REGEX = &quot;^(977)(?:(\\d{10}))$&quot;;
+
+    private static final int EAN_ISSN_LEN = 13;
+
+<span class="nc" id="L82">    private static final CodeValidator VALIDATOR = new CodeValidator(ISSN_REGEX, ISSN_LEN, ISSNCheckDigit.ISSN_CHECK_DIGIT);</span>
+
+<span class="nc" id="L84">    private static final CodeValidator EAN_VALIDATOR = new CodeValidator(EAN_ISSN_REGEX, EAN_ISSN_LEN, EAN13CheckDigit.EAN13_CHECK_DIGIT);</span>
+
+    /** ISSN Code Validator. */
+<span class="nc" id="L87">    private static final ISSNValidator ISSN_VALIDATOR = new ISSNValidator();</span>
+
+    /**
+     * Gets the singleton instance of the ISSN validator.
+     *
+     * @return A singleton instance of the ISSN validator.
+     */
+    public static ISSNValidator getInstance() {
+<span class="nc" id="L95">        return ISSN_VALIDATOR;</span>
+    }
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L101">    public ISSNValidator() {</span>
+        // empty
+<span class="nc" id="L103">    }</span>
+
+    /**
+     * Converts an ISSN code to an EAN-13 code.
+     * &lt;p&gt;
+     * This method requires a valid ISSN code.
+     * It may contain a leading 'ISSN ' prefix,
+     * as the input is passed through the {@link #validate(String)}
+     * method.
+     * &lt;/p&gt;
+     *
+     * @param issn The ISSN code to convert
+     * @param suffix The two digit suffix, for example, &quot;00&quot;
+     * @return A converted EAN-13 code or {@code null}
+     * if the input ISSN code is not valid
+     */
+    public String convertToEAN13(final String issn, final String suffix) {
+<span class="nc bnc" id="L120" title="All 4 branches missed.">        if (suffix == null || !DIGIT_DIGIT.matcher(suffix).matches()) {</span>
+<span class="nc" id="L121">            throw new IllegalArgumentException(&quot;Suffix must be two digits: '&quot; + suffix + &quot;'&quot;);</span>
+        }
+<span class="nc" id="L123">        final Object result = validate(issn);</span>
+<span class="nc bnc" id="L124" title="All 2 branches missed.">        if (result == null) {</span>
+<span class="nc" id="L125">            return null;</span>
+        }
+        // Calculate the new EAN-13 code
+<span class="nc" id="L128">        final String input = result.toString();</span>
+<span class="nc" id="L129">        String ean13 = ISSN_PREFIX + input.substring(0, input.length() - 1) + suffix;</span>
+        try {
+<span class="nc" id="L131">            final String checkDigit = EAN13CheckDigit.EAN13_CHECK_DIGIT.calculate(ean13);</span>
+<span class="nc" id="L132">            ean13 += checkDigit;</span>
+<span class="nc" id="L133">            return ean13;</span>
+<span class="nc" id="L134">        } catch (final CheckDigitException e) { // Should not happen</span>
+<span class="nc" id="L135">            throw new IllegalArgumentException(&quot;Check digit error for '&quot; + ean13 + &quot;' - &quot; + e.getMessage());</span>
+        }
+    }
+
+    /**
+     * Extracts an ISSN code from an ISSN-EAN-13 code.
+     * &lt;p&gt;
+     * This method requires a valid ISSN-EAN-13 code with NO formatting
+     * characters.
+     * That is a 13 digit EAN-13 code with the '977' prefix.
+     * &lt;/p&gt;
+     *
+     * @param ean13 The ISSN code to convert
+     * @return A valid ISSN code or {@code null}
+     * if the input ISSN EAN-13 code is not valid
+     * @since 1.7
+     */
+    public String extractFromEAN13(final String ean13) {
+<span class="nc" id="L153">        String input = ean13.trim();</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        if (input.length() != EAN_ISSN_LEN) {</span>
+<span class="nc" id="L155">            throw new IllegalArgumentException(&quot;Invalid length &quot; + input.length() + &quot; for '&quot; + input + &quot;'&quot;);</span>
+        }
+<span class="nc bnc" id="L157" title="All 2 branches missed.">        if (!input.startsWith(ISSN_PREFIX)) {</span>
+<span class="nc" id="L158">            throw new IllegalArgumentException(&quot;Prefix must be &quot; + ISSN_PREFIX + &quot; to contain an ISSN: '&quot; + ean13 + &quot;'&quot;);</span>
+        }
+<span class="nc" id="L160">        final Object result = validateEan(input);</span>
+<span class="nc bnc" id="L161" title="All 2 branches missed.">        if (result == null) {</span>
+<span class="nc" id="L162">            return null;</span>
+        }
+        // Calculate the ISSN code
+<span class="nc" id="L165">        input = result.toString();</span>
+        try {
+            //CHECKSTYLE:OFF: MagicNumber
+<span class="nc" id="L168">            final String issnBase = input.substring(3, 10); // TODO: how to derive these</span>
+            //CHECKSTYLE:ON: MagicNumber
+<span class="nc" id="L170">            final String checkDigit = ISSNCheckDigit.ISSN_CHECK_DIGIT.calculate(issnBase);</span>
+<span class="nc" id="L171">            return issnBase + checkDigit;</span>
+<span class="nc" id="L172">        } catch (final CheckDigitException e) { // Should not happen</span>
+<span class="nc" id="L173">            throw new IllegalArgumentException(&quot;Check digit error for '&quot; + ean13 + &quot;' - &quot; + e.getMessage());</span>
+        }
+    }
+
+    /**
+     * Tests whether the code is a valid ISSN code after any transformation
+     * by the validate routine.
+     *
+     * @param code The code to validate.
+     * @return {@code true} if a valid ISSN
+     * code, otherwise {@code false}.
+     */
+    public boolean isValid(final String code) {
+<span class="nc" id="L186">        return VALIDATOR.isValid(code);</span>
+    }
+
+    /**
+     * Checks the code is valid ISSN code.
+     * &lt;p&gt;
+     * If valid, this method returns the ISSN code with
+     * the 'ISSN ' prefix removed (if it was present)
+     * &lt;/p&gt;
+     *
+     * @param code The code to validate.
+     * @return A valid ISSN code if valid, otherwise {@code null}.
+     */
+    public Object validate(final String code) {
+<span class="nc" id="L200">        return VALIDATOR.validate(code);</span>
+    }
+
+    /**
+     * Checks the code is a valid EAN code.
+     * &lt;p&gt;
+     * If valid, this method returns the EAN code
+     * &lt;/p&gt;
+     *
+     * @param code The code to validate.
+     * @return A valid EAN code if valid, otherwise {@code null}.
+     * @since 1.7
+     */
+    public Object validateEan(final String code) {
+<span class="nc" id="L214">        return EAN_VALIDATOR.validate(code);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

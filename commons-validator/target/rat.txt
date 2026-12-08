@@ -1,0 +1,979 @@
+*****************************************************
+Summary
+*****************************************************
+Generated at: 2026-12-07T21:16:56-07:00
+    by Apache Creadur RAT::Core 0.18 (Apache Software Foundation)
+
+-----------------------------------------------------
+Counters
+-----------------------------------------------------
+    (Entries starting with '!' exceed the minimum or maximum values)
+  Approved:           214    A count of approved licenses.
+  Archives:           0    A count of archive files.
+  Binaries:           11    A count of binary files.
+  Document types:     4    A count of distinct document types.
+  Ignored:            6    A count of ignored files.
+  License categories: 1    A count of distinct license categories.
+  License names:      1    A count of distinct license names.
+  Notices:            4    A count of notice files.
+  Standards:          214    A count of standard files.
+  Unapproved:         0    A count of unapproved licenses.
+  Unknown:            0    A count of unknown file types.
+
+
+-----------------------------------------------------
+Licenses detected
+-----------------------------------------------------
+
+Apache License 2.0: 214 
+
+-----------------------------------------------------
+License Categories detected
+-----------------------------------------------------
+
+AL   : 214 
+
+-----------------------------------------------------
+Document Types detected
+-----------------------------------------------------
+
+BINARY: 11 
+IGNORED: 6 
+NOTICE: 4 
+STANDARD: 214 
+
+*****************************************************
+Detail
+*****************************************************
+
+  Documents with unapproved licenses will start with a '!'
+  The first character on the next line identifies the document type.
+   
+   char         type
+    A       Archive file
+    B       Binary file
+    I       Ignored file
+    N       Notice file
+    S       Standard file
+    U       Unknown file.
+  
+  /AGENTS.md
+  S         text/x-web-markdown    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /BUILDING.txt
+  N         text/plain    ISO-8859-1
+
+  /CODE_OF_CONDUCT.md
+  S         text/x-web-markdown    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /CONTRIBUTING.md
+  S         text/x-web-markdown    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /LICENSE.txt
+  N         text/plain    ISO-8859-1
+
+  /NOTICE.txt
+  N         text/plain    ISO-8859-1
+
+  /PROPOSAL.html
+  S         text/html    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /README.md
+  S         text/x-web-markdown    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /RELEASE-NOTES.txt
+  N         text/plain    ISO-8859-1
+
+  /SECURITY.md
+  S         text/x-web-markdown    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /pom.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/assembly/bin.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/assembly/src.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/changes/changes.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/changes/release-notes.vm
+  S         text/plain    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/conf/checkstyle/checkstyle-header.txt
+  S         text/plain    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/conf/checkstyle/checkstyle-suppressions.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/conf/checkstyle/checkstyle.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/conf/spotbugs-exclude-filter.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/example/org/apache/commons/validator/example/ValidateBean.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/example/org/apache/commons/validator/example/ValidateExample.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/example/org/apache/commons/validator/example/applicationResources.properties
+  S         text/x-java-properties    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/example/org/apache/commons/validator/example/validator-example.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/Arg.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/Constants.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/CreditCardValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/DateValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/EmailValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/Field.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/Form.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/FormSet.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/FormSetFactory.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/GenericTypeValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/GenericValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/ISBNValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/Msg.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/UrlValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/Validator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/ValidatorAction.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/ValidatorException.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/ValidatorResources.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/ValidatorResult.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/ValidatorResults.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/Var.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/doc-files/leaf.svg
+  I         image/svg+xml    
+
+  /src/main/java/org/apache/commons/validator/doc-files/logo.png
+  B         image/png    
+
+  /src/main/java/org/apache/commons/validator/package-info.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/AbstractCalendarValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/AbstractFormatValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/AbstractNumberValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/BigDecimalValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/BigIntegerValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/ByteValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/CalendarValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/CodeValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/CreditCardValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/CurrencyValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/DateValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/DomainValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/DoubleValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/EmailValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/FloatValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/IBANValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/IBANValidatorStatus.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/ISBNValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/ISINValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/ISSNValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/InetAddressValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/IntegerValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/LongValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/PercentValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/RegexValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/ShortValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/TimeValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/UrlValidator.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/ABANumberCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/AbstractCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/CASNumberCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/CUSIPCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/CheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/CheckDigitException.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/EAN13CheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/ECNumberCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/IBANCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/ISBN10CheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/ISBNCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/ISINCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/ISSNCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/LuhnCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/ModulusCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/ModulusTenCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/SedolCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/VerhoeffCheckDigit.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/checkdigit/package-info.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/routines/package-info.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/util/Flags.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/util/ValidatorUtils.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/java/org/apache/commons/validator/util/package-info.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/javadoc/overview.html
+  S         text/html    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/resources/org/apache/commons/validator/digester-rules.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/main/resources/org/apache/commons/validator/resources/validator_1_0.dtd
+  B         application/xml-dtd    
+
+  /src/main/resources/org/apache/commons/validator/resources/validator_1_0_1.dtd
+  B         application/xml-dtd    
+
+  /src/main/resources/org/apache/commons/validator/resources/validator_1_1.dtd
+  B         application/xml-dtd    
+
+  /src/main/resources/org/apache/commons/validator/resources/validator_1_1_3.dtd
+  B         application/xml-dtd    
+
+  /src/main/resources/org/apache/commons/validator/resources/validator_1_2_0.dtd
+  B         application/xml-dtd    
+
+  /src/main/resources/org/apache/commons/validator/resources/validator_1_3_0.dtd
+  B         application/xml-dtd    
+
+  /src/main/resources/org/apache/commons/validator/resources/validator_1_4_0.dtd
+  B         application/xml-dtd    
+
+  /src/media/commons-logo-component-100.xcf
+  I         image/x-xcf    
+
+  /src/media/commons-logo-component.xcf
+  I         image/x-xcf    
+
+  /src/media/logo.png
+  B         image/png    
+
+  /src/site/resources/download_validator.cgi
+  I         text/x-cgi    
+
+  /src/site/resources/images/logo.png
+  B         image/png    
+
+  /src/site/resources/profile.jacoco
+  S         text/plain    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/site.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/building.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/community.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/download_validator.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/index.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/issue-tracking.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/mail-lists.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/security.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/tasks.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/site/xdoc/validator_2_0_0_proposal.dtd
+  B         application/xml-dtd    
+
+  /src/test/java/org/apache/commons/validator/AbstractCommonTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/AbstractNumberTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ByteTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/CreditCardValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/CustomValidatorResourcesTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/DateTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/DoubleTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/EmailTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/EntityImportTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ExceptionTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ExtensionTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/FieldTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/FloatTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/GenericTypeValidatorImpl.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/GenericTypeValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/GenericValidatorImpl.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/GenericValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ISBNValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/IntegerTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/LocaleTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/LongTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/MultipleConfigFilesTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/MultipleTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/NameBean.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ParameterTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ParameterValidatorImpl.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/RequiredIfTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/RequiredNameTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ResultPair.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/RetrieveFormTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ShortTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/TypeBean.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/UrlTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ValidatorExceptionTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ValidatorResourcesTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ValidatorResultsTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/ValueBean.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/VarTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/custom/CustomValidatorResources.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/AbstractCalendarValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/AbstractNumberValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/BigDecimalValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/BigIntegerValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/ByteValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/CalendarValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/CodeValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/CreditCardValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/CurrencyValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/DateValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/DomainValidatorStartupTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/DomainValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/DoubleValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/EmailValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/FloatValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/IBANValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/ISBNValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/ISINValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/ISSNValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/InetAddressValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/IntegerValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/LongValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/PercentValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/RegexValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/ShortValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/TimeValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/UrlValidatorTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ABANumberCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/AbstractCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/CASNumberCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/CUSIPCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/CheckDigitExceptionTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/CheckDigitNonAsciiDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/EAN13CheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ECNumberCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/IBANCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ISBN10CheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ISBNCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ISINCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ISSNCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/LuhnCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ModulusTenABACheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ModulusTenCUSIPCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ModulusTenEAN13CheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ModulusTenLuhnCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/ModulusTenSedolCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/SedolCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/routines/checkdigit/VerhoeffCheckDigitTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/util/FlagsTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/util/TestTimeZones.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/java/org/apache/commons/validator/util/ValidatorUtilsTest.java
+  S         text/x-java-source    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/DateTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/EmailTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/EntityImportTest-byteform.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/EntityImportTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/ExceptionTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/ExtensionTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/GenericTypeValidatorTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/LocaleTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/MultipleConfigFilesTest-1-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/MultipleConfigFilesTest-2-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/MultipleTests-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/ParameterTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/RequiredIfTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/RequiredNameTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/RetrieveFormTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/TestNumber-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/ValidatorResultsTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/VarTest-config.xml
+  S         application/xml    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/routines/checkdigit/IBANtests.txt
+  S         text/plain    ISO-8859-1
+    AL       AL2.0         Apache License 2.0
+
+  /src/test/resources/org/apache/commons/validator/routines/iban_registry_v99.txt
+  I         text/plain    
+
+  /target
+  I         application/octet-stream     (directory)
+
+

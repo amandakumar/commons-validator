@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DateValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">DateValidator.java</span></div><h1>DateValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+
+/**
+ * Perform date validations.
+ * &lt;p&gt;
+ * This class is a Singleton; you can retrieve the instance via the
+ * getInstance() method.
+ * &lt;/p&gt;
+ *
+ * @since 1.1
+ * @deprecated Use the new DateValidator, CalendarValidator or TimeValidator in the
+ * routines package. This class will be removed in a future release.
+ */
+@Deprecated
+public class DateValidator {
+
+    /**
+     * Singleton instance of this class.
+     */
+<span class="nc" id="L42">    private static final DateValidator DATE_VALIDATOR = new DateValidator();</span>
+
+    /**
+     * Returns the Singleton instance of this validator.
+     *
+     * @return A singleton instance of the DateValidator.
+     */
+    public static DateValidator getInstance() {
+<span class="nc" id="L50">        return DATE_VALIDATOR;</span>
+    }
+
+    /**
+     * Protected constructor for subclasses to use.
+     */
+<span class="nc" id="L56">    protected DateValidator() {</span>
+<span class="nc" id="L57">    }</span>
+
+    /**
+     * Checks if the field is a valid date. The {@link Locale} is
+     * used with {@link DateFormat}. The setLenient method
+     * is set to {@code false} for all.
+     *
+     * @param value The value validation is being performed on.
+     * @param locale The locale to use for the date format, defaults to the default
+     * system default if null.
+     * @return true if the date is valid.
+     */
+    public boolean isValid(final String value, final Locale locale) {
+<span class="nc bnc" id="L70" title="All 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L71">            return false;</span>
+        }
+<span class="nc" id="L73">        final DateFormat formatter = DateFormat.getDateInstance(DateFormat.SHORT, Validator.toLocale(locale));</span>
+<span class="nc" id="L74">        formatter.setLenient(false);</span>
+        try {
+<span class="nc" id="L76">            formatter.parse(value);</span>
+<span class="nc" id="L77">        } catch (final ParseException e) {</span>
+<span class="nc" id="L78">            return false;</span>
+<span class="nc" id="L79">        }</span>
+<span class="nc" id="L80">        return true;</span>
+    }
+
+    /**
+     * Checks if the field is a valid date.  The pattern is used with
+     * {@link SimpleDateFormat}. If strict is true, then the
+     * length will be checked so '2/12/1999' will not pass validation with
+     * the format 'MM/dd/yyyy' because the month isn't two digits.
+     * The setLenient method is set to {@code false} for all.
+     *
+     * @param value The value validation is being performed on.
+     * @param datePattern The pattern passed to {@link SimpleDateFormat}.
+     * @param strict Whether or not to have an exact match of the datePattern.
+     * @return true if the date is valid.
+     */
+    public boolean isValid(final String value, final String datePattern, final boolean strict) {
+<span class="nc bnc" id="L96" title="All 6 branches missed.">        if (value == null || datePattern == null || datePattern.isEmpty()) {</span>
+<span class="nc" id="L97">            return false;</span>
+        }
+<span class="nc" id="L99">        final SimpleDateFormat formatter = new SimpleDateFormat(datePattern);</span>
+<span class="nc" id="L100">        formatter.setLenient(false);</span>
+<span class="nc" id="L101">        final ParsePosition pos = new ParsePosition(0);</span>
+        // parse(String, ParsePosition) stops at the first unparsable character instead of failing, so a strict
+        // match must also confirm the whole value was consumed; otherwise trailing text such as the 'f' in
+        // &quot;11/11/199f&quot; is dropped and the truncated date validates.
+<span class="nc bnc" id="L105" title="All 8 branches missed.">        if (formatter.parse(value, pos) == null || strict &amp;&amp; (pos.getIndex() &lt; value.length() || datePattern.length() != value.length())) {</span>
+<span class="nc" id="L106">            return false;</span>
+        }
+<span class="nc" id="L108">        return true;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

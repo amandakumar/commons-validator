@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ValidatorResults.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">ValidatorResults.java</span></div><h1>ValidatorResults.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * This contains the results of a set of validation rules processed
+ * on a JavaBean.
+ */
+//TODO mutable non-private fields
+public class ValidatorResults implements Serializable {
+
+    private static final long serialVersionUID = -2709911078904924839L;
+
+    /**
+     * Map of validation results.
+     */
+<span class="nc" id="L38">    protected Map&lt;String, ValidatorResult&gt; hResults = new HashMap&lt;&gt;();</span>
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L43">    public ValidatorResults() {</span>
+        // empty
+<span class="nc" id="L45">    }</span>
+
+    /**
+     * Add the result of a validator action.
+     *
+     * @param field The field validated.
+     * @param validatorName The name of the validator.
+     * @param result The result of the validation.
+     */
+    public void add(final Field field, final String validatorName, final boolean result) {
+<span class="nc" id="L55">        this.add(field, validatorName, result, null);</span>
+<span class="nc" id="L56">    }</span>
+
+    /**
+     * Add the result of a validator action.
+     *
+     * @param field The field validated.
+     * @param validatorName The name of the validator.
+     * @param result The result of the validation.
+     * @param value The value returned by the validator.
+     */
+    public void add(
+            final Field field,
+            final String validatorName,
+            final boolean result,
+            final Object value) {
+
+<span class="nc" id="L72">        ValidatorResult validatorResult = getValidatorResult(field.getKey());</span>
+
+<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (validatorResult == null) {</span>
+<span class="nc" id="L75">            validatorResult = new ValidatorResult(field);</span>
+<span class="nc" id="L76">            hResults.put(field.getKey(), validatorResult);</span>
+        }
+
+<span class="nc" id="L79">        validatorResult.add(validatorName, result, value);</span>
+<span class="nc" id="L80">    }</span>
+
+    /**
+     * Clear all results recorded by this object.
+     */
+    public void clear() {
+<span class="nc" id="L86">        hResults.clear();</span>
+<span class="nc" id="L87">    }</span>
+
+    /**
+     * Gets the set of property names for which at least one message has
+     * been recorded.
+     *
+     * @return An unmodifiable Set of the property names.
+     */
+    public Set&lt;String&gt; getPropertyNames() {
+<span class="nc" id="L96">        return Collections.unmodifiableSet(hResults.keySet());</span>
+    }
+
+    /**
+     * Gets a {@link Map} of any {@code Object}s returned from
+     * validation routines.
+     *
+     * @return Map of objections returned by validators.
+     */
+    public Map&lt;String, Object&gt; getResultValueMap() {
+<span class="nc" id="L106">        final Map&lt;String, Object&gt; results = new HashMap&lt;&gt;();</span>
+
+<span class="nc bnc" id="L108" title="All 2 branches missed.">        for (final String propertyKey : hResults.keySet()) {</span>
+<span class="nc" id="L109">            final ValidatorResult vr = getValidatorResult(propertyKey);</span>
+
+<span class="nc bnc" id="L111" title="All 2 branches missed.">            for (final Iterator&lt;String&gt; x = vr.getActions(); x.hasNext();) {</span>
+<span class="nc" id="L112">                final String actionKey = x.next();</span>
+<span class="nc" id="L113">                final Object result = vr.getResult(actionKey);</span>
+
+<span class="nc bnc" id="L115" title="All 4 branches missed.">                if (result != null &amp;&amp; !(result instanceof Boolean)) {</span>
+<span class="nc" id="L116">                    results.put(propertyKey, result);</span>
+                }
+<span class="nc" id="L118">            }</span>
+<span class="nc" id="L119">        }</span>
+
+<span class="nc" id="L121">        return results;</span>
+    }
+
+    /**
+     * Gets the {@code ValidatorResult} associated
+     * with the key passed in.  The key the {@code ValidatorResult}
+     * is stored under is the {@code Field}'s getKey method.
+     *
+     * @param key The key generated from {@code Field} (this is often just
+     * the field name).
+     *
+     * @return The result of a specified key.
+     */
+    public ValidatorResult getValidatorResult(final String key) {
+<span class="nc" id="L135">        return hResults.get(key);</span>
+    }
+
+    /**
+     * Gets {@code true} if there are no messages recorded
+     * in this collection, or {@code false} otherwise.
+     *
+     * @return Whether these results are empty.
+     */
+    public boolean isEmpty() {
+<span class="nc" id="L145">        return hResults.isEmpty();</span>
+    }
+
+    /**
+     * Merge another ValidatorResults into mine.
+     *
+     * @param results ValidatorResults to merge.
+     */
+    public void merge(final ValidatorResults results) {
+<span class="nc" id="L154">        hResults.putAll(results.hResults);</span>
+<span class="nc" id="L155">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

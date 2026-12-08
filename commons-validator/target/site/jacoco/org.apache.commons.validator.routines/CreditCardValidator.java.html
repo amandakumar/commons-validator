@@ -1,0 +1,536 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreditCardValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">CreditCardValidator.java</span></div><h1>CreditCardValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import org.apache.commons.validator.GenericValidator;
+import org.apache.commons.validator.routines.checkdigit.CheckDigit;
+import org.apache.commons.validator.routines.checkdigit.LuhnCheckDigit;
+
+/**
+ * Perform credit card validations.
+ *
+ * &lt;p&gt;
+ * By default, AMEX + VISA + MASTERCARD + DISCOVER card types are allowed.  You can specify which
+ * cards should pass validation by configuring the validation options. For
+ * example,
+ * &lt;/p&gt;
+ *
+ * &lt;pre&gt;
+ * {@code CreditCardValidator ccv = new CreditCardValidator(CreditCardValidator.AMEX + CreditCardValidator.VISA);}
+ * &lt;/pre&gt;
+ *
+ * &lt;p&gt;
+ * configures the validator to only pass American Express and Visa cards.
+ * If a card type is not directly supported by this class, you can create an
+ * instance of the {@link CodeValidator} class and pass it to a {@link CreditCardValidator}
+ * constructor along with any existing validators. For example:
+ * &lt;/p&gt;
+ *
+ * &lt;pre&gt;
+ * &lt;code&gt;CreditCardValidator ccv = new CreditCardValidator(
+ *     new CodeValidator[] {
+ *         CreditCardValidator.AMEX_VALIDATOR,
+ *         CreditCardValidator.VISA_VALIDATOR,
+ *         new CodeValidator(&quot;^(4)(\\d{12,18})$&quot;, LUHN_VALIDATOR) // add VPAY
+ * };&lt;/code&gt;
+ * &lt;/pre&gt;
+ *
+ * &lt;p&gt;
+ * Alternatively you can define a validator using the {@link CreditCardRange} class.
+ * For example:
+ * &lt;/p&gt;
+ *
+ * &lt;pre&gt;
+ * &lt;code&gt;CreditCardValidator ccv = new CreditCardValidator(
+ *    new CreditCardRange[]{
+ *        new CreditCardRange(&quot;300&quot;, &quot;305&quot;, 14, 14), // Diners
+ *        new CreditCardRange(&quot;3095&quot;, null, 14, 14), // Diners
+ *        new CreditCardRange(&quot;36&quot;,   null, 14, 14), // Diners
+ *        new CreditCardRange(&quot;38&quot;,   &quot;39&quot;, 14, 14), // Diners
+ *        new CreditCardRange(&quot;4&quot;,    null, new int[] {13, 16}), // VISA
+ *    }
+ * );
+ * &lt;/code&gt;
+ * &lt;/pre&gt;
+ * &lt;p&gt;
+ * This can be combined with a list of {@code CodeValidator}s
+ * &lt;/p&gt;
+ *
+ * @since 1.4
+ */
+public class CreditCardValidator implements Serializable {
+
+    /**
+     * Class that represents a credit card range.
+     *
+     * @since 1.6
+     */
+    public static class CreditCardRange {
+        final String low; // for example, 34 or 644
+        final String high; // for example, 34 or 65
+        final int minLen; // for example, 16 or -1
+        final int maxLen; // for example, 19 or -1
+        final int[] lengths; // for example, 16,18,19
+
+        /**
+         * Create a credit card range specifier for use in validation
+         * of the number syntax including the IIN range.
+         * &lt;p&gt;
+         * The low and high parameters may be shorter than the length
+         * of an IIN (currently 6 digits) in which case subsequent digits
+         * are ignored and may range from 0-9.
+         * &lt;/p&gt;
+         * &lt;p&gt;
+         * The low and high parameters may be different lengths.
+         * for example, Discover &quot;644&quot; and &quot;65&quot;.
+         * &lt;/p&gt;
+         *
+         * @param low The low digits of the IIN range
+         * @param high The high digits of the IIN range
+         * @param minLen The minimum length of the entire number
+         * @param maxLen The maximum length of the entire number
+         */
+<span class="nc" id="L112">        public CreditCardRange(final String low, final String high, final int minLen, final int maxLen) {</span>
+<span class="nc" id="L113">            this.low = low;</span>
+<span class="nc" id="L114">            this.high = high;</span>
+<span class="nc" id="L115">            this.minLen = minLen;</span>
+<span class="nc" id="L116">            this.maxLen = maxLen;</span>
+<span class="nc" id="L117">            this.lengths = null;</span>
+<span class="nc" id="L118">        }</span>
+
+        /**
+         * Create a credit card range specifier for use in validation
+         * of the number syntax including the IIN range.
+         * &lt;p&gt;
+         * The low and high parameters may be shorter than the length
+         * of an IIN (currently 6 digits) in which case subsequent digits
+         * are ignored and may range from 0-9.
+         * &lt;/p&gt;
+         * &lt;p&gt;
+         * The low and high parameters may be different lengths.
+         * for example, Discover &quot;644&quot; and &quot;65&quot;.
+         * &lt;/p&gt;
+         *
+         * @param low The low digits of the IIN range
+         * @param high The high digits of the IIN range
+         * @param lengths array of valid lengths
+         */
+<span class="nc" id="L137">        public CreditCardRange(final String low, final String high, final int [] lengths) {</span>
+<span class="nc" id="L138">            this.low = low;</span>
+<span class="nc" id="L139">            this.high = high;</span>
+<span class="nc" id="L140">            this.minLen = -1;</span>
+<span class="nc" id="L141">            this.maxLen = -1;</span>
+<span class="nc" id="L142">            this.lengths = lengths.clone();</span>
+<span class="nc" id="L143">        }</span>
+    }
+
+    private static final long serialVersionUID = 5955978921148959496L;
+
+    private static final int MIN_CC_LENGTH = 12; // minimum allowed length
+
+    private static final int MAX_CC_LENGTH = 19; // maximum allowed length
+
+    /**
+     * Option specifying that no cards are allowed.  This is useful if
+     * you want only custom card types to validate so you turn off the
+     * default cards with this option.
+     *
+     * &lt;pre&gt;
+     * {@code
+     * CreditCardValidator v = new CreditCardValidator(CreditCardValidator.NONE);
+     * v.addAllowedCardType(customType);
+     * v.isValid(aCardNumber);
+     * }
+     * &lt;/pre&gt;
+     */
+    public static final long NONE = 0;
+
+    /**
+     * Option specifying that American Express cards are allowed.
+     */
+    public static final long AMEX = 1 &lt;&lt; 0;
+
+    /**
+     * Option specifying that Visa cards are allowed.
+     */
+    public static final long VISA = 1 &lt;&lt; 1;
+
+    /**
+     * Option specifying that Mastercard cards are allowed.
+     */
+    public static final long MASTERCARD = 1 &lt;&lt; 2;
+
+    /**
+     * Option specifying that Discover cards are allowed.
+     */
+    public static final long DISCOVER = 1 &lt;&lt; 3; // CHECKSTYLE IGNORE MagicNumber
+
+    /**
+     * Option specifying that Diners cards are allowed.
+     */
+    public static final long DINERS = 1 &lt;&lt; 4; // CHECKSTYLE IGNORE MagicNumber
+
+    /**
+     * Option specifying that VPay (Visa) cards are allowed.
+     *
+     * @since 1.5.0
+     */
+    public static final long VPAY = 1 &lt;&lt; 5; // CHECKSTYLE IGNORE MagicNumber
+
+    /**
+     * Option specifying that Mastercard cards (pre Oct 2016 only) are allowed.
+     *
+     * @deprecated for use until Oct 2016 only
+     */
+    @Deprecated
+    public static final long MASTERCARD_PRE_OCT2016 = 1 &lt;&lt; 6; // CHECKSTYLE IGNORE MagicNumber
+
+    /**
+     * Luhn checkdigit validator for the card numbers.
+     */
+<span class="nc" id="L210">    private static final CheckDigit LUHN_VALIDATOR = LuhnCheckDigit.LUHN_CHECK_DIGIT;</span>
+
+    /**
+     * American Express (Amex) Card Validator
+     * &lt;ul&gt;
+     * &lt;li&gt;34xxxx (15)&lt;/li&gt;
+     * &lt;li&gt;37xxxx (15)&lt;/li&gt;
+     * &lt;/ul&gt;
+     */
+<span class="nc" id="L219">    public static final CodeValidator AMEX_VALIDATOR = new CodeValidator(&quot;^(3[47]\\d{13})$&quot;, LUHN_VALIDATOR);</span>
+
+    /**
+     * Diners Card Validator
+     * &lt;ul&gt;
+     * &lt;li&gt;300xxx - 305xxx (14)&lt;/li&gt;
+     * &lt;li&gt;3095xx (14)&lt;/li&gt;
+     * &lt;li&gt;36xxxx (14)&lt;/li&gt;
+     * &lt;li&gt;38xxxx (14)&lt;/li&gt;
+     * &lt;li&gt;39xxxx (14)&lt;/li&gt;
+     * &lt;/ul&gt;
+     */
+<span class="nc" id="L231">    public static final CodeValidator DINERS_VALIDATOR = new CodeValidator(&quot;^(30[0-5]\\d{11}|3095\\d{10}|36\\d{12}|3[8-9]\\d{12})$&quot;, LUHN_VALIDATOR);</span>
+
+    /**
+     * Discover Card regular expressions
+     * &lt;ul&gt;
+     * &lt;li&gt;6011xx (16)&lt;/li&gt;
+     * &lt;li&gt;644xxx - 65xxxx (16)&lt;/li&gt;
+     * &lt;/ul&gt;
+     */
+<span class="nc" id="L240">    private static final RegexValidator DISCOVER_REGEX = new RegexValidator(&quot;^(6011\\d{12,13})$&quot;, &quot;^(64[4-9]\\d{13})$&quot;, &quot;^(65\\d{14})$&quot;, &quot;^(62[2-8]\\d{13})$&quot;);</span>
+
+    /** Discover Card Validator */
+<span class="nc" id="L243">    public static final CodeValidator DISCOVER_VALIDATOR = new CodeValidator(DISCOVER_REGEX, LUHN_VALIDATOR);</span>
+
+    /**
+     * Mastercard regular expressions
+     * &lt;ul&gt;
+     * &lt;li&gt;2221xx - 2720xx (16)&lt;/li&gt;
+     * &lt;li&gt;51xxx - 55xxx (16)&lt;/li&gt;
+     * &lt;/ul&gt;
+     */
+<span class="nc" id="L252">    private static final RegexValidator MASTERCARD_REGEX = new RegexValidator(</span>
+            &quot;^(5[1-5]\\d{14})$&quot;,   // 51 - 55 (pre Oct 2016)
+            // valid from October 2016
+            &quot;^(2221\\d{12})$&quot;,     // 222100 - 222199
+            &quot;^(222[2-9]\\d{12})$&quot;, // 222200 - 222999
+            &quot;^(22[3-9]\\d{13})$&quot;,  // 223000 - 229999
+            &quot;^(2[3-6]\\d{14})$&quot;,   // 230000 - 269999
+            &quot;^(27[01]\\d{13})$&quot;,   // 270000 - 271999
+            &quot;^(2720\\d{12})$&quot;      // 272000 - 272099
+        );
+
+    /** Mastercard Card Validator */
+<span class="nc" id="L264">    public static final CodeValidator MASTERCARD_VALIDATOR = new CodeValidator(MASTERCARD_REGEX, LUHN_VALIDATOR);</span>
+
+    /**
+     * Mastercard Card Validator (pre Oct 2016)
+     *
+     * @deprecated for use until Oct 2016 only
+     */
+    @Deprecated
+<span class="nc" id="L272">    public static final CodeValidator MASTERCARD_VALIDATOR_PRE_OCT2016 = new CodeValidator(&quot;^(5[1-5]\\d{14})$&quot;, LUHN_VALIDATOR);</span>
+
+    /**
+     * Visa Card Validator
+     * &lt;p&gt;
+     * 4xxxxx (13 or 16)
+     * &lt;/p&gt;
+     */
+<span class="nc" id="L280">    public static final CodeValidator VISA_VALIDATOR = new CodeValidator(&quot;^(4)(\\d{12}|\\d{15})$&quot;, LUHN_VALIDATOR);</span>
+
+    /**
+     * VPay (Visa) Card Validator
+     * &lt;p&gt;
+     * 4xxxxx (13-19)
+     * &lt;/p&gt;
+     *
+     * @since 1.5.0
+     */
+<span class="nc" id="L290">    public static final CodeValidator VPAY_VALIDATOR = new CodeValidator(&quot;^(4)(\\d{12,18})$&quot;, LUHN_VALIDATOR);</span>
+
+    // package protected for unit test access
+    static CodeValidator createRangeValidator(final CreditCardRange[] creditCardRanges, final CheckDigit digitCheck) {
+<span class="nc" id="L294">        return new CodeValidator(</span>
+                // must be numeric (rest of validation is done later)
+<span class="nc" id="L296">                new RegexValidator(&quot;(\\d+)&quot;) {</span>
+                    private static final long serialVersionUID = 1L;
+<span class="nc" id="L298">                    private final transient CreditCardRange[] ccr = creditCardRanges.clone();</span>
+
+                    @Override
+                    public boolean isValid(final String value) {
+<span class="nc bnc" id="L302" title="All 2 branches missed.">                        return validate(value) != null;</span>
+                    }
+
+                    @Override
+                    public String[] match(final String value) {
+<span class="nc" id="L307">                        return new String[] { validate(value) };</span>
+                    }
+
+                    @Override
+                    // must return full string
+                    public String validate(final String value) {
+<span class="nc bnc" id="L313" title="All 2 branches missed.">                        if (super.match(value) != null) {</span>
+<span class="nc" id="L314">                            final int length = value.length();</span>
+<span class="nc bnc" id="L315" title="All 2 branches missed.">                            for (final CreditCardRange range : ccr) {</span>
+<span class="nc bnc" id="L316" title="All 2 branches missed.">                                if (validLength(length, range)) {</span>
+<span class="nc bnc" id="L317" title="All 2 branches missed.">                                    if (range.high == null) { // single prefix only</span>
+<span class="nc bnc" id="L318" title="All 2 branches missed.">                                        if (value.startsWith(range.low)) {</span>
+<span class="nc" id="L319">                                            return value;</span>
+                                        }
+<span class="nc bnc" id="L321" title="All 2 branches missed.">                                    } else if (range.low.compareTo(value) &lt;= 0 // no need to trim value here</span>
+                                            &amp;&amp;
+                                    // here we have to ignore digits beyond the prefix
+<span class="nc bnc" id="L324" title="All 2 branches missed.">                                            range.high.compareTo(value.substring(0, range.high.length())) &gt;= 0) {</span>
+<span class="nc" id="L325">                                        return value;</span>
+                                    }
+                                }
+                            }
+                        }
+<span class="nc" id="L330">                        return null;</span>
+                    }
+                }, digitCheck);
+    }
+
+    /**
+     * Creates a new generic CreditCardValidator which validates the syntax and check digit only.
+     * Does not check the Issuer Identification Number (IIN)
+     *
+     * @return The validator
+     * @since 1.6
+     */
+    public static CreditCardValidator genericCreditCardValidator() {
+<span class="nc" id="L343">        return genericCreditCardValidator(MIN_CC_LENGTH, MAX_CC_LENGTH);</span>
+    }
+
+    /**
+     * Creates a new generic CreditCardValidator which validates the syntax and check digit only.
+     * Does not check the Issuer Identification Number (IIN)
+     *
+     * @param length exact length
+     * @return The validator
+     * @since 1.6
+     */
+    public static CreditCardValidator genericCreditCardValidator(final int length) {
+<span class="nc" id="L355">        return genericCreditCardValidator(length, length);</span>
+    }
+
+    /**
+     * Creates a new generic CreditCardValidator which validates the syntax and check digit only.
+     * Does not check the Issuer Identification Number (IIN)
+     *
+     * @param minLen minimum allowed length
+     * @param maxLen maximum allowed length
+     * @return The validator
+     * @since 1.6
+     */
+    public static CreditCardValidator genericCreditCardValidator(final int minLen, final int maxLen) {
+<span class="nc" id="L368">        return new CreditCardValidator(new CodeValidator[] {new CodeValidator(&quot;(\\d+)&quot;, minLen, maxLen, LUHN_VALIDATOR)});</span>
+    }
+
+    // package protected for unit test access
+    static boolean validLength(final int valueLength, final CreditCardRange range) {
+<span class="nc bnc" id="L373" title="All 2 branches missed.">        if (range.lengths != null) {</span>
+<span class="nc bnc" id="L374" title="All 2 branches missed.">            for (final int length : range.lengths) {</span>
+<span class="nc bnc" id="L375" title="All 2 branches missed.">                if (valueLength == length) {</span>
+<span class="nc" id="L376">                    return true;</span>
+                }
+            }
+<span class="nc" id="L379">            return false;</span>
+        }
+<span class="nc bnc" id="L381" title="All 4 branches missed.">        return valueLength &gt;= range.minLen &amp;&amp; valueLength &lt;= range.maxLen;</span>
+    }
+
+    /**
+     * The CreditCardTypes that are allowed to pass validation.
+     */
+<span class="nc" id="L387">    private final List&lt;CodeValidator&gt; cardTypes = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Constructs a new CreditCardValidator with default options.
+     * The default options are:
+     * AMEX, VISA, MASTERCARD and DISCOVER
+     */
+    public CreditCardValidator() {
+<span class="nc" id="L395">        this(AMEX + VISA + MASTERCARD + DISCOVER);</span>
+<span class="nc" id="L396">    }</span>
+
+    /**
+     * Constructs a new CreditCardValidator with the specified {@link CodeValidator}s.
+     *
+     * @param creditCardValidators Set of valid code validators
+     */
+<span class="nc" id="L403">    public CreditCardValidator(final CodeValidator[] creditCardValidators) {</span>
+<span class="nc bnc" id="L404" title="All 2 branches missed.">        if (creditCardValidators == null) {</span>
+<span class="nc" id="L405">            throw new IllegalArgumentException(&quot;Card validators are missing&quot;);</span>
+        }
+<span class="nc" id="L407">        Collections.addAll(cardTypes, creditCardValidators);</span>
+<span class="nc" id="L408">    }</span>
+
+    /**
+     * Constructs a new CreditCardValidator with the specified {@link CodeValidator}s
+     * and {@link CreditCardRange}s.
+     * &lt;p&gt;
+     * This can be used to combine predefined validators such as {@link #MASTERCARD_VALIDATOR}
+     * with additional validators using the simpler {@link CreditCardRange}s.
+     * &lt;/p&gt;
+     *
+     * @param creditCardValidators Set of valid code validators
+     * @param creditCardRanges Set of valid code validators
+     * @since 1.6
+     */
+<span class="nc" id="L422">    public CreditCardValidator(final CodeValidator[] creditCardValidators, final CreditCardRange[] creditCardRanges) {</span>
+<span class="nc bnc" id="L423" title="All 2 branches missed.">        if (creditCardValidators == null) {</span>
+<span class="nc" id="L424">            throw new IllegalArgumentException(&quot;Card validators are missing&quot;);</span>
+        }
+<span class="nc bnc" id="L426" title="All 2 branches missed.">        if (creditCardRanges == null) {</span>
+<span class="nc" id="L427">            throw new IllegalArgumentException(&quot;Card ranges are missing&quot;);</span>
+        }
+<span class="nc" id="L429">        Collections.addAll(cardTypes, creditCardValidators);</span>
+<span class="nc" id="L430">        Collections.addAll(cardTypes, createRangeValidator(creditCardRanges, LUHN_VALIDATOR));</span>
+<span class="nc" id="L431">    }</span>
+
+    /**
+     * Constructs a new CreditCardValidator with the specified {@link CreditCardRange}s.
+     *
+     * @param creditCardRanges Set of valid code validators
+     * @since 1.6
+     */
+<span class="nc" id="L439">    public CreditCardValidator(final CreditCardRange[] creditCardRanges) {</span>
+<span class="nc bnc" id="L440" title="All 2 branches missed.">        if (creditCardRanges == null) {</span>
+<span class="nc" id="L441">            throw new IllegalArgumentException(&quot;Card ranges are missing&quot;);</span>
+        }
+<span class="nc" id="L443">        Collections.addAll(cardTypes, createRangeValidator(creditCardRanges, LUHN_VALIDATOR));</span>
+<span class="nc" id="L444">    }</span>
+
+    /**
+     * Constructs a new CreditCardValidator with the specified options.
+     *
+     * @param options Pass in
+     * CreditCardValidator.VISA + CreditCardValidator.AMEX to specify that
+     * those are the only valid card types.
+     */
+<span class="nc" id="L453">    public CreditCardValidator(final long options) {</span>
+<span class="nc bnc" id="L454" title="All 2 branches missed.">        if (isOn(options, VISA)) {</span>
+<span class="nc" id="L455">            cardTypes.add(VISA_VALIDATOR);</span>
+        }
+
+<span class="nc bnc" id="L458" title="All 2 branches missed.">        if (isOn(options, VPAY)) {</span>
+<span class="nc" id="L459">            cardTypes.add(VPAY_VALIDATOR);</span>
+        }
+
+<span class="nc bnc" id="L462" title="All 2 branches missed.">        if (isOn(options, AMEX)) {</span>
+<span class="nc" id="L463">            cardTypes.add(AMEX_VALIDATOR);</span>
+        }
+
+<span class="nc bnc" id="L466" title="All 2 branches missed.">        if (isOn(options, MASTERCARD)) {</span>
+<span class="nc" id="L467">            cardTypes.add(MASTERCARD_VALIDATOR);</span>
+        }
+
+<span class="nc bnc" id="L470" title="All 2 branches missed.">        if (isOn(options, MASTERCARD_PRE_OCT2016)) {</span>
+<span class="nc" id="L471">            cardTypes.add(MASTERCARD_VALIDATOR_PRE_OCT2016);</span>
+        }
+
+<span class="nc bnc" id="L474" title="All 2 branches missed.">        if (isOn(options, DISCOVER)) {</span>
+<span class="nc" id="L475">            cardTypes.add(DISCOVER_VALIDATOR);</span>
+        }
+
+<span class="nc bnc" id="L478" title="All 2 branches missed.">        if (isOn(options, DINERS)) {</span>
+<span class="nc" id="L479">            cardTypes.add(DINERS_VALIDATOR);</span>
+        }
+<span class="nc" id="L481">    }</span>
+
+    /**
+     * Tests whether the given flag is on. If the flag is not a power of 2
+     * (for example, 3) this tests whether the combination of flags is on.
+     *
+     * @param options The options specified.
+     * @param flag Flag value to check.
+     * @return whether the specified flag value is on.
+     */
+    private boolean isOn(final long options, final long flag) {
+<span class="nc bnc" id="L492" title="All 2 branches missed.">        return (options &amp; flag) &gt; 0;</span>
+    }
+
+    /**
+     * Checks if the field is a valid credit card number.
+     *
+     * @param card The card number to validate.
+     * @return Whether the card number is valid.
+     */
+    public boolean isValid(final String card) {
+<span class="nc bnc" id="L502" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(card)) {</span>
+<span class="nc" id="L503">            return false;</span>
+        }
+<span class="nc bnc" id="L505" title="All 2 branches missed.">        for (final CodeValidator cardType : cardTypes) {</span>
+<span class="nc bnc" id="L506" title="All 2 branches missed.">            if (cardType.isValid(card)) {</span>
+<span class="nc" id="L507">                return true;</span>
+            }
+<span class="nc" id="L509">        }</span>
+<span class="nc" id="L510">        return false;</span>
+    }
+
+    /**
+     * Checks if the field is a valid credit card number.
+     *
+     * @param card The card number to validate.
+     * @return The card number if valid or {@code null}
+     * if invalid.
+     */
+    public Object validate(final String card) {
+<span class="nc bnc" id="L521" title="All 2 branches missed.">        if (GenericValidator.isBlankOrNull(card)) {</span>
+<span class="nc" id="L522">            return null;</span>
+        }
+<span class="nc" id="L524">        Object result = null;</span>
+<span class="nc bnc" id="L525" title="All 2 branches missed.">        for (final CodeValidator cardType : cardTypes) {</span>
+<span class="nc" id="L526">            result = cardType.validate(card);</span>
+<span class="nc bnc" id="L527" title="All 2 branches missed.">            if (result != null) {</span>
+<span class="nc" id="L528">                return result;</span>
+            }
+<span class="nc" id="L530">        }</span>
+<span class="nc" id="L531">        return null;</span>
+
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GenericValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">GenericValidator.java</span></div><h1>GenericValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+import org.apache.commons.validator.routines.DateValidator;
+import org.apache.commons.validator.routines.EmailValidator;
+
+/**
+ * This class contains basic methods for performing validations.
+ */
+public class GenericValidator implements Serializable {
+
+    private static final long serialVersionUID = -7212095066891517618L;
+
+    /**
+     * Calculate an adjustment amount for line endings.
+     *
+     * See Bug 37962 for the rationale behind this.
+     *
+     * @param value The value validation is being performed on.
+     * @param lineEndLength The length to use for line endings.
+     * @return The adjustment amount.
+     */
+    private static int adjustForLineEnding(final String value, final int lineEndLength) {
+<span class="nc" id="L45">        int nCount = 0;</span>
+<span class="nc" id="L46">        int rCount = 0;</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">        for (int i = 0; i &lt; value.length(); i++) {</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">            if (value.charAt(i) == '\n') {</span>
+<span class="nc" id="L49">                nCount++;</span>
+            }
+<span class="nc bnc" id="L51" title="All 2 branches missed.">            if (value.charAt(i) == '\r') {</span>
+<span class="nc" id="L52">                rCount++;</span>
+            }
+        }
+<span class="nc" id="L55">        final int rnCount = rCount + nCount;</span>
+        // A carriage return that is not paired with a line feed is still a line ending, so the number of line
+        // endings is at least the number of carriage returns as well as the number of line feeds. Counting only
+        // the line feeds discounts every character of a CR-only value, leaving its adjusted length at zero.
+<span class="nc" id="L59">        return Math.max(nCount, rCount) * lineEndLength - rnCount;</span>
+    }
+
+    /**
+     * Checks if the field isn't null and length of the field is greater
+     * than zero not including whitespace.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if blank or null.
+     */
+    public static boolean isBlankOrNull(final String value) {
+        // Don't trim is already empty.
+<span class="pc bpc" id="L71" title="3 of 6 branches missed.">        return value == null || value.isEmpty() || value.trim().isEmpty();</span>
+    }
+
+    /**
+     * Checks if the value can safely be converted to a byte primitive.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value can be converted to a Byte.
+     */
+    public static boolean isByte(final String value) {
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        return GenericTypeValidator.formatByte(value) != null;</span>
+    }
+
+    /**
+     * Checks if the field is a valid credit card number.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value is valid Credit Card Number.
+     */
+    public static boolean isCreditCard(final String value) {
+<span class="nc" id="L91">        return Constants.CREDIT_CARD_VALIDATOR.isValid(value);</span>
+    }
+
+    /**
+     * Checks if the field is a valid date.  The {@link Locale} is
+     * used with {@link DateFormat}.  The setLenient method
+     * is set to {@code false} for all.
+     *
+     * @param value The value validation is being performed on.
+     * @param locale The locale to use for the date format, defaults to the
+     * system default if null.
+     * @return true if the value can be converted to a Date.
+     */
+    public static boolean isDate(final String value, final Locale locale) {
+<span class="nc" id="L105">        return DateValidator.getInstance().isValid(value, locale);</span>
+    }
+
+    /**
+     * Checks if the field is a valid date.  The pattern is used with
+     * {@link SimpleDateFormat}.  If strict is true, then the
+     * length will be checked so '2/12/1999' will not pass validation with
+     * the format 'MM/dd/yyyy' because the month isn't two digits.
+     * The setLenient method is set to {@code false} for all.
+     *
+     * @param value The value validation is being performed on.
+     * @param datePattern The pattern passed to {@link SimpleDateFormat}.
+     * @param strict Whether or not to have an exact match of the datePattern.
+     * @return true if the value can be converted to a Date.
+     */
+    public static boolean isDate(final String value, final String datePattern, final boolean strict) {
+        // TODO method isValid() not yet supported in routines version
+<span class="nc" id="L122">        return org.apache.commons.validator.DateValidator.getInstance().isValid(value, datePattern, strict);</span>
+    }
+
+    /**
+     * Checks if the value can safely be converted to a double primitive.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value can be converted to a Double.
+     */
+    public static boolean isDouble(final String value) {
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        return GenericTypeValidator.formatDouble(value) != null;</span>
+    }
+
+    /**
+     * Checks if a field has a valid e-mail address.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value is valid Email Address.
+     */
+    public static boolean isEmail(final String value) {
+<span class="nc" id="L142">        return EmailValidator.getInstance().isValid(value);</span>
+    }
+
+    /**
+     * Checks if the value can safely be converted to a float primitive.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value can be converted to a Float.
+     */
+    public static boolean isFloat(final String value) {
+<span class="nc bnc" id="L152" title="All 2 branches missed.">        return GenericTypeValidator.formatFloat(value) != null;</span>
+    }
+
+    /**
+    * Checks if a value is within a range (min &amp;amp; max specified
+    * in the vars attribute).
+    *
+    * @param value The value validation is being performed on.
+    * @param min The minimum value of the range.
+    * @param max The maximum value of the range.
+     * @return true if the value is in the specified range.
+    */
+    public static boolean isInRange(final byte value, final byte min, final byte max) {
+<span class="nc bnc" id="L165" title="All 4 branches missed.">        return value &gt;= min &amp;&amp; value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if a value is within a range (min &amp;amp; max specified
+     * in the vars attribute).
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return true if the value is in the specified range.
+     */
+    public static boolean isInRange(final double value, final double min, final double max) {
+<span class="nc bnc" id="L178" title="All 4 branches missed.">        return value &gt;= min &amp;&amp; value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if a value is within a range (min &amp;amp; max specified
+     * in the vars attribute).
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return true if the value is in the specified range.
+     */
+    public static boolean isInRange(final float value, final float min, final float max) {
+<span class="nc bnc" id="L191" title="All 4 branches missed.">        return value &gt;= min &amp;&amp; value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if a value is within a range (min &amp;amp; max specified
+     * in the vars attribute).
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return true if the value is in the specified range.
+     */
+    public static boolean isInRange(final int value, final int min, final int max) {
+<span class="nc bnc" id="L204" title="All 4 branches missed.">        return value &gt;= min &amp;&amp; value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if a value is within a range (min &amp;amp; max specified
+     * in the vars attribute).
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return true if the value is in the specified range.
+     */
+    public static boolean isInRange(final long value, final long min, final long max) {
+<span class="nc bnc" id="L217" title="All 4 branches missed.">        return value &gt;= min &amp;&amp; value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if a value is within a range (min &amp;amp; max specified
+     * in the vars attribute).
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return true if the value is in the specified range.
+     */
+    public static boolean isInRange(final short value, final short min, final short max) {
+<span class="nc bnc" id="L230" title="All 4 branches missed.">        return value &gt;= min &amp;&amp; value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if the value can safely be converted to an int primitive.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value can be converted to an Integer.
+     */
+    public static boolean isInt(final String value) {
+<span class="nc bnc" id="L240" title="All 2 branches missed.">        return GenericTypeValidator.formatInt(value) != null;</span>
+    }
+
+    /**
+     * Checks if the value can safely be converted to a long primitive.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value can be converted to a Long.
+     */
+    public static boolean isLong(final String value) {
+<span class="nc bnc" id="L250" title="All 2 branches missed.">        return GenericTypeValidator.formatLong(value) != null;</span>
+    }
+
+    /**
+     * Checks if the value can safely be converted to a short primitive.
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value can be converted to a Short.
+     */
+    public static boolean isShort(final String value) {
+<span class="nc bnc" id="L260" title="All 2 branches missed.">        return GenericTypeValidator.formatShort(value) != null;</span>
+    }
+
+    /**
+     * Checks if a field is a valid URL address.
+     * &lt;p&gt;
+     * If you need to modify what is considered valid then
+     * consider using the UrlValidator directly.
+     * &lt;/p&gt;
+     *
+     * @param value The value validation is being performed on.
+     * @return true if the value is valid Url.
+     */
+    public static boolean isUrl(final String value) {
+<span class="nc" id="L274">        return Constants.URL_VALIDATOR.isValid(value);</span>
+    }
+
+    /**
+     * Checks if the value matches the regular expression.
+     *
+     * @param value The value validation is being performed on.
+     * @param regexp The regular expression.
+     * @return true if matches the regular expression.
+     */
+    public static boolean matchRegexp(final String value, final String regexp) {
+<span class="nc bnc" id="L285" title="All 4 branches missed.">        if (regexp == null || regexp.isEmpty()) {</span>
+<span class="nc" id="L286">            return false;</span>
+        }
+
+<span class="nc" id="L289">        return Pattern.matches(regexp, value);</span>
+    }
+
+    /**
+     * Checks if the value's length is less than or equal to the max.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum length.
+     * @return true if the value's length is less than the specified maximum.
+     */
+    public static boolean maxLength(final String value, final int max) {
+<span class="nc bnc" id="L300" title="All 2 branches missed.">        return value.length() &lt;= max;</span>
+    }
+
+    /**
+     * Checks if the value's adjusted length is less than or equal to the max.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum length.
+     * @param lineEndLength The length to use for line endings.
+     * @return true if the value's length is less than the specified maximum.
+     */
+    public static boolean maxLength(final String value, final int max, final int lineEndLength) {
+<span class="nc" id="L312">        final int adjustAmount = adjustForLineEnding(value, lineEndLength);</span>
+<span class="nc bnc" id="L313" title="All 2 branches missed.">        return value.length() + adjustAmount &lt;= max;</span>
+    }
+
+    /**
+     * Checks if the value is less than or equal to the max.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum numeric value.
+     * @return true if the value is &amp;lt;= the specified maximum.
+     */
+    public static boolean maxValue(final double value, final double max) {
+<span class="nc bnc" id="L324" title="All 2 branches missed.">        return value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if the value is less than or equal to the max.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum numeric value.
+     * @return true if the value is &amp;lt;= the specified maximum.
+     */
+    public static boolean maxValue(final float value, final float max) {
+<span class="nc bnc" id="L335" title="All 2 branches missed.">        return value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if the value is less than or equal to the max.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum numeric value.
+     * @return true if the value is &amp;lt;= the specified maximum.
+     */
+    public static boolean maxValue(final int value, final int max) {
+<span class="nc bnc" id="L346" title="All 2 branches missed.">        return value &lt;= max;</span>
+    }
+
+    // See https://issues.apache.org/bugzilla/show_bug.cgi?id=29015 regarding the &quot;value&quot; methods.
+
+    /**
+     * Checks if the value is less than or equal to the max.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum numeric value.
+     * @return true if the value is &amp;lt;= the specified maximum.
+     */
+    public static boolean maxValue(final long value, final long max) {
+<span class="nc bnc" id="L359" title="All 2 branches missed.">        return value &lt;= max;</span>
+    }
+
+    /**
+     * Checks if the value's length is greater than or equal to the min.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum length.
+     * @return true if the value's length is more than the specified minimum.
+     */
+    public static boolean minLength(final String value, final int min) {
+<span class="nc bnc" id="L370" title="All 2 branches missed.">        return value.length() &gt;= min;</span>
+    }
+
+    /**
+     * Checks if the value's adjusted length is greater than or equal to the min.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum length.
+     * @param lineEndLength The length to use for line endings.
+     * @return true if the value's length is more than the specified minimum.
+     */
+    public static boolean minLength(final String value, final int min, final int lineEndLength) {
+<span class="nc" id="L382">        final int adjustAmount = adjustForLineEnding(value, lineEndLength);</span>
+<span class="nc bnc" id="L383" title="All 2 branches missed.">        return value.length() + adjustAmount &gt;= min;</span>
+    }
+
+    /**
+     * Checks if the value is greater than or equal to the min.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum numeric value.
+     * @return true if the value is &amp;gt;= the specified minimum.
+     */
+    public static boolean minValue(final double value, final double min) {
+<span class="nc bnc" id="L394" title="All 2 branches missed.">        return value &gt;= min;</span>
+    }
+
+    /**
+     * Checks if the value is greater than or equal to the min.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum numeric value.
+     * @return true if the value is &amp;gt;= the specified minimum.
+     */
+    public static boolean minValue(final float value, final float min) {
+<span class="nc bnc" id="L405" title="All 2 branches missed.">        return value &gt;= min;</span>
+    }
+
+    /**
+     * Checks if the value is greater than or equal to the min.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum numeric value.
+     * @return true if the value is &amp;gt;= the specified minimum.
+     */
+    public static boolean minValue(final int value, final int min) {
+<span class="nc bnc" id="L416" title="All 2 branches missed.">        return value &gt;= min;</span>
+    }
+
+    /**
+     * Checks if the value is greater than or equal to the min.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum numeric value.
+     * @return true if the value is &amp;gt;= the specified minimum.
+     */
+    public static boolean minValue(final long value, final long min) {
+<span class="nc bnc" id="L427" title="All 2 branches missed.">        return value &gt;= min;</span>
+    }
+
+    /**
+     * Constructs a new instance.
+     *
+     * @deprecated Will be private in the next major version.
+     */
+    @Deprecated
+<span class="nc" id="L436">    public GenericValidator() {</span>
+        // empty
+<span class="nc" id="L438">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

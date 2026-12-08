@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ISINValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">ISINValidator.java</span></div><h1>ISINValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.io.Serializable;
+import java.util.Arrays;
+import java.util.Locale;
+
+import org.apache.commons.validator.routines.checkdigit.ISINCheckDigit;
+
+/**
+ * &lt;strong&gt;ISIN&lt;/strong&gt; (International Securities Identifying Number) validation.
+ *
+ * &lt;p&gt;
+ * ISIN Numbers are 12 character alphanumeric codes used to identify Securities.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * ISINs consist of two alphabetic characters,
+ * which are the ISO 3166-1 alpha-2 code for the issuing country,
+ * nine alphanumeric characters (the National Securities Identifying Number, or NSIN, which identifies the security),
+ * and one numerical check digit.
+ * They are 12 characters in length.
+ * &lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * See &lt;a href=&quot;https://en.wikipedia.org/wiki/ISIN&quot;&gt;Wikipedia - ISIN&lt;/a&gt;
+ * for more details.
+ * &lt;/p&gt;
+ *
+ * @since 1.7
+ */
+public class ISINValidator implements Serializable {
+
+    private static final long serialVersionUID = -5964391439144260936L;
+
+    private static final String ISIN_REGEX = &quot;([A-Z]{2}[A-Z0-9]{9}[0-9])&quot;;
+
+<span class="nc" id="L53">    private static final CodeValidator VALIDATOR = new CodeValidator(ISIN_REGEX, 12, ISINCheckDigit.ISIN_CHECK_DIGIT);</span>
+
+    /** ISIN Code Validator (no countryCode check) */
+<span class="nc" id="L56">    private static final ISINValidator ISIN_VALIDATOR_FALSE = new ISINValidator(false);</span>
+
+    /** ISIN Code Validator (with countryCode check) */
+<span class="nc" id="L59">    private static final ISINValidator ISIN_VALIDATOR_TRUE = new ISINValidator(true);</span>
+
+<span class="nc" id="L61">    private static final String [] CCODES = Locale.getISOCountries();</span>
+
+    /**
+     * All codes from ISO 3166-1 alpha-2 except unassigned code elements.
+     *
+     * From https://www.iso.org/obp/ui/#iso:pub:PUB500001:en as of 2024-03-23.
+     */
+<span class="nc" id="L68">    private static final String[] SPECIALS = {</span>
+            &quot;AA&quot;,
+            &quot;AC&quot;,
+            &quot;AD&quot;,
+            &quot;AE&quot;,
+            &quot;AF&quot;,
+            &quot;AG&quot;,
+            &quot;AI&quot;,
+            &quot;AL&quot;,
+            &quot;AM&quot;,
+            &quot;AN&quot;,
+            &quot;AO&quot;,
+            &quot;AP&quot;,
+            &quot;AQ&quot;,
+            &quot;AR&quot;,
+            &quot;AS&quot;,
+            &quot;AT&quot;,
+            &quot;AU&quot;,
+            &quot;AW&quot;,
+            &quot;AX&quot;,
+            &quot;AZ&quot;,
+            &quot;BA&quot;,
+            &quot;BB&quot;,
+            &quot;BD&quot;,
+            &quot;BE&quot;,
+            &quot;BF&quot;,
+            &quot;BG&quot;,
+            &quot;BH&quot;,
+            &quot;BI&quot;,
+            &quot;BJ&quot;,
+            &quot;BL&quot;,
+            &quot;BM&quot;,
+            &quot;BN&quot;,
+            &quot;BO&quot;,
+            &quot;BQ&quot;,
+            &quot;BR&quot;,
+            &quot;BS&quot;,
+            &quot;BT&quot;,
+            &quot;BU&quot;,
+            &quot;BV&quot;,
+            &quot;BW&quot;,
+            &quot;BX&quot;,
+            &quot;BY&quot;,
+            &quot;BZ&quot;,
+            &quot;CA&quot;,
+            &quot;CC&quot;,
+            &quot;CD&quot;,
+            &quot;CF&quot;,
+            &quot;CG&quot;,
+            &quot;CH&quot;,
+            &quot;CI&quot;,
+            &quot;CK&quot;,
+            &quot;CL&quot;,
+            &quot;CM&quot;,
+            &quot;CN&quot;,
+            &quot;CO&quot;,
+            &quot;CP&quot;,
+            &quot;CQ&quot;,
+            &quot;CR&quot;,
+            &quot;CS&quot;,
+            &quot;CT&quot;,
+            &quot;CU&quot;,
+            &quot;CV&quot;,
+            &quot;CW&quot;,
+            &quot;CX&quot;,
+            &quot;CY&quot;,
+            &quot;CZ&quot;,
+            &quot;DD&quot;,
+            &quot;DE&quot;,
+            &quot;DG&quot;,
+            &quot;DJ&quot;,
+            &quot;DK&quot;,
+            &quot;DM&quot;,
+            &quot;DO&quot;,
+            &quot;DY&quot;,
+            &quot;DZ&quot;,
+            &quot;EA&quot;,
+            &quot;EC&quot;,
+            &quot;EE&quot;,
+            &quot;EF&quot;,
+            &quot;EG&quot;,
+            &quot;EH&quot;,
+            &quot;EM&quot;,
+            &quot;EP&quot;,
+            &quot;ER&quot;,
+            &quot;ES&quot;,
+            &quot;ET&quot;,
+            &quot;EU&quot;,
+            &quot;EV&quot;,
+            &quot;EW&quot;,
+            &quot;EZ&quot;,
+            &quot;FI&quot;,
+            &quot;FJ&quot;,
+            &quot;FK&quot;,
+            &quot;FL&quot;,
+            &quot;FM&quot;,
+            &quot;FO&quot;,
+            &quot;FQ&quot;,
+            &quot;FR&quot;,
+            &quot;FX&quot;,
+            &quot;GA&quot;,
+            &quot;GB&quot;,
+            &quot;GC&quot;,
+            &quot;GD&quot;,
+            &quot;GE&quot;,
+            &quot;GF&quot;,
+            &quot;GG&quot;,
+            &quot;GH&quot;,
+            &quot;GI&quot;,
+            &quot;GL&quot;,
+            &quot;GM&quot;,
+            &quot;GN&quot;,
+            &quot;GP&quot;,
+            &quot;GQ&quot;,
+            &quot;GR&quot;,
+            &quot;GS&quot;,
+            &quot;GT&quot;,
+            &quot;GU&quot;,
+            &quot;GW&quot;,
+            &quot;GY&quot;,
+            &quot;HK&quot;,
+            &quot;HM&quot;,
+            &quot;HN&quot;,
+            &quot;HR&quot;,
+            &quot;HT&quot;,
+            &quot;HU&quot;,
+            &quot;HV&quot;,
+            &quot;IB&quot;,
+            &quot;IC&quot;,
+            &quot;ID&quot;,
+            &quot;IE&quot;,
+            &quot;IL&quot;,
+            &quot;IM&quot;,
+            &quot;IN&quot;,
+            &quot;IO&quot;,
+            &quot;IQ&quot;,
+            &quot;IR&quot;,
+            &quot;IS&quot;,
+            &quot;IT&quot;,
+            &quot;JA&quot;,
+            &quot;JE&quot;,
+            &quot;JM&quot;,
+            &quot;JO&quot;,
+            &quot;JP&quot;,
+            &quot;JT&quot;,
+            &quot;KE&quot;,
+            &quot;KG&quot;,
+            &quot;KH&quot;,
+            &quot;KI&quot;,
+            &quot;KM&quot;,
+            &quot;KN&quot;,
+            &quot;KP&quot;,
+            &quot;KR&quot;,
+            &quot;KW&quot;,
+            &quot;KY&quot;,
+            &quot;KZ&quot;,
+            &quot;LA&quot;,
+            &quot;LB&quot;,
+            &quot;LC&quot;,
+            &quot;LF&quot;,
+            &quot;LI&quot;,
+            &quot;LK&quot;,
+            &quot;LR&quot;,
+            &quot;LS&quot;,
+            &quot;LT&quot;,
+            &quot;LU&quot;,
+            &quot;LV&quot;,
+            &quot;LY&quot;,
+            &quot;MA&quot;,
+            &quot;MC&quot;,
+            &quot;MD&quot;,
+            &quot;ME&quot;,
+            &quot;MF&quot;,
+            &quot;MG&quot;,
+            &quot;MH&quot;,
+            &quot;MI&quot;,
+            &quot;MK&quot;,
+            &quot;ML&quot;,
+            &quot;MM&quot;,
+            &quot;MN&quot;,
+            &quot;MO&quot;,
+            &quot;MP&quot;,
+            &quot;MQ&quot;,
+            &quot;MR&quot;,
+            &quot;MS&quot;,
+            &quot;MT&quot;,
+            &quot;MU&quot;,
+            &quot;MV&quot;,
+            &quot;MW&quot;,
+            &quot;MX&quot;,
+            &quot;MY&quot;,
+            &quot;MZ&quot;,
+            &quot;NA&quot;,
+            &quot;NC&quot;,
+            &quot;NE&quot;,
+            &quot;NF&quot;,
+            &quot;NG&quot;,
+            &quot;NH&quot;,
+            &quot;NI&quot;,
+            &quot;NL&quot;,
+            &quot;NO&quot;,
+            &quot;NP&quot;,
+            &quot;NQ&quot;,
+            &quot;NR&quot;,
+            &quot;NT&quot;,
+            &quot;NU&quot;,
+            &quot;NZ&quot;,
+            &quot;OA&quot;,
+            &quot;OM&quot;,
+            &quot;PA&quot;,
+            &quot;PC&quot;,
+            &quot;PE&quot;,
+            &quot;PF&quot;,
+            &quot;PG&quot;,
+            &quot;PH&quot;,
+            &quot;PI&quot;,
+            &quot;PK&quot;,
+            &quot;PL&quot;,
+            &quot;PM&quot;,
+            &quot;PN&quot;,
+            &quot;PR&quot;,
+            &quot;PS&quot;,
+            &quot;PT&quot;,
+            &quot;PU&quot;,
+            &quot;PW&quot;,
+            &quot;PY&quot;,
+            &quot;PZ&quot;,
+            &quot;QA&quot;,
+            &quot;QM&quot;,
+            &quot;QN&quot;,
+            &quot;QO&quot;,
+            &quot;QP&quot;,
+            &quot;QQ&quot;,
+            &quot;QR&quot;,
+            &quot;QS&quot;,
+            &quot;QT&quot;,
+            &quot;QU&quot;,
+            &quot;QV&quot;,
+            &quot;QW&quot;,
+            &quot;QX&quot;,
+            &quot;QY&quot;,
+            &quot;QZ&quot;,
+            &quot;RA&quot;,
+            &quot;RB&quot;,
+            &quot;RC&quot;,
+            &quot;RE&quot;,
+            &quot;RH&quot;,
+            &quot;RI&quot;,
+            &quot;RL&quot;,
+            &quot;RM&quot;,
+            &quot;RN&quot;,
+            &quot;RO&quot;,
+            &quot;RP&quot;,
+            &quot;RS&quot;,
+            &quot;RU&quot;,
+            &quot;RW&quot;,
+            &quot;SA&quot;,
+            &quot;SB&quot;,
+            &quot;SC&quot;,
+            &quot;SD&quot;,
+            &quot;SE&quot;,
+            &quot;SF&quot;,
+            &quot;SG&quot;,
+            &quot;SH&quot;,
+            &quot;SI&quot;,
+            &quot;SJ&quot;,
+            &quot;SK&quot;,
+            &quot;SL&quot;,
+            &quot;SM&quot;,
+            &quot;SN&quot;,
+            &quot;SO&quot;,
+            &quot;SR&quot;,
+            &quot;SS&quot;,
+            &quot;ST&quot;,
+            &quot;SU&quot;,
+            &quot;SV&quot;,
+            &quot;SX&quot;,
+            &quot;SY&quot;,
+            &quot;SZ&quot;,
+            &quot;TA&quot;,
+            &quot;TC&quot;,
+            &quot;TD&quot;,
+            &quot;TF&quot;,
+            &quot;TG&quot;,
+            &quot;TH&quot;,
+            &quot;TJ&quot;,
+            &quot;TK&quot;,
+            &quot;TL&quot;,
+            &quot;TM&quot;,
+            &quot;TN&quot;,
+            &quot;TO&quot;,
+            &quot;TP&quot;,
+            &quot;TR&quot;,
+            &quot;TT&quot;,
+            &quot;TV&quot;,
+            &quot;TW&quot;,
+            &quot;TZ&quot;,
+            &quot;UA&quot;,
+            &quot;UG&quot;,
+            &quot;UK&quot;,
+            &quot;UM&quot;,
+            &quot;UN&quot;,
+            &quot;US&quot;,
+            &quot;UY&quot;,
+            &quot;UZ&quot;,
+            &quot;VA&quot;,
+            &quot;VC&quot;,
+            &quot;VD&quot;,
+            &quot;VE&quot;,
+            &quot;VG&quot;,
+            &quot;VI&quot;,
+            &quot;VN&quot;,
+            &quot;VU&quot;,
+            &quot;WF&quot;,
+            &quot;WG&quot;,
+            &quot;WK&quot;,
+            &quot;WL&quot;,
+            &quot;WO&quot;,
+            &quot;WS&quot;,
+            &quot;WV&quot;,
+            &quot;XA&quot;,
+            &quot;XB&quot;,
+            &quot;XC&quot;,
+            &quot;XD&quot;,
+            &quot;XE&quot;,
+            &quot;XF&quot;,
+            &quot;XG&quot;,
+            &quot;XH&quot;,
+            &quot;XI&quot;,
+            &quot;XJ&quot;,
+            &quot;XK&quot;,
+            &quot;XL&quot;,
+            &quot;XM&quot;,
+            &quot;XN&quot;,
+            &quot;XO&quot;,
+            &quot;XP&quot;,
+            &quot;XQ&quot;,
+            &quot;XR&quot;,
+            &quot;XS&quot;,
+            &quot;XT&quot;,
+            &quot;XU&quot;,
+            &quot;XV&quot;,
+            &quot;XW&quot;,
+            &quot;XX&quot;,
+            &quot;XY&quot;,
+            &quot;XZ&quot;,
+            &quot;YD&quot;,
+            &quot;YE&quot;,
+            &quot;YT&quot;,
+            &quot;YU&quot;,
+            &quot;YV&quot;,
+            &quot;ZA&quot;,
+            &quot;ZM&quot;,
+            &quot;ZR&quot;,
+            &quot;ZW&quot;,
+            &quot;ZZ&quot;,
+    };
+
+    static {
+<span class="nc" id="L427">        Arrays.sort(CCODES); // we cannot assume the codes are sorted</span>
+<span class="nc" id="L428">        Arrays.sort(SPECIALS); // Just in case ...</span>
+<span class="nc" id="L429">    }</span>
+
+    /**
+     * Gets the singleton instance of the ISIN validator.
+     *
+     * @param checkCountryCode whether to check the country-code prefix or not
+     * @return A singleton instance of the appropriate ISIN validator.
+     */
+    public static ISINValidator getInstance(final boolean checkCountryCode) {
+<span class="nc bnc" id="L438" title="All 2 branches missed.">        return checkCountryCode ? ISIN_VALIDATOR_TRUE : ISIN_VALIDATOR_FALSE;</span>
+    }
+
+    /**
+     * Whether to check the country code during validation.
+     */
+    private final boolean checkCountryCode;
+
+<span class="nc" id="L446">    private ISINValidator(final boolean checkCountryCode) {</span>
+<span class="nc" id="L447">        this.checkCountryCode = checkCountryCode;</span>
+<span class="nc" id="L448">    }</span>
+
+    private boolean checkCode(final String code) {
+<span class="nc bnc" id="L451" title="All 4 branches missed.">        return Arrays.binarySearch(CCODES, code) &gt;= 0 || Arrays.binarySearch(SPECIALS, code) &gt;= 0;</span>
+    }
+
+    /**
+     * Tests whether the code is a valid ISIN code after any transformation
+     * by the validate routine.
+     *
+     * @param code The code to validate.
+     * @return {@code true} if a valid ISIN
+     * code, otherwise {@code false}.
+     */
+    public boolean isValid(final String code) {
+<span class="nc bnc" id="L463" title="All 2 branches missed.">        return validate(code) != null;</span>
+    }
+
+    /**
+     * Checks the code is valid ISIN code.
+     *
+     * @param code The code to validate.
+     * @return A valid ISIN code if valid, otherwise {@code null}.
+     */
+    public Object validate(final String code) {
+<span class="nc" id="L473">        final Object validate = VALIDATOR.validate(code);</span>
+<span class="nc bnc" id="L474" title="All 4 branches missed.">        if (validate != null &amp;&amp; checkCountryCode) {</span>
+<span class="nc bnc" id="L475" title="All 2 branches missed.">            return checkCode(validate.toString().substring(0, 2)) ? validate : null;</span>
+        }
+<span class="nc" id="L477">        return validate;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

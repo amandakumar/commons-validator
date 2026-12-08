@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LongValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">LongValidator.java</span></div><h1>LongValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.text.Format;
+import java.text.NumberFormat;
+import java.util.Locale;
+
+/**
+ * &lt;strong&gt;Long Validation&lt;/strong&gt; and Conversion routines ({@link Long}).
+ *
+ * &lt;p&gt;This validator provides a number of methods for
+ *    validating/converting a {@link String} value to
+ *    a {@code Long} using {@link NumberFormat}
+ *    to parse either:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;using the default format for the default {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using a specified pattern with the default {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using the default format for a specified {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using a specified pattern with a specified {@link Locale}&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * &lt;p&gt;Use one of the {@code isValid()} methods to just validate or
+ *    one of the {@code validate()} methods to validate and receive a
+ *    &lt;em&gt;converted&lt;/em&gt; {@code Long} value.&lt;/p&gt;
+ *
+ * &lt;p&gt;Once a value has been successfully converted the following
+ *    methods can be used to perform minimum, maximum and range checks:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;{@code minValue()} checks whether the value is greater
+ *           than or equal to a specified minimum.&lt;/li&gt;
+ *       &lt;li&gt;{@code maxValue()} checks whether the value is less
+ *           than or equal to a specified maximum.&lt;/li&gt;
+ *       &lt;li&gt;{@code isInRange()} checks whether the value is within
+ *           a specified range of values.&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * &lt;p&gt;So that the same mechanism used for parsing an &lt;em&gt;input&lt;/em&gt; value
+ *    for validation can be used to format &lt;em&gt;output&lt;/em&gt;, corresponding
+ *    {@code format()} methods are also provided. That is you can
+ *    format either:&lt;/p&gt;
+ *    &lt;ul&gt;
+ *       &lt;li&gt;using a specified pattern&lt;/li&gt;
+ *       &lt;li&gt;using the format for a specified {@link Locale}&lt;/li&gt;
+ *       &lt;li&gt;using the format for the &lt;em&gt;default&lt;/em&gt; {@link Locale}&lt;/li&gt;
+ *    &lt;/ul&gt;
+ *
+ * @since 1.3.0
+ */
+public class LongValidator extends AbstractNumberValidator {
+
+    private static final long serialVersionUID = -5117231731027866098L;
+
+<span class="nc" id="L68">    private static final LongValidator VALIDATOR = new LongValidator();</span>
+
+    /**
+     * Gets the singleton instance of this validator.
+     *
+     * @return A singleton instance of the LongValidator.
+     */
+    public static LongValidator getInstance() {
+<span class="nc" id="L76">        return VALIDATOR;</span>
+    }
+
+    /**
+     * Constructs a &lt;em&gt;strict&lt;/em&gt; instance.
+     */
+    public LongValidator() {
+<span class="nc" id="L83">        this(true, STANDARD_FORMAT);</span>
+<span class="nc" id="L84">    }</span>
+
+    /**
+     * Construct an instance with the specified strict setting
+     *    and format type.
+     *
+     * &lt;p&gt;The {@code formatType} specified what type of
+     *    {@code NumberFormat} is created - valid types
+     *    are:&lt;/p&gt;
+     *    &lt;ul&gt;
+     *       &lt;li&gt;AbstractNumberValidator.STANDARD_FORMAT -to create
+     *           &lt;em&gt;standard&lt;/em&gt; number formats (the default).&lt;/li&gt;
+     *       &lt;li&gt;AbstractNumberValidator.CURRENCY_FORMAT -to create
+     *           &lt;em&gt;currency&lt;/em&gt; number formats.&lt;/li&gt;
+     *       &lt;li&gt;AbstractNumberValidator.PERCENT_FORMAT -to create
+     *           &lt;em&gt;percent&lt;/em&gt; number formats (the default).&lt;/li&gt;
+     *    &lt;/ul&gt;
+     *
+     * @param strict {@code true} if strict
+     *        {@code Format} parsing should be used.
+     * @param formatType The {@code NumberFormat} type to
+     *        create for validation, default is STANDARD_FORMAT.
+     */
+    public LongValidator(final boolean strict, final int formatType) {
+<span class="nc" id="L108">        super(strict, formatType, false);</span>
+<span class="nc" id="L109">    }</span>
+
+    /**
+     * Check if the value is within a specified range.
+     *
+     * @param value The {@code Number} value to check.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return {@code true} if the value is within the
+     *         specified range.
+     */
+    public boolean isInRange(final long value, final long min, final long max) {
+<span class="nc bnc" id="L121" title="All 4 branches missed.">        return value &gt;= min &amp;&amp; value &lt;= max;</span>
+    }
+
+    /**
+     * Check if the value is within a specified range.
+     *
+     * @param value The {@code Number} value to check.
+     * @param min The minimum value of the range.
+     * @param max The maximum value of the range.
+     * @return {@code true} if the value is within the
+     *         specified range.
+     */
+    public boolean isInRange(final Long value, final long min, final long max) {
+<span class="nc" id="L134">        return isInRange(value.longValue(), min, max);</span>
+    }
+
+    /**
+     * Check if the value is less than or equal to a maximum.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum value.
+     * @return {@code true} if the value is less than
+     *         or equal to the maximum.
+     */
+    public boolean maxValue(final long value, final long max) {
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        return value &lt;= max;</span>
+    }
+
+    /**
+     * Check if the value is less than or equal to a maximum.
+     *
+     * @param value The value validation is being performed on.
+     * @param max The maximum value.
+     * @return {@code true} if the value is less than
+     *         or equal to the maximum.
+     */
+    public boolean maxValue(final Long value, final long max) {
+<span class="nc" id="L158">        return maxValue(value.longValue(), max);</span>
+    }
+
+    /**
+     * Check if the value is greater than or equal to a minimum.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value.
+     * @return {@code true} if the value is greater than
+     *         or equal to the minimum.
+     */
+    public boolean minValue(final long value, final long min) {
+<span class="nc bnc" id="L170" title="All 2 branches missed.">        return value &gt;= min;</span>
+    }
+
+    /**
+     * Check if the value is greater than or equal to a minimum.
+     *
+     * @param value The value validation is being performed on.
+     * @param min The minimum value.
+     * @return {@code true} if the value is greater than
+     *         or equal to the minimum.
+     */
+    public boolean minValue(final Long value, final long min) {
+<span class="nc" id="L182">        return minValue(value.longValue(), min);</span>
+    }
+
+    /**
+     * Convert the parsed value to a {@code Long}.
+     *
+     * @param value The parsed {@code Number} object created.
+     * @param formatter The Format used to parse the value with.
+     * @return The parsed {@code Number} converted to a
+     *         {@code Long}.
+     */
+    @Override
+    protected Object processParsedValue(final Object value, final Format formatter) {
+
+        // Parsed value will be Long if it fits in a long and is not fractional
+<span class="nc bnc" id="L197" title="All 2 branches missed.">        if (value instanceof Long) {</span>
+<span class="nc" id="L198">            return value;</span>
+        }
+<span class="nc" id="L200">        return null;</span>
+
+    }
+
+    /**
+     * Validate/convert a {@code Long} using the default
+     *    {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @return The parsed {@code Long} if valid or {@code null}
+     *  if invalid.
+     */
+    public Long validate(final String value) {
+<span class="nc" id="L213">        return (Long) parse(value, (String) null, (Locale) null);</span>
+    }
+
+    /**
+     * Validate/convert a {@code Long} using the
+     *    specified {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @param locale The locale to use for the number format, system default if null.
+     * @return The parsed {@code Long} if valid or {@code null} if invalid.
+     */
+    public Long validate(final String value, final Locale locale) {
+<span class="nc" id="L225">        return (Long) parse(value, (String) null, locale);</span>
+    }
+
+    /**
+     * Validate/convert a {@code Long} using the
+     *    specified &lt;em&gt;pattern&lt;/em&gt;.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against.
+     * @return The parsed {@code Long} if valid or {@code null} if invalid.
+     */
+    public Long validate(final String value, final String pattern) {
+<span class="nc" id="L237">        return (Long) parse(value, pattern, (Locale) null);</span>
+    }
+
+    /**
+     * Validate/convert a {@code Long} using the
+     *    specified pattern and/ or {@link Locale}.
+     *
+     * @param value The value validation is being performed on.
+     * @param pattern The pattern used to validate the value against, or the
+     *        default for the {@link Locale} if {@code null}.
+     * @param locale The locale to use for the date format, system default if null.
+     * @return The parsed {@code Long} if valid or {@code null} if invalid.
+     */
+    public Long validate(final String value, final String pattern, final Locale locale) {
+<span class="nc" id="L251">        return (Long) parse(value, pattern, locale);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

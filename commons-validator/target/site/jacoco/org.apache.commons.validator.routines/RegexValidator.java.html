@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegexValidator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator.routines</a> &gt; <span class="el_source">RegexValidator.java</span></div><h1>RegexValidator.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator.routines;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * &lt;strong&gt;Regular Expression&lt;/strong&gt; validation (using the JRE's regular expression support).
+ * &lt;p&gt;
+ * Constructs the validator either for a single regular expression or a set (array) of regular expressions. By default, validation is &lt;em&gt;case sensitive&lt;/em&gt; but
+ * constructors are provided to allow &lt;em&gt;case insensitive&lt;/em&gt; validation. For example to create a validator which does &lt;em&gt;case insensitive&lt;/em&gt; validation
+ * for a set of regular expressions:
+ * &lt;/p&gt;
+ *
+ * &lt;pre&gt;
+ * &lt;code&gt;
+ * String[] regexs = new String[] {...};
+ * RegexValidator validator = new RegexValidator(regexs, false);
+ * &lt;/code&gt;
+ * &lt;/pre&gt;
+ *
+ * &lt;ul&gt;
+ * &lt;li&gt;Validate {@code true} or {@code false}:&lt;/li&gt;
+ * &lt;li&gt;
+ * &lt;ul&gt;
+ * &lt;li&gt;{@code boolean valid = validator.isValid(value);}&lt;/li&gt;
+ * &lt;/ul&gt;
+ * &lt;/li&gt;
+ * &lt;li&gt;Validate returning an aggregated String of the matched groups:&lt;/li&gt;
+ * &lt;li&gt;
+ * &lt;ul&gt;
+ * &lt;li&gt;{@code String result = validator.validate(value);}&lt;/li&gt;
+ * &lt;/ul&gt;
+ * &lt;/li&gt;
+ * &lt;li&gt;Validate returning the matched groups:&lt;/li&gt;
+ * &lt;li&gt;
+ * &lt;ul&gt;
+ * &lt;li&gt;{@code String[] result = validator.match(value);}&lt;/li&gt;
+ * &lt;/ul&gt;
+ * &lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;strong&gt;Note that patterns are matched against the entire input.&lt;/strong&gt;
+ *
+ * &lt;p&gt;
+ * Cached instances pre-compile and re-use {@link Pattern}(s) - which according to the {@link Pattern} API are safe to use in a multi-threaded environment.
+ * &lt;/p&gt;
+ *
+ * @since 1.4
+ */
+public class RegexValidator implements Serializable {
+
+    private static final long serialVersionUID = -8832409930574867162L;
+
+    private static final int CASE_SENSITIVE = 0;
+
+    private static int toCompileFlags(final boolean caseSensitive) {
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        return caseSensitive ? CASE_SENSITIVE : Pattern.CASE_INSENSITIVE;</span>
+    }
+
+    /**
+     * Compiled RE patterns from constructors.
+     */
+    private final Pattern[] patterns;
+
+    /**
+     * Constructs a new instance that matches any one of the set of regular expressions with the specified case sensitivity.
+     *
+     * @param regexs The set of regular expressions this validator will validate against.
+     * @param flags  See flags in {@link Pattern#compile(String, int)}.
+     */
+<span class="fc" id="L89">    private RegexValidator(final int flags, final String... regexs) {</span>
+<span class="pc bpc" id="L90" title="2 of 4 branches missed.">        if (regexs == null || regexs.length == 0) {</span>
+<span class="nc" id="L91">            throw new IllegalArgumentException(&quot;Regular expressions are missing&quot;);</span>
+        }
+<span class="fc" id="L93">        patterns = new Pattern[regexs.length];</span>
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        for (int i = 0; i &lt; regexs.length; i++) {</span>
+<span class="fc" id="L95">            final String regex = regexs[i];</span>
+<span class="pc bpc" id="L96" title="2 of 4 branches missed.">            if (regex == null || regex.isEmpty()) {</span>
+<span class="nc" id="L97">                throw new IllegalArgumentException(&quot;Regular expression[&quot; + i + &quot;] is missing&quot;);</span>
+            }
+<span class="fc" id="L99">            patterns[i] = Pattern.compile(regex, flags);</span>
+        }
+<span class="fc" id="L101">    }</span>
+
+    /**
+     * Constructs a new &lt;em&gt;case sensitive&lt;/em&gt; instance that matches any one in the list of regular expressions.
+     *
+     * @param regexs The set of regular expressions this validator will validate against.
+     */
+    RegexValidator(final List&lt;String&gt; regexs) {
+<span class="nc" id="L109">        this(CASE_SENSITIVE, regexs.toArray(new String[] {}));</span>
+<span class="nc" id="L110">    }</span>
+
+    /**
+     * Constructs a new &lt;em&gt;case sensitive&lt;/em&gt; instance for a single regular expression.
+     *
+     * @param regex The regular expression this validator will validate against.
+     */
+    public RegexValidator(final String regex) {
+<span class="fc" id="L118">        this(CASE_SENSITIVE, regex);</span>
+<span class="fc" id="L119">    }</span>
+
+    /**
+     * Constructs a new &lt;em&gt;case sensitive&lt;/em&gt; instance that matches any one in the array of regular expressions.
+     *
+     * @param regexs The set of regular expressions this validator will validate against.
+     */
+    public RegexValidator(final String... regexs) {
+<span class="nc" id="L127">        this(CASE_SENSITIVE, regexs);</span>
+<span class="nc" id="L128">    }</span>
+
+    /**
+     * Constructs a new instance for a single regular expression with the specified case sensitivity.
+     *
+     * @param regex         The regular expression this validator will validate against.
+     * @param caseSensitive when {@code true} matching is &lt;em&gt;case sensitive&lt;/em&gt;, otherwise matching is &lt;em&gt;case insensitive&lt;/em&gt;.
+     */
+    public RegexValidator(final String regex, final boolean caseSensitive) {
+<span class="nc" id="L137">        this(toCompileFlags(caseSensitive), regex);</span>
+<span class="nc" id="L138">    }</span>
+
+    /**
+     * Constructs a new instance that matches any one of the set of regular expressions with the specified case sensitivity.
+     *
+     * @param regexs        The set of regular expressions this validator will validate against.
+     * @param caseSensitive when {@code true} matching is &lt;em&gt;case sensitive&lt;/em&gt;, otherwise matching is &lt;em&gt;case insensitive&lt;/em&gt;.
+     */
+    public RegexValidator(final String[] regexs, final boolean caseSensitive) {
+<span class="nc" id="L147">        this(toCompileFlags(caseSensitive), regexs);</span>
+<span class="nc" id="L148">    }</span>
+
+    /**
+     * Gets a copy of the Patterns.
+     *
+     * @return A copy of the Patterns.
+     * @since 1.8
+     */
+    public Pattern[] getPatterns() {
+<span class="nc" id="L157">        return patterns.clone();</span>
+    }
+
+    /**
+     * Validates a value against the set of regular expressions.
+     *
+     * @param value The value to validate.
+     * @return {@code true} if the value is valid otherwise {@code false}.
+     */
+    public boolean isValid(final String value) {
+<span class="nc bnc" id="L167" title="All 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L168">            return false;</span>
+        }
+<span class="nc bnc" id="L170" title="All 2 branches missed.">        for (final Pattern pattern : patterns) {</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">            if (pattern.matcher(value).matches()) {</span>
+<span class="nc" id="L172">                return true;</span>
+            }
+        }
+<span class="nc" id="L175">        return false;</span>
+    }
+
+    /**
+     * Validates a value against the set of regular expressions returning the array of matched groups.
+     *
+     * @param value The value to validate.
+     * @return String array of the &lt;em&gt;groups&lt;/em&gt; matched if valid or {@code null} if invalid.
+     */
+    public String[] match(final String value) {
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L186">            return null;</span>
+        }
+<span class="pc bpc" id="L188" title="1 of 2 branches missed.">        for (final Pattern pattern : patterns) {</span>
+<span class="fc" id="L189">            final Matcher matcher = pattern.matcher(value);</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">            if (matcher.matches()) {</span>
+<span class="fc" id="L191">                final int count = matcher.groupCount();</span>
+<span class="fc" id="L192">                final String[] groups = new String[count];</span>
+<span class="fc bfc" id="L193" title="All 2 branches covered.">                for (int j = 0; j &lt; count; j++) {</span>
+<span class="fc" id="L194">                    groups[j] = matcher.group(j + 1);</span>
+                }
+<span class="fc" id="L196">                return groups;</span>
+            }
+        }
+<span class="nc" id="L199">        return null;</span>
+    }
+
+    /**
+     * Provides a String representation of this validator.
+     *
+     * @return A String representation of this validator.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L209">        final StringBuilder buffer = new StringBuilder();</span>
+<span class="nc" id="L210">        buffer.append(&quot;RegexValidator{&quot;);</span>
+<span class="nc bnc" id="L211" title="All 2 branches missed.">        for (int i = 0; i &lt; patterns.length; i++) {</span>
+<span class="nc bnc" id="L212" title="All 2 branches missed.">            if (i &gt; 0) {</span>
+<span class="nc" id="L213">                buffer.append(&quot;,&quot;);</span>
+            }
+<span class="nc" id="L215">            buffer.append(patterns[i].pattern());</span>
+        }
+<span class="nc" id="L217">        buffer.append(&quot;}&quot;);</span>
+<span class="nc" id="L218">        return buffer.toString();</span>
+    }
+
+    /**
+     * Validates a value against the set of regular expressions returning a String value of the aggregated groups.
+     *
+     * @param value The value to validate.
+     * @return Aggregated String value comprised of the &lt;em&gt;groups&lt;/em&gt; matched if valid or {@code null} if invalid.
+     */
+    public String validate(final String value) {
+<span class="nc bnc" id="L228" title="All 2 branches missed.">        if (value == null) {</span>
+<span class="nc" id="L229">            return null;</span>
+        }
+<span class="nc bnc" id="L231" title="All 2 branches missed.">        for (final Pattern pattern : patterns) {</span>
+<span class="nc" id="L232">            final Matcher matcher = pattern.matcher(value);</span>
+<span class="nc bnc" id="L233" title="All 2 branches missed.">            if (matcher.matches()) {</span>
+<span class="nc" id="L234">                final int count = matcher.groupCount();</span>
+<span class="nc bnc" id="L235" title="All 2 branches missed.">                if (count == 1) {</span>
+<span class="nc" id="L236">                    final String group = matcher.group(1);</span>
+<span class="nc bnc" id="L237" title="All 2 branches missed.">                    return group != null ? group : &quot;&quot;;</span>
+                }
+<span class="nc" id="L239">                final StringBuilder buffer = new StringBuilder();</span>
+<span class="nc bnc" id="L240" title="All 2 branches missed.">                for (int j = 0; j &lt; count; j++) {</span>
+<span class="nc" id="L241">                    final String component = matcher.group(j + 1);</span>
+<span class="nc bnc" id="L242" title="All 2 branches missed.">                    if (component != null) {</span>
+<span class="nc" id="L243">                        buffer.append(component);</span>
+                    }
+                }
+<span class="nc" id="L246">                return buffer.toString();</span>
+            }
+        }
+<span class="nc" id="L249">        return null;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

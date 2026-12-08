@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Var.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Apache Commons Validator</a> &gt; <a href="index.source.html" class="el_package">org.apache.commons.validator</a> &gt; <span class="el_source">Var.java</span></div><h1>Var.java</h1><pre class="source lang-java linenums">/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the &quot;License&quot;); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.commons.validator;
+
+import java.io.Serializable;
+
+/**
+ * A variable that can be associated with a {@code Field} for
+ * passing in information to a pluggable validator.  Instances of this class are
+ * configured with a &amp;lt;var&amp;gt; xml element.
+ */
+public class Var implements Cloneable, Serializable {
+
+    private static final long serialVersionUID = -684185211548420224L;
+
+    /**
+     * Int Constant for JavaScript type.  This can be used
+     * when auto-generating JavaScript.
+     */
+    public static final String JSTYPE_INT = &quot;int&quot;;
+
+    /**
+     * String Constant for JavaScript type.  This can be used
+     * when auto-generating JavaScript.
+     */
+    public static final String JSTYPE_STRING = &quot;string&quot;;
+
+    /**
+     * Regular Expression Constant for JavaScript type.  This can be used
+     * when auto-generating JavaScript.
+     */
+    public static final String JSTYPE_REGEXP = &quot;regexp&quot;;
+
+    /**
+     * The name of the variable.
+     */
+    private String name;
+
+    /**
+     * The key or value the variable.
+     */
+    private String value;
+
+    /**
+     * The optional JavaScript type of the variable.
+     */
+    private String jsType;
+
+    /**
+     * Whether the variable is a resource [false]
+     */
+    private boolean resource;
+
+    /**
+     * The bundle for a variable (when resource = 'true').
+     */
+    private String bundle;
+
+    /**
+     * Constructs a new instance.
+     */
+<span class="nc" id="L76">    public Var() {</span>
+<span class="nc" id="L77">    }</span>
+
+    /**
+     * Constructs a variable with a specified name, value
+     * and JavaScript type.
+     *
+     * @param name Variable name.
+     * @param value Variable value.
+     * @param jsType Variable JavaScript type.
+     */
+<span class="nc" id="L87">    public Var(final String name, final String value, final String jsType) {</span>
+<span class="nc" id="L88">        this.name = name;</span>
+<span class="nc" id="L89">        this.value = value;</span>
+<span class="nc" id="L90">        this.jsType = jsType;</span>
+<span class="nc" id="L91">    }</span>
+
+    /**
+     * Creates and returns a copy of this object.
+     *
+     * @return A copy of the variable.
+     */
+    @Override
+    public Object clone() {
+        try {
+<span class="nc" id="L101">            return super.clone();</span>
+
+<span class="nc" id="L103">        } catch (final CloneNotSupportedException e) {</span>
+<span class="nc" id="L104">            throw new UnsupportedOperationException(e.toString(), e);</span>
+        }
+    }
+
+    /**
+     * Returns the resource bundle name.
+     *
+     * @return The bundle name.
+     * @since 1.2.0
+     */
+    public String getBundle() {
+<span class="nc" id="L115">        return bundle;</span>
+    }
+
+    /**
+     * Gets the JavaScript type of the variable.
+     *
+     * @return The JavaScript type of the variable.
+     */
+    public String getJsType() {
+<span class="nc" id="L124">        return jsType;</span>
+    }
+
+    /**
+     * Gets the name of the variable.
+     *
+     * @return The name of the variable.
+     */
+    public String getName() {
+<span class="nc" id="L133">        return name;</span>
+    }
+
+    /**
+     * Gets the value of the variable.
+     *
+     * @return The value of the variable.
+     */
+    public String getValue() {
+<span class="nc" id="L142">        return value;</span>
+    }
+
+    /**
+     * Tests whether or not the value is a resource key or literal value.
+     *
+     * @return {@code true} if value is a resource key.
+     * @since 1.2.0
+     */
+    public boolean isResource() {
+<span class="nc" id="L152">        return resource;</span>
+    }
+
+    /**
+     * Sets the resource bundle name.
+     *
+     * @param bundle The new bundle name.
+     * @since 1.2.0
+     */
+    public void setBundle(final String bundle) {
+<span class="nc" id="L162">        this.bundle = bundle;</span>
+<span class="nc" id="L163">    }</span>
+
+    /**
+     * Sets the JavaScript type of the variable.
+     *
+     * @param jsType The JavaScript type of the variable.
+     */
+    public void setJsType(final String jsType) {
+<span class="nc" id="L171">        this.jsType = jsType;</span>
+<span class="nc" id="L172">    }</span>
+
+    /**
+     * Sets the name of the variable.
+     *
+     * @param name The name of the variable.
+     */
+    public void setName(final String name) {
+<span class="nc" id="L180">        this.name = name;</span>
+<span class="nc" id="L181">    }</span>
+
+    /**
+     * Sets whether or not the value is a resource.
+     *
+     * @param resource If true indicates the value is a resource.
+     * @since 1.2.0
+     */
+    public void setResource(final boolean resource) {
+<span class="nc" id="L190">        this.resource = resource;</span>
+<span class="nc" id="L191">    }</span>
+
+    /**
+     * Sets the value of the variable.
+     *
+     * @param value The value of the variable.
+     */
+    public void setValue(final String value) {
+<span class="nc" id="L199">        this.value = value;</span>
+<span class="nc" id="L200">    }</span>
+
+    /**
+     * Returns a string representation of the object.
+     *
+     * @return A string representation of the variable.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L209">        final StringBuilder results = new StringBuilder();</span>
+
+<span class="nc" id="L211">        results.append(&quot;Var: name=&quot;);</span>
+<span class="nc" id="L212">        results.append(name);</span>
+<span class="nc" id="L213">        results.append(&quot;  value=&quot;);</span>
+<span class="nc" id="L214">        results.append(value);</span>
+<span class="nc" id="L215">        results.append(&quot;  resource=&quot;);</span>
+<span class="nc" id="L216">        results.append(resource);</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">        if (resource) {</span>
+<span class="nc" id="L218">            results.append(&quot;  bundle=&quot;);</span>
+<span class="nc" id="L219">            results.append(bundle);</span>
+        }
+<span class="nc" id="L221">        results.append(&quot;  jsType=&quot;);</span>
+<span class="nc" id="L222">        results.append(jsType);</span>
+<span class="nc" id="L223">        results.append(&quot;\n&quot;);</span>
+
+<span class="nc" id="L225">        return results.toString();</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
