@@ -192,7 +192,7 @@ public class InetAddressValidator implements Serializable {
                 emptyOctets = 0;
                 // Is last chunk an IPv4 address?
                 if (index == octets.length - 1 && octet.contains(".")) {
-                    if (isValidInet4Address(octet)) {
+                    if (!isValidInet4Address(octet)) {
                         return false;
                     }
                     validOctets += 2;
